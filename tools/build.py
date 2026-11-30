@@ -44,12 +44,21 @@ man={"name":"Aborea Charakterbogen","short_name":"Aborea","id":"./","start_url":
  "icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},
           {"src":"icons/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
 open(A+'/manifest.webmanifest','w').write(json.dumps(man,ensure_ascii=False,indent=1))
+# Weltkarte (karte/): Seite, Stil und Skript aus quelle/karte, Schriften lokal statt Google; Bilder liegen direkt in karte/
+kq=os.path.join(ROOT,'quelle','karte')
+kh=open(os.path.join(kq,'index.html'),encoding='utf-8').read()
+kh=re.sub(r'<link rel="preconnect"[^>]*>\n?','',kh)
+kh=re.sub(r'<link rel="stylesheet" href="https://fonts.googleapis.com[^>]*>\n?',fonts.replace('url(fonts/','url(../fonts/')+'\n',kh)
+os.makedirs(A+'/karte',exist_ok=True)
+open(A+'/karte/index.html','w',encoding='utf-8').write(kh)
+for fn in ('app.js','app.css'):open(A+'/karte/'+fn,'w',encoding='utf-8').write(open(os.path.join(kq,fn),encoding='utf-8').read())
 files=['./','index.html','manifest.webmanifest']+[f'{d}/{f}' for d in ('fonts','icons') for f in sorted(os.listdir(f'{A}/{d}'))]
 open(A+'/sw.js','w').write(f'''const C="aborea-{ver}",F={json.dumps(files)};
 self.addEventListener("install",e=>{{e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting()));}});
 self.addEventListener("activate",e=>{{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));}});
 self.addEventListener("fetch",e=>{{if(e.request.method!=="GET")return;
   if(["/kofferliste/","/kampf-tracker/"].some(x=>new URL(e.request.url).pathname.includes(x)))return;
+  if(new URL(e.request.url).pathname.includes("/karte/")){{e.respondWith(caches.open(C+"-karte").then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(n=>{{if(n.ok)c.put(e.request,n.clone());return n;}}))));return;}}
   if(e.request.mode==="navigate"){{e.respondWith(fetch(e.request).then(r=>{{const c=r.clone();caches.open(C).then(x=>x.put("index.html",c));return r;}}).catch(()=>caches.match("index.html")));return;}}
   e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));}});
 ''')

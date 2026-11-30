@@ -634,7 +634,9 @@ body.kampf .wrap{padding-bottom:250px}
 #ovmenu button:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 #spells{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 /* Kopfzeile der Zauberbibliothek: dieselben Bausteine wie die Kopfzeile der Hauptseite (header, .hbar, .hp, nav) */
-#spells>header{flex:none}
+#spells>header,#mapv>header{flex:none}
+#mapv{position:fixed;inset:0;z-index:20;background:var(--bg-solid,var(--bg));display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#mapframe{flex:1;width:100%;border:0;display:block;background:var(--bg-solid,var(--bg))}
 .sbttl{cursor:default}
 .hp .sbmp b{color:var(--mp);font-variant-numeric:tabular-nums}.hp .sbmp b i{font-style:normal;font-size:.72em;font-weight:600;color:var(--muted)}
 #spells nav .navinfo[aria-pressed=true]{color:var(--accent)}#spells nav .navinfo svg{width:22px;height:22px}
@@ -989,7 +991,8 @@ const ICON_SWORD='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" st
 const ICON_BOW='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3c7 2 14 9 16 16"/><path d="M5 3 21 19"/><path d="M15 3h6v6M21 3 11 13"/></svg>';
 const ICON_DAGGER='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5 10 14l-1-1 9-9z"/><path d="m8 12 4 4M9.5 14.5 5 19M4 20l1-1"/></svg>';
 const ICON_SPARK='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c.6 4.4 2.6 6.4 7 7-4.4.6-6.4 2.6-7 7-.6-4.4-2.6-6.4-7-7 4.4-.6 6.4-2.6 7-7z"/><path d="M19 15.5c.2 1.6.9 2.3 2.5 2.5-1.6.2-2.3.9-2.5 2.5-.2-1.6-.9-2.3-2.5-2.5 1.6-.2 2.3-.9 2.5-2.5z"/></svg>';
-const OV_ORDER=["dice","money","book"],OV_ICON={dice:()=>ICON_DICE,money:()=>ICON_COIN,book:()=>ICON_BOOK},OV_NAME={dice:"Würfeltisch",money:"Geldsack",book:"Zauberbibliothek"};
+const ICON_MAP='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6.5 8.5 4l7 2.5L21 4v13.5L15.5 20l-7-2.5L3 20z"/><path d="M8.5 4v13.5M15.5 6.5V20"/></svg>';
+const OV_ORDER=["dice","money","book","map"],OV_ICON={dice:()=>ICON_DICE,money:()=>ICON_COIN,book:()=>ICON_BOOK,map:()=>ICON_MAP},OV_NAME={dice:"Würfeltisch",money:"Geldsack",book:"Zauberbibliothek",map:"Weltkarte"};
 const ATTR=["St","Ge","Ko","Int","Cha"];
 const ATTR_ART={ST:"St",GE:"Ge",KO:"Ko",IN:"Int",INT:"Int",CH:"Cha",CHA:"Cha"};
 const ATTR_LONG={St:"Stärke",Ge:"Geschick",Ko:"Konstitution",Int:"Intelligenz",Cha:"Charisma"};
@@ -1023,7 +1026,7 @@ function example(){
 
 /* ---------- storage ---------- */
 let kmode="kampf";/* nur noch abgeleitet: Aktionen hat die Reiter Kampf und Magie (kpage==="magie") */
-let ovLast="dice";try{const v=localStorage.getItem("aborea-ov");if(v==="money"||v==="book")ovLast=v;}catch(e){}
+let ovLast="dice";try{const v=localStorage.getItem("aborea-ov");if(v==="money"||v==="book"||v==="map")ovLast=v;}catch(e){}
 
 let db=null,uid=null,mode="local",chars=[],cur=null,tab="skills";
 const timers={};
@@ -4378,7 +4381,7 @@ function histClose(){if(!ovHist)return;ovHist=false;try{history.back();}catch(e)
 window.addEventListener("popstate",()=>{if(!ovHist)return;ovHist=false;
   if(cw)cwClose();
   {const ln=$("#learn");if(ln&&!ln.hidden)lnClose();}
-  if(sbView&&!sbView.hidden)sbClose();if(ms&&!ms.el.hidden)mClose();if(tb&&!tb.el.hidden)tClose();});
+  if(sbView&&!sbView.hidden)sbClose();if(ms&&!ms.el.hidden)mClose();if(tb&&!tb.el.hidden)tClose();if(mapv&&!mapv.hidden)mapClose();});
 function tOpen(){histOpen();
   if(!tb)tBuild();
   tb.el.hidden=false;document.documentElement.style.overflow="hidden";
@@ -5819,7 +5822,14 @@ function closeOvMenu(){const m=$("#ovmenu");if(m&&!m.hidden){m.hidden=true;const
 document.addEventListener("pointerdown",e=>{const m=$("#ovmenu");if(m&&!m.hidden&&!e.target.closest('#ovmenu,#opentable3,nav [data-tab="kampf"],[data-spmenu]'))closeOvMenu();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeOvMenu();});
 window.addEventListener("scroll",closeOvMenu,{passive:true});
+/* Wechsel zwischen den Ansichten oben rechts ohne neuen Verlaufseintrag: die alte Ansicht wird geschlossen,
+   ohne „zurück“ auszulösen, die neue übernimmt den Eintrag (sonst kann das asynchrone Zurück die neue gleich wieder schließen) */
+function ovCloseQuiet(f){const k=ovHist;ovHist=false;try{f();}finally{ovHist=k;}}
 function ovOpen(which,dir){
+  if(which==="map"){ovLast="map";try{localStorage.setItem("aborea-ov","map")}catch(e){}
+    ovCloseQuiet(()=>{if(tb&&!tb.el.hidden)tClose();if(ms&&!ms.el.hidden)mClose();if(sbView&&!sbView.hidden)sbClose();});
+    renderHeader();mapOpen();return;}
+  if(mapv&&!mapv.hidden)ovCloseQuiet(mapClose);
   if(which==="book"){ovLast="book";try{localStorage.setItem("aborea-ov","book")}catch(e){}
     if(tb&&!tb.el.hidden)tClose();if(ms&&!ms.el.hidden)mClose();renderHeader();sbOpen();return;}
   if(sbView&&!sbView.hidden)sbClose();
@@ -5862,6 +5872,30 @@ document.addEventListener("pointerup",e=>{
   const nb=$("#opentable3");if(nb&&!calmMotion()){nb.classList.add(dx<0?"in-l":"in-r");}
 });
 let hbSwiped=0,lastHbTap=0;
+/* ---------- Weltkarte (karte/index.html eingebettet) ----------
+   Kopfzeile wie auf der Hauptseite, darunter die Karte. Die Karte wird erst beim ersten Öffnen geladen und bleibt
+   danach geladen, damit Ausschnitt und Bearbeitung erhalten bleiben. Hell/dunkel folgt der App. */
+let mapv=null;
+function mapBuild(){
+  const el=document.createElement("div");el.id="mapv";el.hidden=true;el.setAttribute("role","dialog");el.setAttribute("aria-label","Weltkarte");
+  el.innerHTML=`<header class="sbhd"><div class="hbar">
+  <div class="charbtn sbttl"><span class="n">Weltkarte</span><span class="s">Aborea</span></div>
+  <div class="mini"><div class="hp"><button class="a sw" id="mapclose" aria-label="Weltkarte schließen" title="Schließen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
+</div></header><iframe id="mapframe" title="Weltkarte"></iframe>`;
+  document.body.appendChild(el);mapv=el;
+  el.querySelector("#mapclose").addEventListener("click",()=>mapClose());
+  el.querySelector("#mapframe").addEventListener("load",mapTheme);
+}
+function mapTheme(){try{const d=$("#mapframe").contentDocument;if(!d)return;const t=document.documentElement.getAttribute("data-theme");
+  t?d.documentElement.setAttribute("data-theme",t):d.documentElement.removeAttribute("data-theme");}catch(e){}}
+function mapOpen(){
+  if(!mapv)mapBuild();histOpen();
+  const f=$("#mapframe");if(!f.getAttribute("src"))f.setAttribute("src","karte/index.html");
+  $("#mapv .sbttl .s").textContent=cur&&cur.name?cur.name:"Aborea";
+  mapv.hidden=false;document.documentElement.style.overflow="hidden";mapTheme();
+}
+function mapClose(){if(!mapv||mapv.hidden)return;histClose();mapv.hidden=true;document.documentElement.style.overflow="";}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mapv&&!mapv.hidden)mapClose();});
 /* ---------- Zauberbibliothek (Spruchbuch eingebettet) ---------- */
 let spellDbStr=null,sbView=null,sbCharId=null;
 try{spellDbStr=localStorage.getItem("aborea-spelldb");}catch(e){}
