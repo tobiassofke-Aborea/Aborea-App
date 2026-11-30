@@ -616,7 +616,9 @@ body.kampf .wrap{padding-bottom:250px}
 #ovmenu button:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 #spells{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 /* Kopfzeile der Zauberbibliothek: dieselben Bausteine wie die Kopfzeile der Hauptseite (header, .hbar, .hp, nav) */
-#spells>header,#mapv>header{flex:none}
+#spells>header,#mapv>header,#table>header,#money>header{flex:none}
+.hp .ic{display:grid;place-items:center;min-width:44px;padding:0 9px;border:0;border-radius:0;background:none}.hp .ic:disabled{opacity:.35;cursor:default}.hp .ic svg{width:20px;height:20px}
+#money>header{width:100%}
 #mapv{position:fixed;inset:0;z-index:20;background:var(--bg-solid,var(--bg));display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 #mapframe{flex:1;width:100%;border:0;display:block;background:var(--bg-solid,var(--bg))}
 .sbttl{cursor:default}
@@ -4325,10 +4327,8 @@ const throwSet=()=>tb&&tb.req?tb.req.items.map(x=>x.s):tmode==="4218"?Array(Math
 function tBuild(){
   const el=document.createElement("div");el.id="table";el.hidden=true;
   el.setAttribute("role","dialog");el.setAttribute("aria-label","Würfeltisch");
-  el.innerHTML=`<div class="tbar"><h1>Würfeltisch</h1><button class="btn small rhtb" data-rhopen aria-label="Würfel-Verlauf" title="Würfel-Verlauf">${ICON_HIST}</button>
-      <button class="btn small" id="tsound" aria-pressed="${settings.sound}">${settings.sound?"Ton an":"Ton aus"}</button>
-      <button class="btn small" id="tclose">Schließen</button></div>
-    <div class="tmoderow"><div class="chips"><button class="chip" data-tmode="free">Freier Wurf</button><button class="chip" data-tmode="4218">42/18</button></div><button class="btn small" id="tshake" hidden></button></div>
+  el.innerHTML=`<header class="sbhd"><div class="hbar"><div class="charbtn sbttl"><span class="n" id="ttitle">Würfeltisch</span><span class="s ovsub"></span></div><div class="mini"><div class="hp"><button class="ic" data-rhopen aria-label="Würfel-Verlauf" title="Würfel-Verlauf">${ICON_HIST}</button><button class="ic" id="tsound" aria-pressed="${settings.sound}" aria-label="Ton" title="${settings.sound?"Ton an":"Ton aus"}">${settings.sound?ICON_SND_ON:ICON_SND_OFF}</button><button class="a sw" id="tclose" aria-label="Würfeltisch schließen" title="Schließen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div></div></header>
+    <div class="tmoderow"><div class="chips"><button class="chip" data-tmode="free">Freier Wurf</button><button class="chip" data-tmode="4218">42/18</button></div><button class="btn small" id="tquick" hidden>Ohne Tisch würfeln</button><button class="btn small" id="tshake" hidden></button></div>
     <div class="tray" id="tray">${T_TYPES.map(s=>`<button class="tdie" data-add="${s}" aria-label="W${s} auf den Tisch legen"><svg viewBox="0 0 50 50">${shape(s)}</svg><span>W${s}</span><em hidden></em></button>`).join("")}</div>
     <div class="cuprow"><span class="lab">Auf dem Tisch</span><div class="cchips" id="cchips"></div><button class="btn small" id="tclear">Leeren</button></div>
     <div class="g42row" id="g42row" hidden></div>
@@ -4366,6 +4366,7 @@ window.addEventListener("popstate",()=>{if(!ovHist)return;ovHist=false;
   if(sbView&&!sbView.hidden)sbClose();if(ms&&!ms.el.hidden)mClose();if(tb&&!tb.el.hidden)tClose();if(mapv&&!mapv.hidden)mapClose();});
 function tOpen(){histOpen();
   if(!tb)tBuild();
+  tb.el.querySelector(".ovsub").textContent=cur&&cur.name?cur.name:"Aborea";
   tb.el.hidden=false;document.documentElement.style.overflow="hidden";
   tResize();tCupUI();if(!tb.dice.length||tb.idle)tRowLay();tDraw();shkUI();
 }
@@ -4453,7 +4454,7 @@ function tCupUI(){
 }
 function tModeUI(){
   if(tb.req){tReqUI();return;}
-  tb.el.classList.remove("req");tb.el.querySelector(".tbar h1").textContent="Würfeltisch";$("#tclose").textContent="Schließen";tb.el.querySelector(".tmoderow .chips").hidden=false;$("#tclear").hidden=false;
+  tb.el.classList.remove("req");$("#ttitle").textContent="Würfeltisch";$("#tquick").hidden=true;tb.el.querySelector(".tmoderow .chips").hidden=false;$("#tclear").hidden=false;
   const m4=tmode==="4218";
   tb.el.querySelectorAll("[data-tmode]").forEach(b=>b.classList.toggle("on",b.dataset.tmode===tmode));
   $("#tray").hidden=m4;tb.el.querySelector(".cuprow").hidden=m4;$("#g42row").hidden=!m4;tb.el.querySelector(".tmod").hidden=m4;
@@ -4858,7 +4859,7 @@ function tRequest(title,items,cb){
 }
 function tReqUI(){const R=tb.req;if(!R)return;
   tb.el.classList.add("req");
-  tb.el.querySelector(".tbar h1").textContent=R.title;$("#tclose").textContent="Ohne Tisch";
+  $("#ttitle").textContent=R.title;$("#tquick").hidden=false;
   tb.el.querySelector(".tmoderow .chips").hidden=true;$("#tray").hidden=true;$("#g42row").hidden=true;tb.el.querySelector(".tmod").hidden=true;
   tb.el.querySelector(".cuprow").hidden=false;$("#tclear").hidden=true;
   const key=it=>it.s+(it.neg?"n":""),counts={},order=[];R.items.forEach(it=>{const k=key(it);if(!counts[k]){counts[k]=0;order.push(it);}counts[k]++;});
@@ -4907,11 +4908,11 @@ document.addEventListener("click",e=>{
     $("#tdet").textContent="Tipp oben auf die Würfel, um sie auf den Tisch zu legen.";tCupUI();tRowLay();return;}
   if(b.id==="t42keep"){g42Keep();return;}
   if(b.id==="t42new"){g42New();return;}
-  if(b.id==="tclose"){tClose();return;}
+  if(b.id==="tclose"||b.id==="tquick"){tClose();return;}
   if(b.id==="tthrow"){tAudio();tThrowNow();return;}
   if(b.id==="tmodm"||b.id==="tmodp"){tmod+=b.id==="tmodp"?1:-1;tCupUI();if(tb.shown&&!tb.idle)tResult(true);return;}
   if(b.id==="tshake"){shkAsk();return;}
-  if(b.id==="tsound"){settings.sound=!settings.sound;saveSettings();b.textContent=settings.sound?"Ton an":"Ton aus";b.setAttribute("aria-pressed",settings.sound);return;}
+  if(b.id==="tsound"){settings.sound=!settings.sound;saveSettings();b.innerHTML=settings.sound?ICON_SND_ON:ICON_SND_OFF;b.title=settings.sound?"Ton an":"Ton aus";b.setAttribute("aria-pressed",settings.sound);return;}
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&tb&&!tb.el.hidden)tClose();});
 
@@ -5530,9 +5531,7 @@ let ms=null,mMode="in",mUndo=[];
 function mBuild(){
   const el=document.createElement("div");el.id="money";el.hidden=true;
   el.setAttribute("role","dialog");el.setAttribute("aria-label","Geldsack");
-  el.innerHTML=`<div class="tbar"><h1>Geldsack</h1>
-      <button class="btn small" id="mundo" disabled>↶ Zurück</button>
-      <button class="btn small" id="mclose">Schließen</button></div>
+  el.innerHTML=`<header class="sbhd"><div class="hbar"><div class="charbtn sbttl"><span class="n" id="mtitle">Geldsack</span><span class="s ovsub"></span></div><div class="mini"><div class="hp"><button class="ic" id="mundo" disabled aria-label="Rückgängig" title="Rückgängig"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button><button class="a sw" id="mclose" aria-label="Geldsack schließen" title="Schließen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div></div></header>
     <div class="mseg" role="tablist"><button data-mmode="in" role="tab">Rein</button><button data-mmode="out" role="tab">Raus</button></div>
     <div class="field mfield" id="mfield"><canvas id="mcv"></canvas><div class="fhint" id="mhint"></div></div>
     <div class="msum"><div class="mcounts" id="mcounts"></div><div class="mtotal" id="mtotal"></div></div>
@@ -5551,6 +5550,7 @@ function mBuild(){
 }
 function mOpen(){histOpen();
   if(!ms)mBuild();
+  ms.el.querySelector(".ovsub").textContent=cur&&cur.name?cur.name:"Aborea";
   purse();ms.el.hidden=false;document.documentElement.style.overflow="hidden";
   mUndo=[];mResize();mUI();mLoop();
 }
@@ -5857,6 +5857,8 @@ let hbSwiped=0,lastHbTap=0;
 /* ---------- Weltkarte (karte/index.html eingebettet) ----------
    Kopfzeile wie auf der Hauptseite, darunter die Karte. Die Karte wird erst beim ersten Öffnen geladen und bleibt
    danach geladen, damit Ausschnitt und Bearbeitung erhalten bleiben. Hell/dunkel folgt der App. */
+const ICON_SND_ON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const ICON_SND_OFF='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="m17 10 4 4M21 10l-4 4"/></svg>';
 let mapv=null;
 function mapBuild(){
   const el=document.createElement("div");el.id="mapv";el.hidden=true;el.setAttribute("role","dialog");el.setAttribute("aria-label","Weltkarte");
