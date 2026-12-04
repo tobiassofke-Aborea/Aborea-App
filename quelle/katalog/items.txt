@@ -97,7 +97,7 @@
 101|Brustpanzer|ruestung||ruestung|Rüstung|40000|7000||b|Ein angepasstes Bruststück aus Metall über geschmeidigem Leder.
 102|Halbe Platte|ruestung||plattenruestung|Rüstung|75000|18000||b|Geformte Metallplatten, die den größten Teil des Körpers bedecken.
 103|Ringpanzer|ruestung||kettenhemd|Rüstung|3000|12000||b|Eine Lederrüstung, auf die schwere Metallringe genäht sind.
-104|Kettenpanzer|ruestung||kettenhemd|Rüstung|7500|13000||b|Ein langes Panzerhemd aus Metallringen über einem gesteppten Unterkleid.
+104|Kettenpanzer|ruestung||kettenhemd|Rüstung|7500|15000||b|Ein langes Panzerhemd aus Metallringen über einem gesteppten Unterkleid.
 105|Schienenpanzer|ruestung||plattenruestung|Rüstung|20000|20000||b|Schmale senkrechte Metallstreifen, auf Leder genietet und über Polsterung getragen.
 106|Plattenrüstung|ruestung||plattenruestung|Rüstung|150000|25000||b|Geformte, ineinandergreifende Metallplatten, die den ganzen Körper umschließen.
 107|Schild|ruestung||schild|Rüstung|1000|4000||b,l|Ein Schild aus Holz oder Metall, der in einer Hand getragen wird.
