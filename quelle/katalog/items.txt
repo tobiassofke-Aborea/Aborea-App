@@ -1,0 +1,496 @@
+1|Säurephiole|trank||phiole|Alchemie|2500|454|p,h|Eine kleine Glasphiole mit ätzender, rauchender Flüssigkeit.
+2|Alchemistenfeuer|trank||flasche|Alchemie|5000|454|p|Eine Flasche zähflüssiger Tinktur, die an der Luft sofort Feuer fängt.
+3|Gegengift|trank||phiole|Alchemie|5000||p,h|Eine Phiole mit bitterer, milchiger Flüssigkeit gegen Gifte.
+4|Glasflasche|werkzeug||flasche|Behälter|200|907|p,a,g,m|Eine schlichte Flasche aus grünlichem Glas mit Korken, die knapp einen Liter fasst.
+5|Komponentenbeutel|werkzeug||beutel|Behälter|2500|907|p,m,n|Ein wasserdichter Gürtelbeutel aus Leder mit vielen kleinen Fächern für Zauberzutaten.
+6|Feldflasche oder Humpen|werkzeug||krug|Behälter|2|454|p,a,g,e|Ein einfaches Trinkgefäß, das etwa einen halben Liter fasst.
+7|Heilerausrüstung|werkzeug||werkzeug|Ausrüstung|500|1361|p,a,e|Eine Ledertasche mit Verbänden, Salben und Schienen.
+8|Tinte (Fläschchen)|werkzeug||feder|Schreibzeug|1000||p,a,g,m,e|Ein kleines Fläschchen tiefschwarzer Tinte.
+9|Krug|werkzeug||krug|Behälter|2|1814|p,a,g|Ein bauchiger Tonkrug, der fast vier Liter fasst.
+10|Öl (Flasche)|werkzeug||flasche|Licht|10|454|p,h,e|Ein Tonfläschchen mit einem halben Liter Lampenöl.
+11|Parfum (Phiole)|schmuck||parfum|Luxus|500||p,e|Ein winziges Fläschchen mit kostbarem Duftwasser, wie es die Reichen tragen.
+12|Heiltrank|trank||trank_rot|Alchemie|5000|227|p,e|Eine kleine Phiole mit leuchtend roter, leicht prickelnder Flüssigkeit.
+13|Phiole|werkzeug||phiole|Behälter|100||p,a,g,m,e|Ein kleines Glasröhrchen mit Stopfen für etwa 100 ml Flüssigkeit.
+14|Einfaches Gift (Phiole)|trank||gift|Gift|10000||p,h|Eine Phiole mit dunkler, öliger Flüssigkeit zum Bestreichen von Klingen.
+15|Alchemistenwerkzeug|werkzeug||kolben|Handwerkszeug|5000|3629|p,m|Glaskolben, Röhrchen, Mörser und Waagschalen für alchemistische Arbeiten.
+16|Brauerwerkzeug|werkzeug||fass|Handwerkszeug|2000|4082|p|Ein großer Kessel, Siebe und Schläuche zum Brauen von Bier.
+17|Kochgeschirr|werkzeug||topf|Handwerkszeug|100|3629|p,g|Ein Satz Töpfe, Pfannen, Messer und Löffel für die Küche unterwegs.
+18|Kräuterkundeset|werkzeug||kraut|Handwerkszeug|500|1361|p,a|Beutel, Scheren, Handschuhe, Mörser und Gläser zum Sammeln von Kräutern.
+19|Giftmischerset|werkzeug||gift|Gaunerzeug|5000|907|p,h|Phiolen, Pipetten und Handschuhe für den heiklen Umgang mit Giften.
+24|Gepolsterte Rüstung|ruestung||lederruestung|Rüstung|500|3629|a|Eine Rüstung aus mehreren Lagen gesteppten Stoffs und Watte.
+25|Lederrüstung|ruestung||lederruestung|Rüstung|1000|4536|a,l|Brust- und Schulterstücke aus in Öl gehärtetem Leder, der Rest aus weicherem Material.
+26|Nietenleder|ruestung||lederruestung|Rüstung|4500|5897|a,b,l|Zähes, biegsames Leder, verstärkt mit dicht gesetzten Nieten.
+27|Fellrüstung|ruestung||lederruestung|Rüstung|1000|5443|a,l|Eine grobe Rüstung aus dicken Fellen und Pelzen.
+28|Knüppel|waffe||keule|Waffe|10|907|a|Ein kurzer, kräftiger Holzstock.
+29|Dolch|waffe||dolch|Waffe|200|454|a,b|Ein Messer mit scharfer Spitze und zwei Schneiden.
+30|Großer Knüppel|waffe||keule|Waffe|20|4536|a|Ein schwerer, langer Holzprügel.
+31|Handbeil|waffe||wurfaxt|Waffe|500|907|a,b|Ein kurzer Holzstiel mit einer scharfen Eisenklinge.
+32|Leichter Hammer|waffe||kriegshammer|Waffe|200|907|a,b|Ein kleiner Schmiedehammer mit etwa halbmeterlangem Holzstiel.
+33|Kampfstab|waffe||stab|Waffe|20|1814|a,m|Ein zwei bis drei Meter langer Holzstab für Angriff und Abwehr.
+34|Leichte Armbrust|waffe||armbrust|Waffe|2500|2268|a,o|Eine handliche Armbrust mit quer montiertem Bogen auf einem Holzschaft.
+35|Wurfpfeil|waffe||wurfmesser|Waffe|5|113|a|Ein kurzer, beschwerter Wurfpfeil mit Federn am Ende.
+36|Kurzbogen|waffe||bogen|Waffe|2500|907|a,o|Ein biegsamer Bogen aus Holz, Horn oder Knochen, etwa einen Meter lang.
+37|Schleuder|waffe||schleuder|Waffe|10||a,l|Ein Lederriemen mit Tasche zum Schleudern von Steinen oder Bleikugeln.
+38|Peitsche|waffe||peitsche|Waffe|200|1361|a|Ein langer Lederriemen an einem Griff.
+39|Blasrohr|waffe||blasrohr|Waffe|1000|454|a|Ein langes, schmales Rohr zum Verschießen kleiner Pfeile.
+40|Handarmbrust|waffe||armbrust|Waffe|7500|1361|a,o|Eine kleine, leichte Armbrust, die man am Unterarm tragen kann.
+41|Schwere Armbrust|waffe||armbrust|Waffe|5000|8165|a,o|Eine große, schwere Armbrust mit kräftigem Spannmechanismus.
+42|Langbogen|waffe||bogen|Waffe|5000|907|a,o|Ein mannshoher Bogen mit schmalen Wurfarmen und langem Auszug.
+43|Pfeile (20)|munition||pfeile|Munition|100|454|a,o|Ein Bündel aus zwanzig gefiederten Pfeilen.
+44|Blasrohrnadeln (50)|munition||pfeile|Munition|100|454|a|Fünfzig dünne Nadeln für das Blasrohr.
+45|Armbrustbolzen (20)|munition||pfeile|Munition|100|680|a,o|Zwanzig kurze, schwere Bolzen für die Armbrust.
+46|Schleuderkugeln (20)|munition||schleudersteine|Munition|4|680|a|Zwanzig runde Blei- und Tonkugeln für die Schleuder.
+47|Rucksack|werkzeug||rucksack|Behälter|200|2268|a,n|Ein Lederrucksack mit Riemen, an dem man auch Decke oder Seil festschnallen kann.
+48|Schlafrolle|werkzeug||schlafsack|Ausrüstung|100|3175|a,n|Eine zusammenrollbare Unterlage mit Decke für die Nacht unter freiem Himmel.
+49|Decke|werkzeug||decke|Ausrüstung|50|1361|a,g,n,e|Eine dicke, gesteppte Wolldecke gegen die Kälte.
+50|Flaschenzug|werkzeug||kette|Werkzeug|100|2268|a,b|Ein Satz Rollen mit Seil und Haken zum Heben schwerer Lasten.
+51|Kerze|werkzeug||kerze|Licht|1||a,g,m,e|Eine Talgkerze, die etwa eine Stunde brennt.
+52|Bolzenköcher|munition||koecher|Behälter|100|454|a,o|Ein Holzkasten für bis zu zwanzig Armbrustbolzen.
+53|Karten- oder Schriftrollenköcher|werkzeug||papier|Behälter|100|454|a,m,e|Eine zylindrische Ledertasche für eingerollte Karten und Schriftstücke.
+54|Kette (3 m)|werkzeug||kette|Werkzeug|500|4536|a,b|Eine schwere Eisenkette von etwa drei Metern Länge.
+55|Truhe|werkzeug||kiste|Behälter|500|11340|a,g|Eine große, beschlagene Holztruhe mit Deckel.
+56|Kletterausrüstung|werkzeug||seil|Ausrüstung|2500|5443|a|Haken, Stiefelspitzen, Handschuhe, ein langes Hanfseil und ein Klettergurt.
+57|Winterkleidung|kleidung|koerper|mantel|Kleidung|1000|2268|a,g,n|Ein schwerer Pelzmantel über Wollkleidung, dazu Pelzmütze, Fäustlinge und gefütterte Stiefel.
+58|Reisekleidung|kleidung|koerper|hemd|Kleidung|200|1814|a,n|Feste Stiefel, Hose oder Rock, Gürtel, Hemd und ein weiter Kapuzenumhang.
+59|Brecheisen|werkzeug||brecheisen|Werkzeug|200|2268|a,b|Eine schwere Eisenstange mit gebogenem, flachem Ende.
+60|Steigeisen (Paar)|werkzeug||kraehenfuss|Ausrüstung|200|113|a,g|Metallplatten mit Dornen, die man unter die Stiefel schnallt.
+61|Enterhaken|werkzeug||enterhaken|Ausrüstung|200|1814|a,b|Ein dreizackiger Eisenhaken, der sich an Mauern und Ästen festkrallt.
+62|Tarnanzug|kleidung|koerper|mantel|Kleidung|5000|1814|a|Ein Überwurf aus losen grünen Stoffstreifen, der wie Moos und Gras aussieht.
+63|Hammer|werkzeug||hammer|Werkzeug|100|1361|a,b,g|Ein einhändiger Hammer mit Eisenkopf, gut für Kletterhaken.
+64|Sanduhr|werkzeug||sanduhr|Werkzeug|2500|454|a,m|Eine Sanduhr in einem gedrechselten Holzgestell.
+65|Tellereisen|werkzeug||falle|Werkzeug|500|11340|a,b|Eine Stahlfalle mit Sägezähnen, die an einer schweren Kette hängt.
+66|Schreibfeder|werkzeug||feder|Schreibzeug|2||a,g,m,e|Ein angespitzter Federkiel zum Schreiben mit Tinte.
+67|Leiter (3 m)|werkzeug||leiter|Werkzeug|10|11340|a,g|Eine einfache, gerade Holzleiter.
+68|Blendlaterne|werkzeug||laterne|Licht|1000|907|a,b|Eine Laterne mit Linse, die ihr Licht in einen hellen Kegel bündelt.
+69|Kapuzenlaterne|werkzeug||laterne|Licht|500|907|a,b,g,e|Eine Öllaterne mit verstellbarer Blende.
+70|Vorhängeschloss|werkzeug||schloss|Werkzeug|1000|454|a,b,g|Ein eisernes Schloss mit passendem Schlüssel.
+71|Essgeschirr|werkzeug||topf|Ausrüstung|20|454|a,g|Eine Blechdose mit Becher und Besteck, deren Hälften als Pfanne und Teller dienen.
+72|Stahlspiegel|werkzeug||spiegel|Werkzeug|500|227|a,b,g|Ein kleiner, polierter Spiegel aus Stahl.
+73|Papier (1 Blatt)|werkzeug||papier|Schreibzeug|20||a,g,m,e|Ein Blatt Papier aus Stofffasern.
+74|Pergament (1 Blatt)|werkzeug||papier|Schreibzeug|10||a,g,m,e|Ein Blatt aus gegerbter Ziegen- oder Schafshaut zum Beschreiben.
+75|Spitzhacke|werkzeug||spitzhacke|Werkzeug|200|4536|a,b,g|Eine schwere Bergmannshacke mit spitzem Eisenkopf.
+76|Kletterhaken|werkzeug||kraehenfuss|Ausrüstung|5|113|a,b|Ein Stahldorn mit Öse, durch die man ein Seil fädeln kann.
+77|Stange (3 m)|werkzeug||stab|Ausrüstung|5|3175|a|Eine lange Holzstange, mit der man Dinge aus sicherer Entfernung anstupsen kann.
+78|Eisentopf|werkzeug||topf|Behälter|200|4536|a,b,g|Ein schwerer Eisentopf, der knapp vier Liter fasst.
+79|Beutel|werkzeug||beutel|Behälter|50|454|a,g,m,n|Ein kleiner Beutel aus Stoff oder Leder.
+80|Köcher|munition||koecher|Behälter|100|454|a,o|Ein Lederköcher für bis zu zwanzig Pfeile.
+81|Reiseproviant (1 Tag)|essen||brot|Lebensmittel|50|907|a,e|Trockenfleisch, Dörrobst, Zwieback und Nüsse für einen Tag unterwegs.
+82|Hanfseil (15 m)|werkzeug||seil|Ausrüstung|100|4536|a,g|Ein raues, festes Seil aus Hanf.
+83|Seidenseil (15 m)|werkzeug||seil|Ausrüstung|1000|2268|a,g|Ein leichtes, glattes Seil aus geflochtener Seide.
+84|Sack|werkzeug||beutel|Behälter|1|227|a,g,n|Ein grober Sack aus Jute.
+85|Schaufel|werkzeug||schaufel|Werkzeug|200|2268|a,g|Eine gewöhnliche Schaufel zum Graben.
+86|Signalpfeife|werkzeug||pfeife|Ausrüstung|5||a|Eine kleine Pfeife für Signale.
+87|Siegelring|schmuck|ring|ring|Schmuck|500||a,g,j|Ein Ring mit eingeschnittenem Wappen, das sich in Siegelwachs abdrückt.
+88|Schneeschuhe|kleidung|fuesse|stiefel|Kleidung|200|1814|a,g,n|Breite Geflechte, die man unter die Stiefel bindet, um nicht im Schnee einzusinken.
+89|Fernrohr|werkzeug||fernrohr|Werkzeug|100000|454|a|Ein ausziehbares Messingrohr mit geschliffenen Linsen.
+90|Schwimmausrüstung|werkzeug||schnorchel|Ausrüstung|1500|2268|a|Ein Atemrohr, eine einfache Taucherbrille und Schwimmflossen.
+91|Zelt für zwei|werkzeug||zelt|Ausrüstung|200|9072|a,n|Ein einfacher, tragbarer Unterschlupf aus Segeltuch für zwei Personen.
+92|Zunderkästchen|werkzeug||zunder|Ausrüstung|50|454|a|Ein kleines Kästchen mit Feuerstein, Feuerstahl und Zunder.
+93|Fackel|werkzeug||fackel|Licht|1|454|a,e|Ein Holzstab mit pechgetränktem Lappen, der etwa eine Stunde brennt.
+94|Wasserschlauch|werkzeug||wasserschlauch|Behälter|20|2268|a,l,e|Ein gefüllter Lederschlauch für rund zwei Liter Wasser.
+95|Kartografenwerkzeug|werkzeug||papier|Handwerkszeug|1500|2722|a|Feder, Tinte, Pergament, Zirkel und Lineal zum Zeichnen von Karten.
+96|Juwelierwerkzeug|werkzeug||edelsteine|Handwerkszeug|2500|907|a,j|Eine kleine Säge, Hammer, Feilen, Zangen und Pinzetten für Edelsteine.
+97|Tüftlerwerkzeug|werkzeug||werkzeug|Handwerkszeug|5000|4536|a|Allerlei Handwerkzeug, Draht, Nadeln und Schleifstein für Reparaturen.
+98|Navigationswerkzeug|werkzeug||fernrohr|Handwerkszeug|2500|907|a|Sextant, Kompass, Zirkel und Lineal zum Bestimmen des Kurses.
+99|Kettenhemd, kurz|ruestung||kettenhemd|Rüstung|5000|9072|b|Ein Hemd aus ineinandergreifenden Metallringen, das unter der Kleidung getragen wird.
+100|Schuppenpanzer|ruestung||kettenhemd|Rüstung|5000|20412|b|Lederrock und Beinlinge, besetzt mit überlappenden Metallschuppen.
+101|Brustpanzer|ruestung||ruestung|Rüstung|40000|9072|b|Ein angepasstes Bruststück aus Metall über geschmeidigem Leder.
+102|Halbe Platte|ruestung||plattenruestung|Rüstung|75000|18144|b|Geformte Metallplatten, die den größten Teil des Körpers bedecken.
+103|Ringpanzer|ruestung||kettenhemd|Rüstung|3000|18144|b|Eine Lederrüstung, auf die schwere Metallringe genäht sind.
+104|Kettenpanzer|ruestung||kettenhemd|Rüstung|7500|24948|b|Ein langes Panzerhemd aus Metallringen über einem gesteppten Unterkleid.
+105|Schienenpanzer|ruestung||plattenruestung|Rüstung|20000|27216|b|Schmale senkrechte Metallstreifen, auf Leder genietet und über Polsterung getragen.
+106|Plattenrüstung|ruestung||plattenruestung|Rüstung|150000|29484|b|Geformte, ineinandergreifende Metallplatten, die den ganzen Körper umschließen.
+107|Schild|ruestung||schild|Rüstung|1000|2722|b,l|Ein Schild aus Holz oder Metall, der in einer Hand getragen wird.
+108|Wurfspeer|waffe||speer|Waffe|50|907|b|Ein leichter Speer, vor allem zum Werfen gemacht.
+109|Streitkolben|waffe||streitkolben|Waffe|500|1814|b|Ein fester Schaft mit schwerem, kantigem Metallkopf.
+110|Sichel|waffe||sense|Waffe|100|907|b|Ein kurzes Erntewerkzeug mit halbrunder Klinge.
+111|Speer|waffe||speer|Waffe|100|1361|b|Ein Holzschaft mit einer Metallspitze.
+112|Streitaxt|waffe||axt|Waffe|1000|1814|b|Ein Axtblatt auf einem knapp einen Meter langen Stiel.
+113|Flegel|waffe||flegel|Waffe|1000|907|b|Ein Stiel, an dem über eine Kette eine schwere Metallkugel hängt.
+114|Glefe|waffe||hellebarde|Waffe|2000|2722|b|Eine lange Stangenwaffe mit einschneidiger Klinge an der Spitze.
+115|Große Axt|waffe||doppelaxt|Waffe|3000|3175|b|Eine große, schwere Axt mit doppelter Klinge.
+116|Zweihänder|waffe||schwert|Waffe|5000|2722|b|Ein großes, beidseitig geschliffenes Schwert mit langem Griff für zwei Hände.
+117|Hellebarde|waffe||hellebarde|Waffe|2000|2722|b|Eine Stangenwaffe mit Axtblatt, Rückendorn und langer Spitze.
+118|Lanze|waffe||speer|Waffe|1000|2722|b|Ein langer, speerartiger Stab für den Kampf vom Pferderücken.
+119|Langschwert|waffe||schwert|Waffe|1500|1361|b|Ein gerades Schwert mit Kreuzparierstange und Griff für ein oder zwei Hände.
+120|Schwerer Hammer|waffe||kriegshammer|Waffe|1000|4536|b|Ein langstieliger Hammer mit schwerem Kopf aus Holz, Blei oder Eisen.
+121|Morgenstern|waffe||morgenstern|Waffe|1500|1814|b|Ein Schaft mit einer Stachelkugel am Ende.
+122|Pike|waffe||speer|Waffe|500|8165|b|Ein sehr langer Spieß mit schwerem Holzschaft und Stahlspitze.
+123|Rapier|waffe||rapier|Waffe|2500|907|b|Ein Degen mit schlanker, spitz zulaufender Klinge.
+124|Krummsäbel|waffe||krummsaebel|Waffe|2500|1361|b|Ein kurzes Schwert mit gebogener, zur Spitze hin breiter werdender Klinge.
+125|Kurzschwert|waffe||schwert|Waffe|1000|907|b|Kürzer als ein Langschwert, aber länger als ein Dolch.
+126|Dreizack|waffe||dreizack|Waffe|500|1814|b|Ein Speer mit drei Zinken.
+127|Kriegspicke|waffe||spitzhacke|Waffe|500|907|b|Ein langer Schaft mit kleinem Hammerkopf und langem Dorn auf der Rückseite.
+128|Kriegshammer|waffe||kriegshammer|Waffe|1500|907|b|Ein Stiel mit schwerem Eisenkopf, vorne Hammer, hinten Dorn.
+129|Stahlkugeln (Beutel mit 1000)|werkzeug||beutel|Ausrüstung|100|907|b|Ein Beutel voller winziger Metallkugeln.
+130|Glocke|werkzeug||glocke|Ausrüstung|100||b,e|Eine kleine Messingglocke für Signale.
+131|Vorschlaghammer|werkzeug||vorschlaghammer|Werkzeug|200|4536|b|Ein zweihändiger Hammer mit schwerem Eisenkopf.
+132|Öllampe|werkzeug||lampe|Licht|50|454|b,g,e|Eine kleine Lampe aus Ton oder Messing mit Docht.
+133|Handschellen|werkzeug||handschellen|Gaunerzeug|200|2722|b,h|Eiserne Fesseln für Hände oder Füße.
+134|Eisenstifte (10)|werkzeug||kraehenfuss|Werkzeug|100|2268|b,h|Zehn kräftige Eisenstifte zum Einschlagen.
+135|Wetzstein|werkzeug||werkzeug|Werkzeug|1|454|b|Ein flacher Stein zum Schärfen von Klingen.
+136|Zimmermannswerkzeug|werkzeug||saege|Handwerkszeug|800|2722|b,g|Säge, Hammer, Nägel, Beil, Winkel und Hobel für Holzarbeiten.
+137|Maurerwerkzeug|werkzeug||werkzeug|Handwerkszeug|1000|3629|b,g|Kelle, Hammer, Meißel, Bürsten und Winkel für Stein und Ziegel.
+138|Schmiedewerkzeug|werkzeug||amboss|Handwerkszeug|2000|3629|b,g|Hämmer, Zangen, Holzkohle und Lappen für die Arbeit am Metall.
+139|Horn|werkzeug||jagdhorn|Instrument|300|907|b,s|Ein gebogenes Blasinstrument aus Metall mit trichterförmigem Ende.
+140|Buch, einfach, broschiert|werkzeug||offenesbuch|Buch|800|1814|u|Ein gewöhnliches Buch mit weichem Einband.
+141|Buch, einfach, gebunden|werkzeug||buch|Buch|1000|2268|u|Ein gewöhnliches Buch mit festem Einband.
+142|Buch, selten, broschiert|werkzeug||offenesbuch|Buch|1500|1814|u|Ein ungewöhnliches Buch mit weichem Einband.
+143|Buch, selten, gebunden|werkzeug||buch|Buch|2000|2268|u|Ein ungewöhnliches Buch mit festem Einband.
+144|Buch, sehr selten, broschiert|werkzeug||offenesbuch|Buch|3000|1814|u|Ein kostbares, schwer zu findendes Buch mit weichem Einband.
+145|Buch, sehr selten, gebunden|werkzeug||buch|Buch|5000|2268|u|Ein kostbares, schwer zu findendes Buch mit festem Einband.
+146|Hohles Buch|werkzeug||buch|Gaunerzeug|500|1814|u|Ein unauffälliges Buch, dessen ausgehöhlte Seiten ein Versteck bilden.
+147|Tagebuch (25 Blatt)|werkzeug||tagebuch|Buch|700|2268|u|Ein leeres, gebundenes Buch mit 25 Seiten.
+148|Zauberbuch|werkzeug||zauberbuch|Buch|5000|1361|u,m|Ein ledergebundener Band mit hundert leeren Pergamentseiten für Zaubersprüche.
+149|Bogensehnen (5)|munition||seil|Munition|200||o|Fünf Ersatzsehnen für Bögen.
+150|Abakus|werkzeug||abakus|Werkzeug|200|907|g,m|Ein Rechenrahmen mit verschiebbaren Holzperlen.
+151|Fass|werkzeug||fass|Behälter|200|31752|g|Ein großes Holzfass für rund 150 Liter.
+152|Eimer|werkzeug||eimer|Behälter|5|907|g|Ein Holzeimer für etwa elf Liter.
+153|Einfache Kleidung|kleidung|koerper|hemd|Kleidung|50|1361|g,n|Ein weites Hemd mit Pluderhose oder Rock.
+154|Feine Kleidung|kleidung|koerper|weste|Kleidung|1500|2722|g,n|Maßgeschneiderte, teure Kleidung nach der neuesten Mode.
+155|Händlerwaage|werkzeug||waage|Werkzeug|500|1361|g|Eine kleine Balkenwaage mit Schalen und Gewichten.
+156|Seife|werkzeug||seife|Ausrüstung|2||g|Ein Stück einfache Seife.
+157|Schusterwerkzeug|werkzeug||stiefel|Handwerkszeug|500|2268|g,l|Hammer, Ahle, Messer, Leisten und Garn für Schuhe und Stiefel.
+158|Glasbläserwerkzeug|werkzeug||glas|Handwerkszeug|3000|2268|g,s|Blasrohr, Zangen und Formen zum Formen von Glas.
+159|Lederwerkzeug|werkzeug||messer|Handwerkszeug|500|2268|g,l|Messer, Ahle, Nadeln und Garn für die Arbeit mit Leder.
+160|Töpferwerkzeug|werkzeug||toepferware|Handwerkszeug|1000|1361|g,s|Werkzeuge zum Formen und Brennen von Keramik.
+161|Weberwerkzeug|werkzeug||spinnrad|Handwerkszeug|100|2268|g,s,n|Spindel, Garn, Nadeln und Schere zum Weben und Schneidern.
+162|Schnitzwerkzeug|werkzeug||messer|Handwerkszeug|100|2268|g,s|Messer, Meißel und Raspeln für feine Holzarbeiten.
+163|Fleischspieß|essen||fleisch|Speise|3||t|Ein einfacher Spieß mit gebratenem Fleisch für die Hand.
+164|Geröstete Heuschrecken|essen||eintopf|Speise|3||t|Eine Schale knusprig gerösteter Heuschrecken.
+165|Käseomelett|essen||ei|Speise|4||t|Ein Omelett mit geschmolzenem Käse.
+166|Schinken und Käse auf Roggenbrot|essen||brot|Speise|5||t|Dicke Scheiben Schinken und Käse auf dunklem Roggenbrot.
+167|Speck-Ei-Brot|essen||ei|Speise|30||t|Ein warmes Brot mit knusprigem Speck und Spiegelei.
+168|Omelett nach Wunsch|essen||ei|Speise|30||t|Ein Omelett, gefüllt mit allem, was die Küche gerade hergibt.
+169|Blutfalkeneier|essen||ei|Speise|40||t|Gebratene Eier eines großen Raubvogels mit kräftigem Geschmack.
+170|Speckgefülltes Brot|essen||brot|Speise|50||t|Ein frisch gebackenes Brot mit Speckstücken im Teig.
+171|Kräuter-Frittata|essen||ei|Speise|100||t|Ein überbackenes Eiergericht mit frischen Kräutern.
+172|Speck mit Eulenbäreiern|essen||ei|Speise|200||t|Knuspriger Speck mit riesigen, seltenen Eiern.
+173|Wildschweinschinken mit Ei|essen||schinken|Speise|200||t|Ein dickes Steak vom Wildschweinschinken mit Spiegeleiern.
+174|Trüffelomelett|essen||ei|Speise|300||t|Ein feines Omelett mit gehobelten Trüffeln.
+175|Eintopf aus dem Kessel|essen||eintopf|Speise|4||t|Ein Teller vom Eintopf, der den ganzen Tag über dem Feuer köchelt.
+176|Abenteurersteak|essen||fleisch|Speise|4||t|Ein zähes, aber sättigendes Stück Fleisch nach Art des Hauses.
+177|Hackfleisch vom Schwein|essen||fleisch|Speise|5||t|Gebratenes, gewürztes Schweinehack mit Brot.
+178|Ziegenbraten mit Käse|essen||fleisch|Speise|6||t|Gebratenes Ziegenfleisch mit einem Stück Käse.
+179|Lammbraten mit Käse|essen||fleisch|Speise|40||t|Zarter Lammbraten, serviert mit gereiftem Käse.
+180|Wildschweinfilet|essen||fleisch|Speise|50||t|Ein saftiges Filet vom Wildschwein.
+181|Gänsebrust aus dem Ofen|essen||fleisch|Speise|50||t|Knusprig gebackene Gänsebrust.
+182|Gegrillter Lachs|essen||fisch|Speise|60||t|Ein Stück Lachs, über offener Flamme gegrillt.
+183|Lammkarree|essen||fleisch|Speise|200||t|Ein edles Stück Lamm mit Kräuterkruste.
+184|Meeresfrüchteplatte|essen||muschel|Speise|300||t|Eine große Platte mit Muscheln, Krebsen und Austern.
+185|Drachenschildkrötensuppe|essen||eintopf|Speise|400||t|Eine kräftige Suppe aus dem Fleisch einer riesigen Meeresschildkröte.
+186|Rohes Riesenvogel-Tatar|essen||fleisch|Speise|500||t|Fein gehacktes, rohes Fleisch eines gewaltigen Vogels.
+187|Taubenpastete|essen||kuchen|Speise|5||t|Eine Pastete mit Taubenfleisch und Soße.
+188|Hexeneintopf|essen||eintopf|Speise|5||t|Ein seltsam gefärbter Eintopf, der besser schmeckt, als er aussieht.
+189|Kaninchen mit Kartoffeln|essen||fleisch|Speise|6||t|Geschmortes Kaninchen mit gekochten Kartoffeln.
+190|Jägerpastete|essen||kuchen|Speise|40||t|Eine deftige Pastete mit Wildfleisch.
+191|Blutfalkenbrust|essen||fleisch|Speise|50||t|Gebratene Brust eines großen Raubvogels.
+192|Krokodilsteak|essen||fleisch|Speise|50||t|Ein festes, helles Steak vom Krokodil.
+193|Geröstete Froschschenkel|essen||fleisch|Speise|60||t|Knusprig geröstete Schenkel eines großen Sumpffrosches.
+194|Büffelsteak|essen||fleisch|Speise|200||t|Ein dickes Rippensteak vom Büffel.
+195|Fischmenschen-Kaviar|essen||muschel|Speise|300||t|Teurer, salziger Rogen aus der Tiefsee.
+196|Eulenbärsteak mit Ei|essen||fleisch|Speise|400||t|Ein mächtiges Steak mit einem riesigen Spiegelei.
+197|Drachensteak|essen||fleisch|Speise|500||t|Ein seltenes, würziges Steak, angeblich vom Drachen.
+198|Kaffee (Tasse)|essen||kaffee|Getränk|5||t|Eine Tasse heißer, schwarzer Kaffee.
+199|Beerenwein (alkoholfrei)|essen||weinglas|Getränk|10||t|Ein süßer, alkoholfreier Saft aus Waldbeeren.
+200|Fruchtsaft|essen||krug|Getränk|5||t|Ein Becher frisch gepresster Saft, je nach Jahreszeit.
+201|Milch|essen||krug|Getränk|2||t|Ein Becher frische Milch vom Hof nebenan.
+202|Klosterrotwein|essen||wein|Getränk|20||t|Ein Rotwein aus Klöstern, die damit ihr Leben bestreiten.
+203|Blutwein|essen||wein|Getränk|20||t|Ein schwerer, tiefroter Wein von Reben, die auf alten Schlachtfeldern wachsen.
+204|Klaret|essen||wein|Getränk|10||t|Ein verdünnter Tischwein, mit Honig gesüßt.
+205|Ewigmet|essen||wein|Getränk|1100||t|Ein elfischer Met, der stets nach demselben geheimen Rezept gebraut wird.
+206|Fernkamm-Rotwein|essen||wein|Getränk|10||t|Ein süßer Dessertwein, eher rosé als rot.
+207|Feuerwein|essen||wein|Getränk|10||t|Ein sehr starker, scharf gewürzter Wein, dem Heilkräfte nachgesagt werden.
+208|Glutwein|essen||wein|Getränk|20||t|Ein hellgrüner Wein, der im Dunkeln ganz leicht schimmert.
+209|Abenddunkel|essen||wein|Getränk|100||t|Ein süß-würziger, fast schwarzer Wein mit sehr viel Alkohol.
+210|Honigmet|essen||wein|Getränk|10||t|Ein Met nur aus Honig, schwer herzustellen und schnell verdorben.
+211|Rotholz, trocken|essen||wein|Getränk|10||t|Ein sehr trockener, verstärkter Rotwein mit Holz- und Beerengeschmack.
+212|Sonderfass|essen||wein|Getränk|20||t|Ein heller, verstärkter Rotwein, der Lippen und Zunge leicht taub macht.
+213|Tafelwein|essen||wein|Getränk|6||t|Billiger, verdünnter Wein aus dem großen Fass.
+214|Felsentempel|essen||wein|Getränk|40||t|Ein seltener, verstärkter Wein aus Kellern tief unter der Erde.
+215|Topaswein|essen||wein|Getränk|20||t|Ein gelber bis bernsteinfarbener, leicht trockener Wein mit nussigem Geschmack.
+216|Gewürzwein|essen||wein|Getränk|10||t|Warmer, gewürzter Wein nach dem Rezept der jeweiligen Gegend.
+217|Westtor-Rubin|essen||wein|Getränk|10||t|Ein kräftiger, leicht bitterer Rotwein, den man Gästen gern anbietet.
+218|Winterwein|essen||wein|Getränk|20||t|Ein verstärkter Wein aus dem hohen Norden, nur im Sommer zu bekommen.
+219|Absinth|essen||schnaps|Getränk|200||t|Ein klarer, grünlicher Schnaps mit Anisgeschmack.
+220|Kirschfeuer|essen||schnaps|Getränk|20||t,v|Ein Kirschlikör mit scharfem, würzigem Abgang.
+221|Todessehnsucht|essen||schnaps|Getränk|100||t,v|Ein blassgelber Schnaps, der stets mit einem Mäuseschädel serviert wird.
+222|Elfenbrand|essen||schnaps|Getränk|300||t,v|So nennt man elfische Schnäpse, die von anderen Händlern verkauft werden.
+223|Sonnentau|essen||schnaps|Getränk|5600||t,v|Ein seltener, teurer Likör, angeblich aus Sonnenlicht und Beeren gebrannt.
+224|Feuerball|essen||schnaps|Getränk|100||t,v|Ein Zimtschnaps, an den man sich erst gewöhnen muss.
+225|Stinkbrand|essen||schnaps|Getränk|100||t,v|Ein klarer Schnaps, der leicht nach faulen Eiern riecht.
+226|Saupisse|essen||schnaps|Getränk|2||t,v|Einer der billigsten Fusel, die man bekommen kann.
+227|Stutenmilch|essen||krug|Getränk|40||t|Vergorene Pferdemilch, säuerlich und leicht alkoholisch.
+228|Seewein|essen||schnaps|Getränk|20||t,v|Ein starker Kornbrand, der trotz seines Namens kein Wein ist.
+229|Reiswein|essen||schnaps|Getränk|20||t,v|Ein billiger, gebrauter Reiswein.
+230|Kornbrand|essen||schnaps|Getränk|100||t,v|Ein klarer Schnaps aus vergorenem Getreide.
+231|Weißauge-Whisky|essen||schnaps|Getränk|300||t,v|Ein neuer Whisky mit einem blinden Auge auf dem Siegel.
+232|Bernsteinsherry|essen||schnaps|Getränk|150||t,v|Ein stark verstärkter Sherry von bernsteinbrauner Farbe.
+233|Bitterschwarz|essen||bier|Getränk|9||t|Ein Krug sehr dunkles, bitteres Starkbier.
+234|Düsterstout|essen||bier|Getränk|10||t|Ein Krug dunkelbraunes, sehr bitteres Starkbier mit Schokoladennote.
+235|Drachenatem|essen||bier|Getränk|2||t|Ein Krug bitteres dunkles Bier mit üblem Geruch.
+236|Goblinpisse|essen||bier|Getränk|1||t|Ein Krug furchtbare Brühe, die gerade noch nicht giftig ist.
+237|Goldsand-Ale|essen||bier|Getränk|3||t|Ein Krug helles Ale, das es auch mit Gold- oder Orangennote gibt.
+238|Halblings Bestes|essen||bier|Getränk|10||t|Ein Krug tintenschwarzes, aber süßes und fruchtiges Bier.
+239|Nordbräu|essen||bier|Getränk|1||t|Ein Krug dunkles Bernsteinbier, eins der billigsten, das noch nicht schadet.
+240|Alter Einäugiger|essen||bier|Getränk|3||t|Ein Krug rötliches Lager, angeblich mit scharfen Schoten gebraut.
+241|Purpurfürst|essen||bier|Getränk|20||t|Ein Krug glasklares Ale, dessen Geschmack sich jedes Jahr ändert.
+242|Schattendunkel|essen||bier|Getränk|4||t|Ein Krug schaumiges braunes Ale.
+243|Magierwahl|essen||bier|Getränk|4||t|Ein Krug hefiges rotes Bier.
+244|Hügelmost|essen||bier|Getränk|10||t|Ein Krug dunkelorangefarbener Most aus Äpfeln und geheimen Früchten.
+245|Kniebrecher-Most|essen||bier|Getränk|1||t|Ein Krug des überall erhältlichen Apfelmosts.
+246|Trollbirnenmost|essen||bier|Getränk|20||t|Ein Krug feiner, seltener Birnenmost.
+247|Kirschmost|essen||bier|Getränk|10||t|Ein Krug milder Most mit kräftigem Kirschgeschmack.
+254|Halskette, einfach|schmuck|amulett|amulett|Schmuck|50||j|Eine schlichte Kette mit kleinem Anhänger.
+255|Halskette, prächtig|schmuck|amulett|perlenkette|Schmuck|500||j|Eine kunstvoll gearbeitete Kette aus Edelmetall.
+256|Kristall (Zauberfokus)|werkzeug||kristall|Fokus|1000|454|j,m|Ein klarer Kristall, durch den Magier ihre Zauber lenken.
+257|Kugel (Zauberfokus)|werkzeug||kristallkugel|Fokus|2000|1361|j,m|Eine polierte Kristallkugel, durch die Magier ihre Zauber lenken.
+258|Schmuckstück (zzgl. Steinwert)|schmuck|ring|edelsteine|Schmuck|5000||j|Eine Fassung aus Edelmetall, deren Preis mit dem eingesetzten Stein steigt.
+259|Ring, einfach|schmuck|ring|ring|Schmuck|30||j|Ein schlichter Ring aus Kupfer oder Messing.
+260|Ring, prächtig|schmuck|ring|ring|Schmuck|300||j|Ein fein gearbeiteter Ring aus Edelmetall.
+273|Azurit|schmuck||edelstein|Edelstein|1000||j|Ein tiefblauer, undurchsichtiger Stein.
+274|Bandachat|schmuck||edelstein|Edelstein|1000||j|Ein Achat mit braunen und blauen Streifen.
+275|Blauquarz|schmuck||edelstein|Edelstein|1000||j|Ein durchscheinender, hellblauer Quarz.
+276|Augenachat|schmuck||edelstein|Edelstein|1000||j|Ein Achat mit grauen und blauen Ringen wie ein Auge.
+277|Hämatit|schmuck||edelstein|Edelstein|1000||j|Ein undurchsichtiger, grauschwarz glänzender Stein.
+278|Lapislazuli|schmuck||edelstein|Edelstein|1000||j|Ein tiefblauer Stein mit goldgelben Einsprengseln.
+279|Malachit|schmuck||edelstein|Edelstein|1000||j|Ein Stein mit gebänderten Grüntönen.
+280|Moosachat|schmuck||edelstein|Edelstein|1000||j|Ein heller Achat mit moosartigen Einschlüssen.
+281|Obsidian|schmuck||edelstein|Edelstein|1000||j|Glänzendes, tiefschwarzes Vulkanglas.
+282|Rhodochrosit|schmuck||edelstein|Edelstein|1000||j|Ein zartrosa Stein.
+283|Tigerauge|schmuck||edelstein|Edelstein|1000||j|Ein brauner Stein mit goldenem Lichtband in der Mitte.
+284|Türkis|schmuck||edelstein|Edelstein|1000||j|Ein hell blaugrüner Stein.
+285|Blutjaspis|schmuck||edelstein|Edelstein|5000||j|Ein grauer Stein mit roten Flecken.
+286|Karneol|schmuck||edelstein|Edelstein|5000||j|Ein undurchsichtiger, orangeroter Stein.
+287|Chalcedon|schmuck||edelstein|Edelstein|5000||j|Ein milchig weißer Stein.
+288|Chrysopras|schmuck||edelstein|Edelstein|5000||j|Ein klarer, apfelgrüner Stein.
+289|Citrin|schmuck||edelstein|Edelstein|5000||j|Ein blassgelber bis bräunlicher Kristall.
+290|Jaspis|schmuck||edelstein|Edelstein|5000||j|Ein undurchsichtiger Stein in Blau, Schwarz oder Braun.
+291|Mondstein|schmuck||edelstein|Edelstein|5000||j|Ein weißer Stein mit bläulichem Schimmer.
+292|Onyx|schmuck||edelstein|Edelstein|5000||j|Ein Stein mit schwarzen und weißen Schichten.
+293|Bergkristall|schmuck||edelstein|Edelstein|5000||j|Ein durchsichtiger, klarer Quarz.
+294|Sardonyx|schmuck||edelstein|Edelstein|5000||j|Ein Stein mit roten und weißen Lagen.
+295|Sternrosenquarz|schmuck||edelstein|Edelstein|5000||j|Ein rosafarbener Quarz mit weißem Lichtstern.
+296|Zirkon|schmuck||edelstein|Edelstein|5000||j|Ein klarer, hell blaugrüner Stein.
+297|Bernstein|schmuck||edelstein|Edelstein|10000||j|Goldgelbes, durchscheinendes Harz aus alter Zeit.
+298|Amethyst|schmuck||edelstein|Edelstein|10000||j|Ein tiefvioletter Kristall.
+299|Chrysoberyll|schmuck||edelstein|Edelstein|10000||j|Ein gelbgrüner, klarer Stein.
+300|Koralle|schmuck||edelstein|Edelstein|10000||j|Undurchsichtige, karmesinrote Koralle aus dem Meer.
+301|Granat|schmuck||edelstein|Edelstein|10000||j|Ein roter bis violetter Stein.
+302|Jade|schmuck||edelstein|Edelstein|10000||j|Ein grüner bis weißer, glatter Stein.
+303|Gagat|schmuck||edelstein|Edelstein|10000||j|Ein undurchsichtiger, tiefschwarzer Stein.
+304|Perle|schmuck||perlenkette|Edelstein|10000||j|Eine schimmernde Perle in Weiß bis Rosa.
+305|Spinell|schmuck||edelstein|Edelstein|10000||j|Ein klarer Stein in Rot bis Grün.
+306|Turmalin|schmuck||edelstein|Edelstein|10000||j|Ein hellroter bis brauner Stein.
+307|Alexandrit|schmuck||smaragd|Edelstein|50000||j|Ein dunkelgrüner Edelstein.
+308|Aquamarin|schmuck||smaragd|Edelstein|50000||j|Ein blassgrüner bis hellblauer Edelstein.
+309|Schwarze Perle|schmuck||perlenkette|Edelstein|50000||j|Eine seltene, rein schwarze Perle.
+310|Blauer Spinell|schmuck||smaragd|Edelstein|50000||j|Ein tiefblauer Edelstein.
+311|Peridot|schmuck||smaragd|Edelstein|50000||j|Ein satt olivgrüner Edelstein.
+312|Topas|schmuck||smaragd|Edelstein|50000||j|Ein goldgelber Edelstein.
+313|Schwarzer Opal|schmuck||smaragd|Edelstein|100000||j|Ein dunkler Opal mit grünem Farbspiel.
+314|Blauer Saphir|schmuck||smaragd|Edelstein|100000||j|Ein Saphir in leuchtenden Blautönen.
+315|Smaragd|schmuck||smaragd|Edelstein|100000||j|Ein tief leuchtend grüner Edelstein.
+316|Feueropal|schmuck||smaragd|Edelstein|100000||j|Ein Opal in feurigem Rot.
+317|Opal|schmuck||smaragd|Edelstein|100000||j|Ein hellblauer Opal mit grünem Farbspiel.
+318|Sternrubin|schmuck||smaragd|Edelstein|100000||j|Ein Rubin mit sechsstrahligem Lichtstern.
+319|Sternsaphir|schmuck||smaragd|Edelstein|100000||j|Ein blauer Saphir mit Lichtstern.
+320|Gelber Saphir|schmuck||smaragd|Edelstein|100000||j|Ein Saphir in feurigem Gelb.
+321|Schwarzer Saphir|schmuck||edelsteine|Edelstein|500000||j|Ein glänzend schwarzer Saphir.
+322|Diamant|schmuck||edelsteine|Edelstein|500000||j|Ein vollkommen klarer, funkelnder Edelstein.
+323|Hyazinth|schmuck||edelsteine|Edelstein|500000||j|Ein Edelstein in feurigem Orange.
+324|Rubin|schmuck||edelsteine|Edelstein|500000||j|Ein Edelstein in tiefen Rottönen.
+325|Edelsteinstaub (Wert 10 TT)|schmuck||pulver|Edelstein|2000||j|Fein gemahlener Staub aus einfachen Schmucksteinen.
+326|Edelsteinstaub (Wert 50 TT)|schmuck||pulver|Edelstein|7000||j|Fein gemahlener Staub aus Halbedelsteinen.
+327|Edelsteinstaub (Wert 100 TT)|schmuck||pulver|Edelstein|15000||j|Fein gemahlener Staub aus wertvollen Steinen.
+328|Edelsteinstaub (Wert 500 TT)|schmuck||pulver|Edelstein|60000||j|Fein gemahlener Staub aus kostbaren Edelsteinen.
+329|Edelsteinstaub (Wert 1000 TT)|schmuck||pulver|Edelstein|150000||j|Fein gemahlener Staub aus sehr kostbaren Edelsteinen.
+330|Edelsteinstaub (Wert 5000 TT)|schmuck||pulver|Edelstein|600000||j|Fein gemahlener Staub aus den seltensten Edelsteinen.
+331|Dudelsack|werkzeug||dudelsack|Instrument|3000|2722|l,s|Ein Blasinstrument mit Pfeifen und einem Luftsack aus Leder.
+332|Trommel|werkzeug||trommel|Instrument|600|1361|l,s|Ein hohler Körper mit straff gespanntem Fell.
+333|Handtrommel|werkzeug||trommel|Instrument|600|1361|l,s|Eine kleine Trommel mit zwei Fellen und Griffen an der Seite.
+334|Zepter (Zauberfokus)|werkzeug||zauberstab|Fokus|1000|907|m|Ein kurzer, verzierter Stab, durch den Magier ihre Zauber lenken.
+335|Magierstab (Zauberfokus)|werkzeug||stab|Fokus|500|1814|m|Ein langer Stab, durch den Magier ihre Zauber lenken.
+336|Zauberstab (Zauberfokus)|werkzeug||zauberstab|Fokus|1000|454|m|Ein schlanker Stab aus Holz oder Bein, durch den Magier ihre Zauber lenken.
+337|Mistelzweig (Naturfokus)|werkzeug||kraut|Fokus|100||m|Ein Zweig Mistel oder Stechpalme, wie ihn Naturzauberer verwenden.
+338|Totem (Naturfokus)|werkzeug||totem|Fokus|100||m|Ein geschnitztes Totem aus Holz, Federn und Knochen.
+339|Holzstab (Naturfokus)|werkzeug||stab|Fokus|500|1814|m|Ein knorriger Stab aus lebendem Holz.
+340|Eibenstab (Naturfokus)|werkzeug||zauberstab|Fokus|1000|454|m|Ein kurzer Zauberstab aus Eibenholz.
+341|Robe|kleidung|koerper|robe|Kleidung|100|1814|m,n|Ein schlichtes, langes Gewand.
+342|Kalligrafiewerkzeug|werkzeug||feder|Handwerkszeug|1000|2268|m,s|Tinten, Federn und Pergament für kunstvolle Schrift.
+343|Laute|werkzeug||laute|Instrument|3500|907|m,s|Ein Saiteninstrument mit langem Hals und bauchigem Körper.
+344|Leier|werkzeug||leier|Instrument|3000|907|m,s|Ein harfenartiges Saiteninstrument mit U-förmigem Rahmen.
+345|Malerwerkzeug|werkzeug||farbpalette|Handwerkszeug|1000|2268|s|Pinsel, Farben, Leinwand und Kohle zum Malen und Zeichnen.
+346|Verkleidungsset|werkzeug||maske|Gaunerzeug|2500|1361|s,h|Schminke, Haarfarbe, falsche Bärte und Kleidung für eine neue Identität.
+347|Würfelset|werkzeug||wuerfel|Spiel|10||s,h|Ein Satz gleichmäßig gewichteter Würfel für allerlei Glücksspiele.
+348|Drachenschach|werkzeug||schach|Spiel|100|227|s|Ein Schachspiel auf drei übereinander gestapelten Brettern.
+349|Spielkarten|werkzeug||spielkarten|Spiel|50||s,h|Ein vollständiger Satz Spielkarten.
+350|Drei-Drachen-Spiel|werkzeug||spielkarten|Spiel|100||s|Ein beliebtes Kartenspiel mit Drachenmotiven.
+351|Vogelpfeifen|werkzeug||panfloete|Instrument|1200|907|s|Eine Hirtenflöte aus mehreren Röhren, beliebt bei Waldvolk und Barden.
+352|Hackbrett|werkzeug||harfe|Instrument|2500|4536|s|Ein Saiteninstrument, dessen Saiten mit kleinen Hämmerchen geschlagen werden.
+353|Flöte|werkzeug||floete|Instrument|200|454|s|Ein Rohr mit Grifflöchern, das man anbläst.
+354|Kurzhorn|werkzeug||jagdhorn|Instrument|300|907|s|Ein kurzes, gebogenes Horn wie ein Füllhorn.
+355|Langflöte|werkzeug||floete|Instrument|200|454|s|Eine kunstvoll gefertigte Flöte, wie sie nur gute Handwerker herstellen.
+356|Panflöte|werkzeug||panfloete|Instrument|1200|907|s|Mehrere unterschiedlich lange Pfeifen in einer Reihe.
+357|Schalmei|werkzeug||floete|Instrument|200|454|s|Ein altes Rohrblattinstrument mit näselndem Klang.
+358|Blockflöte|werkzeug||floete|Instrument|200|454|s|Eine einfache, aus Holz geschnitzte Flöte.
+359|Schellentrommel|werkzeug||tamburin|Instrument|600|1361|s|Ein Tamburin mit klirrenden Metallscheiben.
+360|Rohrpfeife|werkzeug||floete|Instrument|200|454|s|Eine einfache Pfeife, aus einem Schilfrohr geschnitten.
+361|Glockenspiel|werkzeug||glocke|Instrument|600|1361|s|Ein hängender Satz geschnitzter Glocken, die mit Holzhämmerchen gespielt werden.
+362|Fidel|werkzeug||geige|Instrument|3000|454|s|Ein Saiteninstrument, das mit dem Bogen gestrichen wird.
+363|Kriegsgong|werkzeug||gong|Instrument|3000|2722|s|Ein Metallgong, traditionell aus einem erbeuteten Schild gefertigt.
+364|Gitarre|werkzeug||laute|Instrument|3500|907|s|Ein Zupfinstrument aus dem Süden mit flachem Körper.
+365|Pumporgel|werkzeug||orgel|Instrument|3000|2722|s|Eine aufwendige, tragbare Orgel mit Blasebalg.
+366|Anis (Phiole)|essen||phiole|Gewürz|20|454|h|Ein stark nach Lakritz riechendes Pflanzengewürz.
+367|Schwarzer Anzug|kleidung|koerper|kleid|Gaunerzeug|3000|454|h|Ein eng anliegendes Gewand aus schwarzer Seide.
+368|Blendpulver|trank||pulver|Gaunerzeug|10|454|h|Ein scharfes, feines Pulver, das stark in den Augen brennt.
+369|Krähenfüße (20)|werkzeug||kraehenfuss|Gaunerzeug|100|907|h|Ein Beutel spitzer Eisendornen, die immer mit einer Spitze nach oben liegen.
+370|Kostüm|kleidung|koerper|maske|Kleidung|500|1814|h,n|Eine Verkleidung nach Art eines bestimmten Kostüms, meist für Gaukler.
+371|Hundepfeffer|sonst||pulver|Gaunerzeug|10|454|h|Ein scharfes Pulver, das Spürhunde von der Fährte abbringt.
+372|Fingerklingen|waffe||klauen|Waffe|2000||h|Sehr kurze, rasiermesserscharfe Klingen, die man über die Finger streift.
+373|Glasschneider|werkzeug||kristall|Gaunerzeug|12000|454|h|Ein kleiner Diamant in einem Griff zum Schneiden von Glas.
+374|Horchkegel|werkzeug||jagdhorn|Gaunerzeug|2000|454|h|Ein trichterförmiges Gerät zum Lauschen durch Türen und Wände.
+375|Nadelring (Eisen)|schmuck|ring|ring|Gaunerzeug|200||h|Ein schlichter Ring mit Klappdeckel, unter dem eine feine Nadel verborgen ist.
+376|Nadelring (Silber)|schmuck|ring|ring|Gaunerzeug|1000||h|Ein silberner Ring mit Klappdeckel und verborgener Nadel.
+377|Tragbarer Rammbock|werkzeug||kriegshammer|Werkzeug|400|15876|h|Ein schwerer Balken mit Griffen zum Aufbrechen von Türen.
+378|Rauchstab|werkzeug||rauchbombe|Gaunerzeug|2000|227|h|Ein Stab, der angezündet dichten Rauch verströmt.
+379|Teerpapier|werkzeug||papier|Gaunerzeug|10|454|h|Ein Stück schweres, klebriges Papier, getränkt in Teer oder Honig.
+380|Ärmelscheide|werkzeug||messer|Gaunerzeug|50|907|h|Eine kleine Lederscheide für ein Messer, die man unter dem Ärmel trägt.
+381|Stockdegen|waffe||rapier|Waffe|5000|1814|h|Ein vornehmer Spazierstock, in dem eine schlanke Klinge steckt.
+382|Mördersblut|trank||gift|Gift|15000||h|Ein dunkelrotes, zähflüssiges Gift.
+383|Verbrannte Othurdämpfe|trank||gift|Gift|50000||h|Ein Gift, das als stechender Rauch eingeatmet wird.
+384|Krabblerschleim|trank||gift|Gift|20000||h|Zäher Schleim, gewonnen von einem großen Aasfresser.
+385|Dunkelelfengift|trank||gift|Gift|20000||h|Ein Gift, das nur fernab des Sonnenlichts hergestellt wird.
+386|Ätheressenz|trank||gift|Gift|30000||h|Eine farblose, flüchtige Essenz mit betäubendem Duft.
+387|Arglist|trank||gift|Gift|25000||h|Ein farbloses Gift, das kaum zu schmecken ist.
+388|Mitternachtstränen|trank||gift|Gift|150000||h|Ein heimtückisches Gift, das erst um Mitternacht wirkt.
+389|Taggit-Öl|trank||gift|Gift|40000||h|Ein öliges Gift mit süßlichem Geruch.
+390|Bleiche Tinktur|trank||gift|Gift|25000||h|Eine milchig blasse, bittere Tinktur.
+391|Purpurwurmgift|trank||gift|Gift|200000||h|Ein starkes Gift, gewonnen aus einem riesigen Wurm.
+392|Lähmtrank|trank||gift|Gift|60000||h|Ein dickflüssiges Gift, das tiefe Trägheit bringt.
+393|Wahrheitsserum|trank||gift|Gift|15000||h|Eine klare Flüssigkeit, die die Zunge löst.
+394|Lindwurmgift|trank||gift|Gift|120000||h|Ein starkes Gift aus dem Stachel eines Lindwurms.
+395|Fälscherset|werkzeug||stempel|Gaunerzeug|1500|2268|h|Papiere, Tinten, Siegel und Werkzeug zum Nachmachen von Urkunden.
+396|Diebeswerkzeug|werkzeug||dietrich|Gaunerzeug|2500|454|h|Dietriche, eine kleine Feile, ein Spiegel und Zangen zum Öffnen von Schlössern.
+397|Korb|werkzeug||korb|Behälter|40|907|n|Ein geflochtener Korb mit Henkel.
+398|Umhang, Leinen|kleidung|umhang|umhang|Kleidung|70|1361|n|Ein ungefütterter Reiseumhang aus Leinen oder leichter Baumwolle.
+399|Umhang, Leder|kleidung|umhang|umhang|Kleidung|200|2268|n|Ein ungefütterter Reiseumhang aus Leder.
+400|Umhang, Leder mit Pelzfutter|kleidung|umhang|mantel|Kleidung|400|3175|n|Ein Reiseumhang aus Leder, mit Pelz gefüttert.
+401|Knochennadeln (5)|werkzeug||nadel|Nähzeug|3||n|Fünf kleine Strick- und Nähnadeln aus Knochen.
+402|Stahlnadel|werkzeug||nadel|Nähzeug|10||n|Eine feine Nähnadel aus Stahl.
+403|Baumwollgarn (9 m)|werkzeug||faden|Nähzeug|50|907|n|Eine Rolle Garn zum Nähen und Stricken.
+404|Lederschnur (4,5 m)|werkzeug||garn|Nähzeug|100|1814|n|Eine Schnur aus Leder für Lederer und Schneider.
+408|Almosenkästchen|werkzeug||kiste|Tempelbedarf|500|2268|e|Ein kleines Kästchen für Spenden.
+409|Heilige Schrift|werkzeug||buch|Tempelbedarf|2500|2268|e|Ein Buch mit den Lehren eines Glaubens.
+410|Räuchergefäß|werkzeug||weihrauch|Tempelbedarf|500|1361|e|Ein Gefäß an Ketten zum Verbrennen von Weihrauch.
+411|Kreide|werkzeug||kreide|Schreibzeug|1||e|Ein Stück Kreide zum Schreiben und Markieren.
+412|Heiliges Amulett|schmuck|amulett|heilssymbol|Tempelbedarf|500|454|e|Ein Anhänger mit dem Zeichen einer Gottheit.
+413|Heiliges Emblem|werkzeug||heilssymbol|Tempelbedarf|500||e|Ein Zeichen einer Gottheit, auf Schild oder Gewand angebracht.
+414|Reliquiar|werkzeug||kiste|Tempelbedarf|500|907|e|Ein kleines, verziertes Kästchen mit einer heiligen Reliquie.
+415|Weihwasser (Flasche)|trank||weihwasser|Tempelbedarf|2500|454|e|Eine Flasche gesegnetes Wasser.
+416|Weihrauch (1 Block)|werkzeug||weihrauch|Tempelbedarf|1|227|e|Ein Block duftendes Harz, das beim Verbrennen Rauch verströmt.
+423|Obst der Saison|essen||obst|Lebensmittel|1||v|Ein Stück frisches Obst aus der Gegend.
+424|Obst außerhalb der Saison|essen||obst|Lebensmittel|5||v|Ein Stück Obst, das gerade weit gereist oder eingelagert ist.
+425|Blattgemüse (Scheffel)|essen||gemuese|Lebensmittel|5|2268|v|Ein Korb voll frischer grüner Blätter.
+426|Kohl und Blumenkohl (Scheffel)|essen||gemuese|Lebensmittel|3|2268|v|Ein Korb voll frischer Kohlköpfe.
+427|Kohl und Salat (Scheffel)|essen||gemuese|Lebensmittel|2|2268|v|Ein Korb voll Kohl und Salat.
+428|Fruchtgemüse (Scheffel)|essen||gemuese|Lebensmittel|5|2268|v|Ein Korb voll Kürbisse, Gurken oder ähnlichem.
+429|Hülsenfrüchte (Scheffel)|essen||gemuese|Lebensmittel|4|2268|v|Ein Korb voll Bohnen, Erbsen und Linsen.
+430|Wurzelgemüse (Scheffel)|essen||gemuese|Lebensmittel|1|2268|v|Ein Korb voll Rüben, Möhren und Knollen.
+431|Amarant (kleiner Sack)|essen||getreide|Lebensmittel|200|454|v|Ein kleiner Sack mit feinen, nahrhaften Körnern.
+432|Gerste oder Roggen (kleiner Sack)|essen||getreide|Lebensmittel|2|454|v|Ein kleiner Sack Getreide.
+433|Hafer (kleiner Sack)|essen||getreide|Lebensmittel|50|454|v|Ein kleiner Sack Haferkörner.
+434|Reismelde (kleiner Sack)|essen||getreide|Lebensmittel|100|454|v|Ein kleiner Sack mit seltenen Körnern aus fernen Bergen.
+435|Reis (kleiner Sack)|essen||getreide|Lebensmittel|5|454|v|Ein kleiner Sack Reis.
+436|Weizen (kleiner Sack)|essen||getreide|Lebensmittel|10|454|v|Ein kleiner Sack Weizenkörner.
+437|Zuckerschnecke|essen||gebaeck|Speise|10||v|Ein süßes, klebriges Hefegebäck.
+438|Saatkuchen|essen||kuchen|Speise|5||v|Ein flacher Kuchen mit Kümmel und Samen.
+439|Weizenlaib|essen||brot|Speise|20||v|Ein Laib helles Weizenbrot.
+440|Käsetasche|essen||gebaeck|Speise|10||v|Ein Blätterteiggebäck mit süßer Käsefüllung.
+441|Obsttörtchen|essen||kuchen|Speise|20||v|Ein kleines Törtchen mit Früchten.
+442|Feines Weißbrot|essen||brot|Speise|100||v|Ein Laib feinstes Weißbrot, wie es Adlige essen.
+443|Quittenbrot (Scheibe)|essen||kuchen|Speise|20||v|Eine Scheibe süßes Quittengelee.
+444|Roggenlaib|essen||brot|Speise|2||v|Ein Laib dunkles Roggenbrot.
+445|Rind-, Büffel- oder Hirschfleisch|essen||fleisch|Lebensmittel|30|454|v|Ein Pfund frisches rotes Fleisch.
+446|Schwein, Huhn oder Wildschwein|essen||fleisch|Lebensmittel|8|454|v|Ein Pfund frisches Fleisch.
+447|Trocken- oder Pökelfleisch|essen||schinken|Lebensmittel|3|454|v|Ein Pfund haltbar gemachtes Fleisch.
+448|Eier (6 Stück)|essen||ei|Lebensmittel|3|454|v|Ein halbes Dutzend frische Eier.
+449|Fisch|essen||fisch|Lebensmittel|60|454|v|Ein frisch gefangener Fisch.
+450|Kleinwild (Kaninchen)|essen||fleisch|Lebensmittel|4|454|v|Ein frisch erlegtes Kaninchen oder ähnliches Kleinwild.
+451|Insektenfleisch|essen||fleisch|Lebensmittel|2|454|v|Gebratene Larven und Käfer, eiweißreich und billig.
+452|Ziegenfleisch|essen||fleisch|Lebensmittel|10|454|v|Ein Pfund Ziegenfleisch.
+453|Lammfleisch|essen||fleisch|Lebensmittel|100|454|v|Ein Pfund zartes Lammfleisch.
+454|Muscheln und Krebse|essen||muschel|Lebensmittel|60|454|v|Frische Schalentiere aus Fluss oder Meer.
+455|Weichkäse|essen||kaese|Lebensmittel|20|227|v|Ein Stück cremiger Weichkäse mit weißer Rinde.
+456|Hartkäse|essen||kaese|Lebensmittel|100|227|v|Ein Stück lange gereifter, würziger Hartkäse.
+457|Hüttenkäse|essen||kaese|Lebensmittel|4|227|v|Eine Schale frischer, körniger Käse.
+458|Reibkäse|essen||kaese|Lebensmittel|50|227|v|Ein Stück sehr harter, gereifter Käse zum Reiben.
+459|Besonderer Käse|essen||kaese|Lebensmittel|200|227|v|Ein seltener Käse aus einer berühmten Gegend.
+460|Zimt|essen||gewuerz|Gewürz|200|454|v|Gemahlene Rinde des Zimtbaums.
+461|Koriander|essen||gewuerz|Gewürz|5|454|v|Gemahlene Koriandersamen.
+462|Kreuzkümmel|essen||gewuerz|Gewürz|100|454|v|Gemahlener Kreuzkümmel mit erdigem Duft.
+463|Ingwer|essen||gewuerz|Gewürz|70|454|v|Getrocknete, gemahlene Ingwerwurzel.
+464|Senf|essen||gewuerz|Gewürz|100|454|v|Gemahlene Senfsaat.
+465|Muskat|essen||gewuerz|Gewürz|80|454|v|Gemahlene Muskatnuss.
+466|Pfeffer|essen||gewuerz|Gewürz|10|454|v|Gemahlene Pfefferkörner.
+467|Safran|essen||gewuerz|Gewürz|100|454|v|Die getrockneten Fäden der Krokusblüte.
+468|Salz|essen||salz|Gewürz|5|454|v|Ein Beutel grobes Salz.
+469|Besonderes Gewürz|essen||gewuerz|Gewürz|20|454|v|Ein seltenes Gewürz aus fernen Ländern.
+470|Bitterschwarz (Fass, 38 l)|essen||fass|Fass|500|40824|v|Ein Fass sehr dunkles, bitteres Starkbier aus einer fernen Festungsstadt.
+471|Düsterstout (Fass, 38 l)|essen||fass|Fass|700|40824|v|Ein Fass dunkelbraunes Starkbier mit doppeltem Alkohol und Schokoladennote.
+472|Drachenatem (Fass, 38 l)|essen||fass|Fass|160|40824|v|Ein Fass bitteres dunkles Bier mit üblem Geruch.
+473|Goblinpisse (Fass, 38 l)|essen||fass|Fass|140|40824|v|Ein Fass furchtbare Brühe, die gerade noch nicht giftig ist.
+474|Goldsand-Ale (Fass, 38 l)|essen||fass|Fass|260|40824|v|Ein Fass helles Ale.
+475|Halblings Bestes (Fass, 38 l)|essen||fass|Fass|500|40824|v|Ein Fass tintenschwarzes, süßes und fruchtiges Bier.
+476|Nordbräu (Fass, 38 l)|essen||fass|Fass|140|40824|v|Ein Fass billiges dunkles Bernsteinbier.
+477|Alter Einäugiger (Fass, 38 l)|essen||fass|Fass|250|40824|v|Ein Fass rötliches Lager mit scharfer Note.
+478|Purpurfürst (Fass, 38 l)|essen||fass|Fass|800|40824|v|Ein Fass glasklares Ale mit jährlich wechselndem Geschmack.
+479|Schattendunkel (Fass, 38 l)|essen||fass|Fass|300|40824|v|Ein Fass schaumiges braunes Ale.
+480|Magierwahl (Fass, 38 l)|essen||fass|Fass|250|40824|v|Ein Fass hefiges rotes Bier.
+481|Hügelmost (Fass, 38 l)|essen||fass|Fass|500|40824|v|Ein Fass dunkelorangefarbener Fruchtmost.
+482|Kniebrecher-Most (Fass, 38 l)|essen||fass|Fass|140|40824|v|Ein Fass gewöhnlicher Apfelmost.
+483|Trollbirnenmost (Fass, 38 l)|essen||fass|Fass|1000|40824|v|Ein Fass feiner, seltener Birnenmost.
+484|Kirschmost (Fass, 38 l)|essen||fass|Fass|700|40824|v|Ein Fass milder Kirschmost.
+485|Klosterrotwein (Fass, 38 l)|essen||fass|Fass|1200|40824|v|Ein Fass Rotwein aus Klosterkellern.
+486|Blutwein (Fass, 38 l)|essen||fass|Fass|1200|40824|v|Ein Fass schwerer, tiefroter Wein.
+487|Klaret (Fass, 38 l)|essen||fass|Fass|600|40824|v|Ein Fass mit Honig gesüßter Tischwein.
+488|Ewigmet (Handfass, 7,5 l)|essen||fass|Fass|5000|4536|v|Ein kleines Fass elfischer Met nach geheimem Rezept.
+489|Fernkamm-Rotwein (Fass, 38 l)|essen||fass|Fass|700|40824|v|Ein Fass süßer Dessertwein.
+490|Feuerwein (Fass, 38 l)|essen||fass|Fass|600|40824|v|Ein Fass sehr starker, scharf gewürzter Wein.
+491|Glutwein (Fass, 38 l)|essen||fass|Fass|900|40824|v|Ein Fass hellgrüner, im Dunkeln schimmernder Wein.
+492|Abenddunkel (Fass, 38 l)|essen||fass|Fass|6000|40824|v|Ein Fass süß-würziger, fast schwarzer Starkwein.
+493|Honigmet (Fass, 38 l)|essen||fass|Fass|800|40824|v|Ein Fass reiner Honigmet.
+494|Rotholz, trocken (Fass, 38 l)|essen||fass|Fass|800|40824|v|Ein Fass sehr trockener, verstärkter Rotwein.
+495|Sonderfass (Fass, 38 l)|essen||fass|Fass|900|40824|v|Ein Fass heller, verstärkter Rotwein mit prickelnder Wirkung auf der Zunge.
+496|Tafelwein (Fass, 38 l)|essen||fass|Fass|300|40824|v|Ein Fass billiger, verdünnter Wein.
+497|Felsentempel (Fass, 38 l)|essen||fass|Fass|2000|40824|v|Ein Fass seltener Wein aus tiefen Kellern.
+498|Topaswein (Fass, 38 l)|essen||fass|Fass|700|40824|v|Ein Fass bernsteinfarbener, nussiger Wein.
+499|Gewürzwein (Fass, 38 l)|essen||fass|Fass|600|40824|v|Ein Fass gewürzter Wein.
+500|Westtor-Rubin (Fass, 38 l)|essen||fass|Fass|500|40824|v|Ein Fass kräftiger, leicht bitterer Rotwein.
+501|Winterwein (Fass, 38 l)|essen||fass|Fass|1100|40824|v|Ein Fass verstärkter Wein aus dem hohen Norden.
+502|Kirschfeuer (Fässchen, 19 l)|essen||fass|Fass|420|20412|v|Ein Fässchen scharfer Kirschlikör zum Großhandelspreis.
+503|Todessehnsucht (Fässchen, 19 l)|essen||fass|Fass|3000|20412|v|Ein Fässchen blassgelber Schnaps.
+504|Feuerball (Fässchen, 19 l)|essen||fass|Fass|3000|20412|v|Ein Fässchen Zimtschnaps.
+505|Stinkbrand (Fässchen, 19 l)|essen||fass|Fass|3000|20412|v|Ein Fässchen klarer Schnaps mit Schwefelgeruch.
+506|Saupisse (Fässchen, 19 l)|essen||fass|Fass|600|20412|v|Ein Fässchen billigster Fusel.
+507|Stutenmilch (Fässchen, 19 l)|essen||fass|Fass|1000|20412|v|Ein Fässchen vergorene Pferdemilch.
+508|Seewein (Fässchen, 19 l)|essen||fass|Fass|5000|20412|v|Ein Fässchen starker Kornbrand.
+509|Reiswein (Fässchen, 19 l)|essen||fass|Fass|4000|20412|v|Ein Fässchen gebrauter Reiswein.
+510|Kornbrand (Fässchen, 19 l)|essen||fass|Fass|4800|20412|v|Ein Fässchen klarer Getreideschnaps.
+511|Weißauge-Whisky (Fässchen, 19 l)|essen||fass|Fass|7500|20412|v|Ein Fässchen Whisky mit dem Siegel des blinden Auges.
+512|Bernsteinsherry (Fässchen, 19 l)|essen||fass|Fass|4200|20412|v|Ein Fässchen stark verstärkter Sherry.
+513|Esel oder Maultier|sonst||esel|Tier|800||r|Ein genügsames Lasttier mit langen Ohren und schmalen Hufen.
+514|Zugpferd|sonst||pferd|Tier|5000||r|Ein kräftiges Kaltblut für Wagen und Pflug.
+515|Reitpferd|sonst||pferd|Tier|7500||r|Ein schnelles, ausdauerndes Pferd zum Reiten.
+516|Futter (1 Tag)|sonst||getreide|Reitzubehör|5||r|Hafer und Heu für ein Reit- oder Lasttier.
+517|Vogelfutter (1 Tag)|sonst||getreide|Reitzubehör|5||r|Körner und Samen für einen Tag.
+518|Fleischfutter (1 Tag)|sonst||fleisch|Reitzubehör|10||r|Fleischabfälle für Hunde, Falken und andere Fleischfresser.
+519|Zaumzeug|sonst||sattel|Reitzubehör|200||r|Gebiss und Zügel aus Leder und Eisen.
+520|Geschirr|sonst||sattel|Reitzubehör|200||r|Ein Geschirr aus Leder oder Hanf zum Anspannen eines Tieres.
+521|Hufeisen|sonst||hufeisen|Reitzubehör|50||r|Ein gebogenes Eisen mit Nagellöchern zum Schutz des Hufs.
+522|Satteltaschen|sonst||beutel|Reitzubehör|400||r|Zwei große Taschen, die zu beiden Seiten des Tieres hängen.
+523|Reitsattel|sonst||sattel|Reitzubehör|1000||r|Ein bequemer Ledersattel zum Reiten.
+524|Packsattel|sonst||sattel|Reitzubehör|500||r|Ein Holzgestell, auf das Lasten geschnallt werden.
+525|Planwagen, offen|sonst||wagen|Fahrzeug|3500||r|Ein vierrädriger Wagen, von Pferden oder Ochsen gezogen.
+526|Planwagen, überdacht|sonst||wagen|Fahrzeug|4500||r|Ein vierrädriger Wagen mit Plane gegen Wind und Wetter.
+527|Karren|sonst||karren|Fahrzeug|1500||r|Ein schwerer, zweirädriger Karren für Feld und Fracht.
