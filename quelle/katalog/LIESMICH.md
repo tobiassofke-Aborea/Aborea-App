@@ -10,6 +10,7 @@ Nr|Name|Art|Trageplatz|Bild|Gruppe|Wert in Muena|Gewicht in g|Menge|Händler|Bes
 - **Trageplatz**: ring/amulett bei Schmuck, kopf/umhang/koerper/haende/guertel/beine/fuesse bei Kleidung
 - **Bild**: Schlüssel eines Symbols aus der Bildauswahl der App
 - **Wert**: in Muena (1 Kupferling = 10 Mu, 1 Triontaler = 100 Mu, 1 Goldfalke = 1000 Mu).
+  Kleinkram, der einzeln weniger als 1 Muena kostet, hat einen Paketpreis: `1/5` heißt 1 Muena für 5 Stück.
   Umgerechnet aus D&D: Kupfer = Muena, Silber = Kupferling, Gold = Triontaler, Platin = Goldfalke.
 - **Gewicht**: in Gramm, realistisch geschätzt (Waffen, Rüstungen und Werkzeug nach historischen Stücken).
   Tränke und Gifte: 100 ml Inhalt plus Glas = 150 g. Getränke: ein Krug von etwa einem halben Liter.
@@ -27,4 +28,4 @@ Nr|Name|Art|Trageplatz|Bild|Gruppe|Wert in Muena|Gewicht in g|Menge|Händler|Bes
 
 Weggelassen wurden Dienstleistungen (Unterkunft, Tempelzauber, Juwelierarbeiten, Schneider-Umbauten),
 die Preisstufen magischer Tränke und die allgemeinen Edelstein-Wertklassen (die einzelnen Steine sind drin).
-Die Preise sind aus D&D übernommen und nicht an Aborea-Regeln angepasst. Was je Stück weniger als 1 Muena kosten würde, steht auf 1 Muena.
+Die Preise sind aus D&D übernommen und nicht an Aborea-Regeln angepasst.

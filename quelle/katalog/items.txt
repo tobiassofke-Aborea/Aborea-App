@@ -39,7 +39,7 @@
 43|Pfeil|munition||pfeile|Munition|5|50|20|a,o|Ein gefiederter Pfeil mit Eisenspitze.
 44|Blasrohrnadel|munition||pfeile|Munition|2|2|50|a|Eine dünne Nadel für das Blasrohr.
 45|Armbrustbolzen|munition||pfeile|Munition|5|70|20|a,o|Ein kurzer, schwerer Bolzen für die Armbrust.
-46|Schleuderkugel|munition||schleudersteine|Munition|1|40|20|a|Eine runde Blei- oder Tonkugel für die Schleuder.
+46|Schleuderkugel|munition||schleudersteine|Munition|1/5|40|20|a|Eine runde Blei- oder Tonkugel für die Schleuder.
 47|Rucksack|werkzeug||rucksack|Behälter|200|1500||a,n|Ein Lederrucksack mit Riemen, an dem man auch Decke oder Seil festschnallen kann.
 48|Schlafrolle|werkzeug||schlafsack|Ausrüstung|100|2500||a,n|Eine zusammenrollbare Unterlage mit Decke für die Nacht unter freiem Himmel.
 49|Decke|werkzeug||decke|Ausrüstung|50|1500||a,g,n,e|Eine dicke, gesteppte Wolldecke gegen die Kälte.
@@ -376,7 +376,7 @@
 398|Umhang, Leinen|kleidung|umhang|umhang|Kleidung|70|1000||n|Ein ungefütterter Reiseumhang aus Leinen oder leichter Baumwolle.
 399|Umhang, Leder|kleidung|umhang|umhang|Kleidung|200|2500||n|Ein ungefütterter Reiseumhang aus Leder.
 400|Umhang, Leder mit Pelzfutter|kleidung|umhang|mantel|Kleidung|400|4000||n|Ein Reiseumhang aus Leder, mit Pelz gefüttert.
-401|Knochennadel|werkzeug||nadel|Nähzeug|1|2|5|n|Eine kleine Strick- und Nähnadel aus Knochen.
+401|Knochennadel|werkzeug||nadel|Nähzeug|3/5|2|5|n|Eine kleine Strick- und Nähnadel aus Knochen.
 402|Stahlnadel|werkzeug||nadel|Nähzeug|10|2||n|Eine feine Nähnadel aus Stahl.
 403|Baumwollgarn|werkzeug||faden|Nähzeug|50|0.2|9m|n|Feines Garn zum Nähen und Stricken.
 404|Lederschnur|werkzeug||garn|Nähzeug|100|10|4.5m|n|Eine Schnur aus Leder für Lederer und Schneider.
@@ -414,7 +414,7 @@
 445|Rind-, Büffel- oder Hirschfleisch|essen||fleisch|Lebensmittel|30||450g|v|Frisches rotes Fleisch, nach Gewicht verkauft.
 446|Schwein, Huhn oder Wildschwein|essen||fleisch|Lebensmittel|8||450g|v|Frisches Fleisch, nach Gewicht verkauft.
 447|Trocken- oder Pökelfleisch|essen||schinken|Lebensmittel|3||450g|v|Haltbar gemachtes Fleisch, nach Gewicht verkauft.
-448|Ei|essen||ei|Lebensmittel|1|60|6|v|Ein frisches Hühnerei.
+448|Ei|essen||ei|Lebensmittel|1/2|60|6|v|Ein frisches Hühnerei.
 449|Fisch|essen||fisch|Lebensmittel|60|800||v|Ein frisch gefangener Fisch.
 450|Kleinwild (Kaninchen)|essen||fleisch|Lebensmittel|4|1200||v|Ein frisch erlegtes Kaninchen oder ähnliches Kleinwild.
 451|Insektenfleisch|essen||fleisch|Lebensmittel|2||450g|v|Gebratene Larven und Käfer, eiweißreich und billig.
