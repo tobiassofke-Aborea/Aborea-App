@@ -12,7 +12,9 @@ Nr|Name|Art|Trageplatz|Bild|Gruppe|Wert in Muena|Gewicht in g|Menge|Händler|Bes
 - **Wert**: in Muena (1 Kupferling = 10 Mu, 1 Triontaler = 100 Mu, 1 Goldfalke = 1000 Mu).
   Kleinkram, der einzeln weniger als 1 Muena kostet, hat einen Paketpreis: `1/5` heißt 1 Muena für 5 Stück.
   Umgerechnet aus D&D: Kupfer = Muena, Silber = Kupferling, Gold = Triontaler, Platin = Goldfalke.
-- **Gewicht**: in Gramm, realistisch geschätzt (Waffen, Rüstungen und Werkzeug nach historischen Stücken).
+- **Gewicht**: in Gramm, für vorindustrielle Machart geschätzt: Waffen und Rüstungen nach historischen Stücken,
+  Ausrüstung aus Wolle, Leder, Holz, Eisen und dickem Glas. Hanfseil ist daumendick (etwa 2 cm, 350 g/m),
+  Seidenseil dünner (150 g/m).
   Tränke und Gifte: 100 ml Inhalt plus Glas = 150 g. Getränke: ein Krug von etwa einem halben Liter.
 - **Menge**:
   - leer: ein Stück

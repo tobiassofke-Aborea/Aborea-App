@@ -1,7 +1,7 @@
 1|Säurephiole|trank||phiole|Alchemie|2500|150||p,h|Eine kleine Glasphiole mit ätzender, rauchender Flüssigkeit.
 2|Alchemistenfeuer|trank||flasche|Alchemie|5000|400||p|Eine Flasche zähflüssiger Tinktur, die an der Luft sofort Feuer fängt.
 3|Gegengift|trank||phiole|Alchemie|5000|150||p,h|Eine Phiole mit bitterer, milchiger Flüssigkeit gegen Gifte.
-4|Glasflasche|werkzeug||flasche|Behälter|200|400||p,a,g,m|Eine schlichte Flasche aus grünlichem Glas mit Korken, die knapp einen Liter fasst.
+4|Glasflasche|werkzeug||flasche|Behälter|200|600||p,a,g,m|Eine schlichte Flasche aus grünlichem Glas mit Korken, die knapp einen Liter fasst.
 5|Komponentenbeutel|werkzeug||beutel|Behälter|2500|250||p,m,n|Ein wasserdichter Gürtelbeutel aus Leder mit vielen kleinen Fächern für Zauberzutaten.
 6|Feldflasche oder Humpen|werkzeug||krug|Behälter|2|300||p,a,g,e|Ein einfaches Trinkgefäß, das etwa einen halben Liter fasst.
 7|Heilerausrüstung|werkzeug||werkzeug|Ausrüstung|500|1000||p,a,e|Eine Ledertasche mit Verbänden, Salben und Schienen.
@@ -40,9 +40,9 @@
 44|Blasrohrnadel|munition||pfeile|Munition|2|2|50|a|Eine dünne Nadel für das Blasrohr.
 45|Armbrustbolzen|munition||pfeile|Munition|5|70|20|a,o|Ein kurzer, schwerer Bolzen für die Armbrust.
 46|Schleuderkugel|munition||schleudersteine|Munition|1/5|40|20|a|Eine runde Blei- oder Tonkugel für die Schleuder.
-47|Rucksack|werkzeug||rucksack|Behälter|200|1500||a,n|Ein Lederrucksack mit Riemen, an dem man auch Decke oder Seil festschnallen kann.
-48|Schlafrolle|werkzeug||schlafsack|Ausrüstung|100|2500||a,n|Eine zusammenrollbare Unterlage mit Decke für die Nacht unter freiem Himmel.
-49|Decke|werkzeug||decke|Ausrüstung|50|1500||a,g,n,e|Eine dicke, gesteppte Wolldecke gegen die Kälte.
+47|Rucksack|werkzeug||rucksack|Behälter|200|2000||a,n|Ein Lederrucksack mit Riemen, an dem man auch Decke oder Seil festschnallen kann.
+48|Schlafrolle|werkzeug||schlafsack|Ausrüstung|100|3500||a,n|Eine zusammenrollbare Unterlage mit Decke für die Nacht unter freiem Himmel.
+49|Decke|werkzeug||decke|Ausrüstung|50|2000||a,g,n,e|Eine dicke, gesteppte Wolldecke gegen die Kälte.
 50|Flaschenzug|werkzeug||kette|Werkzeug|100|3000||a,b|Ein Satz Rollen mit Seil und Haken zum Heben schwerer Lasten.
 51|Kerze|werkzeug||kerze|Licht|1|100||a,g,m,e|Eine Talgkerze, die etwa eine Stunde brennt.
 52|Bolzenköcher|munition||koecher|Behälter|100|600||a,o|Ein Holzkasten für bis zu zwanzig Armbrustbolzen.
@@ -69,22 +69,22 @@
 73|Papier (1 Blatt)|werkzeug||papier|Schreibzeug|20|5||a,g,m,e|Ein Blatt Papier aus Stofffasern.
 74|Pergament (1 Blatt)|werkzeug||papier|Schreibzeug|10|10||a,g,m,e|Ein Blatt aus gegerbter Ziegen- oder Schafshaut zum Beschreiben.
 75|Spitzhacke|werkzeug||spitzhacke|Werkzeug|200|3000||a,b,g|Eine schwere Bergmannshacke mit spitzem Eisenkopf.
-76|Kletterhaken|werkzeug||kraehenfuss|Ausrüstung|5|100||a,b|Ein Stahldorn mit Öse, durch die man ein Seil fädeln kann.
+76|Kletterhaken|werkzeug||kraehenfuss|Ausrüstung|5|150||a,b|Ein Stahldorn mit Öse, durch die man ein Seil fädeln kann.
 77|Stange (3 m)|werkzeug||stab|Ausrüstung|5|2500||a|Eine lange Holzstange, mit der man Dinge aus sicherer Entfernung anstupsen kann.
 78|Eisentopf|werkzeug||topf|Behälter|200|3000||a,b,g|Ein schwerer Eisentopf, der knapp vier Liter fasst.
 79|Beutel|werkzeug||beutel|Behälter|50|100||a,g,m,n|Ein kleiner Beutel aus Stoff oder Leder.
 80|Köcher|munition||koecher|Behälter|100|400||a,o|Ein Lederköcher für bis zu zwanzig Pfeile.
 81|Reiseproviant (1 Tag)|essen||brot|Lebensmittel|50|900||a,e|Trockenfleisch, Dörrobst, Zwieback und Nüsse für einen Tag unterwegs.
-82|Hanfseil|werkzeug||seil|Ausrüstung|100|120|15m|a,g|Ein raues, festes Seil aus Hanf.
-83|Seidenseil|werkzeug||seil|Ausrüstung|1000|50|15m|a,g|Ein leichtes, glattes Seil aus geflochtener Seide.
+82|Hanfseil|werkzeug||seil|Ausrüstung|100|350|15m|a,g|Ein raues, daumendickes Seil aus Hanf.
+83|Seidenseil|werkzeug||seil|Ausrüstung|1000|150|15m|a,g|Ein glattes, geflochtenes Seil aus Seide, dünner und leichter als Hanf.
 84|Sack|werkzeug||beutel|Behälter|1|300||a,g,n|Ein grober Sack aus Jute.
 85|Schaufel|werkzeug||schaufel|Werkzeug|200|2000||a,g|Eine gewöhnliche Schaufel zum Graben.
 86|Signalpfeife|werkzeug||pfeife|Ausrüstung|5|20||a|Eine kleine Pfeife für Signale.
 87|Siegelring|schmuck|ring|ring|Schmuck|500|15||a,g,j|Ein Ring mit eingeschnittenem Wappen, das sich in Siegelwachs abdrückt.
 88|Schneeschuhe|kleidung|fuesse|stiefel|Kleidung|200|1500||a,g,n|Breite Geflechte, die man unter die Stiefel bindet, um nicht im Schnee einzusinken.
-89|Fernrohr|werkzeug||fernrohr|Werkzeug|100000|600||a|Ein ausziehbares Messingrohr mit geschliffenen Linsen.
+89|Fernrohr|werkzeug||fernrohr|Werkzeug|100000|1000||a|Ein ausziehbares Messingrohr mit geschliffenen Linsen.
 90|Schwimmausrüstung|werkzeug||schnorchel|Ausrüstung|1500|1500||a|Ein Atemrohr, eine einfache Taucherbrille und Schwimmflossen.
-91|Zelt für zwei|werkzeug||zelt|Ausrüstung|200|8000||a,n|Ein einfacher, tragbarer Unterschlupf aus Segeltuch für zwei Personen.
+91|Zelt für zwei|werkzeug||zelt|Ausrüstung|200|10000||a,n|Ein einfacher, tragbarer Unterschlupf aus Segeltuch für zwei Personen.
 92|Zunderkästchen|werkzeug||zunder|Ausrüstung|50|200||a|Ein kleines Kästchen mit Feuerstein, Feuerstahl und Zunder.
 93|Fackel|werkzeug||fackel|Licht|1|500||a,e|Ein Holzstab mit pechgetränktem Lappen, der etwa eine Stunde brennt.
 94|Wasserschlauch|werkzeug||wasserschlauch|Behälter|20|2300||a,l,e|Ein gefüllter Lederschlauch für rund zwei Liter Wasser.
@@ -145,7 +145,7 @@
 149|Bogensehne|munition||seil|Munition|40|10|5|o|Eine Ersatzsehne für Bögen.
 150|Abakus|werkzeug||abakus|Werkzeug|200|800||g,m|Ein Rechenrahmen mit verschiebbaren Holzperlen.
 151|Fass|werkzeug||fass|Behälter|200|32000||g|Ein großes Holzfass für rund 150 Liter.
-152|Eimer|werkzeug||eimer|Behälter|5|1500||g|Ein Holzeimer für etwa elf Liter.
+152|Eimer|werkzeug||eimer|Behälter|5|2000||g|Ein Holzeimer für etwa elf Liter.
 153|Einfache Kleidung|kleidung|koerper|hemd|Kleidung|50|1500||g,n|Ein weites Hemd mit Pluderhose oder Rock.
 154|Feine Kleidung|kleidung|koerper|weste|Kleidung|1500|2500||g,n|Maßgeschneiderte, teure Kleidung nach der neuesten Mode.
 155|Händlerwaage|werkzeug||waage|Werkzeug|500|1500||g|Eine kleine Balkenwaage mit Schalen und Gewichten.
@@ -381,7 +381,7 @@
 403|Baumwollgarn|werkzeug||faden|Nähzeug|50|0.2|9m|n|Feines Garn zum Nähen und Stricken.
 404|Lederschnur|werkzeug||garn|Nähzeug|100|10|4.5m|n|Eine Schnur aus Leder für Lederer und Schneider.
 408|Almosenkästchen|werkzeug||kiste|Tempelbedarf|500|1000||e|Ein kleines Kästchen für Spenden.
-409|Heilige Schrift|werkzeug||buch|Tempelbedarf|2500|1500||e|Ein Buch mit den Lehren eines Glaubens.
+409|Heilige Schrift|werkzeug||buch|Tempelbedarf|2500|2500||e|Ein Buch mit den Lehren eines Glaubens.
 410|Räuchergefäß|werkzeug||weihrauch|Tempelbedarf|500|1000||e|Ein Gefäß an Ketten zum Verbrennen von Weihrauch.
 411|Kreide|werkzeug||kreide|Schreibzeug|1|20||e|Ein Stück Kreide zum Schreiben und Markieren.
 412|Heiliges Amulett|schmuck|amulett|heilssymbol|Tempelbedarf|500|50||e|Ein Anhänger mit dem Zeichen einer Gottheit.
