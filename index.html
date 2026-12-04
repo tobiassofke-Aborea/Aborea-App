@@ -136,6 +136,8 @@ body.hasbg:is([data-mat="milch"],[data-mat="glas"]) :is(#table .tdie,#money .mse
 body.hasbg:is([data-mat="milch"],[data-mat="glas"]) #money .mseg{border-color:var(--g-edge);box-shadow:var(--g-shadow)}
 body.hasbg:is([data-mat="milch"],[data-mat="glas"]) :is(#table,#money) :is(.tmoderow,.cuprow,.tres,.g42row,.msum,.mpanel) :is(.btn:not(.pri):not(.go):not(.danger),.chip:not(.on),.cchip,input,select,.step button,.step input,.kd.empty){background:var(--g-fill2);border-color:var(--g-edge)}
 body.hasbg[data-mat="glas"] :is(#table,#money) :is(.btn.pri,.btn.go,.chip.on,.tdie em,.mseg button[aria-selected=true]){text-shadow:none}
+/* Weltkarte: bei Glas läuft die Karte unter der Kopfzeile durch, wie Inhalte unter der Kopfzeile der Hauptseite */
+body.hasbg:is([data-mat="milch"],[data-mat="glas"]) #mapv>header{position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);z-index:2;margin:0;padding-inline:0}
 /* Bedienelemente der Einstellung */
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:3px;border-radius:11px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .seg>*{display:grid;place-items:center;min-height:38px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;padding:0 8px;text-align:center}
@@ -6249,13 +6251,17 @@ function mapBuild(){
 function mapTheme(){try{const d=$("#mapframe").contentDocument;if(!d)return;const t=document.documentElement.getAttribute("data-theme");
   t?d.documentElement.setAttribute("data-theme",t):d.documentElement.removeAttribute("data-theme");
   if(d.head){let st=d.getElementById("matcss");if(!st){st=d.createElement("style");st.id="matcss";d.head.appendChild(st);}st.textContent=MAP_MAT_CSS;}
-  const m=bgShow()?bgMat():"";m&&m!=="klar"?d.documentElement.setAttribute("data-mat",m):d.documentElement.removeAttribute("data-mat");}catch(e){}}
+  const m=bgShow()?bgMat():"",glass=m&&m!=="klar";glass?d.documentElement.setAttribute("data-mat",m):d.documentElement.removeAttribute("data-mat");
+  /* Bei Glas liegt die Kopfzeile über der Karte: die Karte rückt ihre Knöpfe und die Liste um die Kopfzeile nach unten */
+  const h=mapv&&!mapv.hidden?mapv.querySelector("header").offsetHeight:0;const was=d.documentElement.style.getPropertyValue("--sat");glass&&h?d.documentElement.style.setProperty("--sat",h+"px"):d.documentElement.style.removeProperty("--sat");
+  if(was!==d.documentElement.style.getPropertyValue("--sat"))d.defaultView.dispatchEvent(new Event("resize"));}catch(e){}}
 /* Weltkarte (eigenes Dokument): Bedienflächen über der Karte aus demselben Glas wie die App */
 const MAP_MAT_CSS=`html[data-mat]{--g-edge:rgba(255,255,255,.72);--g-line:rgba(70,45,15,.13);--g-fill2:rgba(255,255,255,.5);--g-halo:rgba(255,251,243,.75)}
 @media (prefers-color-scheme:dark){html[data-mat]:not([data-theme="light"]){--g-edge:rgba(255,255,255,.13);--g-line:rgba(255,255,255,.09);--g-fill2:rgba(255,255,255,.1);--g-halo:rgba(16,13,10,.7)}}
 html[data-mat][data-theme="dark"]{--g-edge:rgba(255,255,255,.13);--g-line:rgba(255,255,255,.09);--g-fill2:rgba(255,255,255,.1);--g-halo:rgba(16,13,10,.7)}
-html[data-mat="milch"]{--sheet:color-mix(in srgb,var(--card) 80%,transparent);--float:color-mix(in srgb,var(--card) 76%,transparent)}
-html[data-mat="glas"]{--sheet:color-mix(in srgb,var(--card) 60%,transparent);--float:color-mix(in srgb,var(--card) 52%,transparent)}
+html[data-mat="milch"]{--sheet:color-mix(in srgb,var(--card) 76%,transparent);--float:color-mix(in srgb,var(--card) 72%,transparent)}
+html[data-mat="glas"]{--sheet:color-mix(in srgb,var(--card) 50%,transparent);--float:color-mix(in srgb,var(--card) 46%,transparent)}
+html[data-mat] #controls .ctrl-group{-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}
 html[data-mat] :is(#sheet,.ctrl-group,.pill,#banner,#hover-tip){border-color:var(--g-edge)}
 html[data-mat] #sheet{-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6)}
 html[data-mat] #sheet .group{background:var(--g-fill2);border-color:var(--g-line)}
@@ -6266,7 +6272,7 @@ function mapOpen(){
   if(!mapv)mapBuild();histOpen();
   const f=$("#mapframe");if(!f.getAttribute("src"))f.setAttribute("src","karte/index.html");
   $("#mapv .sbttl .s").textContent=cur&&cur.name?cur.name:"Aborea";
-  mapv.hidden=false;document.documentElement.style.overflow="hidden";mapTheme();
+  mapv.hidden=false;document.documentElement.style.overflow="hidden";mapTheme();requestAnimationFrame(mapTheme);
 }
 function mapClose(){if(!mapv||mapv.hidden)return;histClose();mapv.hidden=true;document.documentElement.style.overflow="";}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mapv&&!mapv.hidden)mapClose();});
