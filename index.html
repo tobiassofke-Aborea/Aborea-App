@@ -6690,7 +6690,7 @@ function fgRenderOut(){
     <div class="fgcoins">${COINS.map(c=>`<label class="fld"><span class="lab">${c.name}</span><input data-fgg="${c.k}" value="${num(fg.g[c.k])||""}" inputmode="numeric" placeholder="0"></label>`).join("")}</div></div>`}
   <div class="fgcode"><div class="fgqr" id="fgqr"></div><p class="hint" id="fglen"></p>
   <textarea id="fgmsg" rows="5" readonly></textarea>
-  <div class="row-actions"><button class="btn small pri" data-fg="copy">Nachricht kopieren</button><a class="btn small" id="fgwa" target="_blank" rel="noopener">In WhatsApp öffnen</a><a class="btn small" id="fgpng" download="item-qr.png">QR als Bild</a></div>
+  <div class="row-actions"><button class="btn small pri" data-fg="copy">Nachricht kopieren</button><a class="btn small" id="fgwa" target="_blank" rel="noopener">In WhatsApp öffnen</a>${window.claude&&claude.use?"":`<a class="btn small" id="fgpng" download="item-qr.png">QR als Bild</a>`}</div>
   <div class="row-actions"><button class="btn small" data-fg="mine">In mein Inventar legen</button></div></div>`;
   fgCode();}
 function fgPkg(){if(fg.mode==="pkg")return {i:fg.items.filter(x=>fg.pick.has(x.id)),g:fg.g,t:fg.t};const it=fgCur();return it?{i:[it]}:null;}
@@ -6698,8 +6698,8 @@ async function fgCode(){
   const pkg=fgPkg(),box=$("#fgqr");if(!box)return;if(!pkg||!pkg.i.length){box.innerHTML="";return;}
   const code=await ivEncode(pkg),msg=ivShareMsg(pkg,code),qr=ivQR(code);if(!fg)return;
   box.innerHTML=qr?`<img src="${qr.url}" alt="QR-Code">`:"";
-  $("#fgmsg").value=msg;$("#fgwa").href="https://wa.me/?text="+encodeURIComponent(msg);if(qr)$("#fgpng").href=qr.url;
-  $("#fgpng").download=`${zbKey(pkg.t||pkg.i[0].n||"item")||"item"}-qr.png`;
+  $("#fgmsg").value=msg;$("#fgwa").href="https://wa.me/?text="+encodeURIComponent(msg);
+  const dl=$("#fgpng");if(dl&&qr){dl.href=qr.url;dl.download=`${zbKey(pkg.t||ivName(pkg.i[0]))||"item"}-qr.png`;}
   $("#fglen").textContent=`Code: ${code.length} Zeichen${qr?` · QR ${qr.n}×${qr.n}`:""}${qr&&qr.n>89?" · groß, eher als Text schicken":""}`;}
 function fgChanged(){if(!fg)return;clearTimeout(fg.saveT);fg.saveT=setTimeout(fgSave,300);
   const row=document.querySelector(`#fglib [data-fgsel="${fg.sel}"]`);if(row&&ivEd)row.parentNode.outerHTML=fgRow(ivEd.it);
