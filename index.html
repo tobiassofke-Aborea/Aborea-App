@@ -116,6 +116,26 @@ body.hasbg :is(#learn,#cw,#spells)>:not(.sbtoast){position:relative}
 body.hasbg #sbframe{background:transparent}
 
 body.hasbg :is(#learn,#cw,#spells) .tbar h1{text-shadow:0 0 2px var(--g-halo),0 0 12px var(--g-halo)}
+/* Glas und Milchglas in allen Vollbild-Ansichten: Würfeltisch, Geldsack, Inventar, Schmiede.
+   --gm/--gmf: Flächen wie die Karten, --gd/--gdf: Fenster wie .zdbox, --gtx: Lichthof für Text auf Glas */
+body.hasbg[data-mat="milch"]{--gm:76%;--gmf:blur(22px) saturate(1.5);--gd:82%;--gdf:blur(30px) saturate(1.6);--gmu:color-mix(in srgb,var(--ink) 78%,var(--card-solid));--gtx:none}
+body.hasbg[data-mat="glas"]{--gm:50%;--gmf:blur(14px) saturate(1.7);--gd:62%;--gdf:blur(24px) saturate(1.8);--gmu:color-mix(in srgb,var(--ink) 88%,var(--card-solid));--gtx:0 0 1px var(--g-halo),0 0 8px var(--g-halo)}
+body.hasbg :is(#table,#money,#inv,#forge)::before{content:"";position:fixed;inset:0;background:var(--bgurl) center/cover no-repeat;opacity:var(--bgop,.75);pointer-events:none}
+body.hasbg :is(#table,#money,#inv,#forge)>:not(header){position:relative}
+/* Würfeltisch: Zeilen über und unter dem Tisch als Karten */
+body.hasbg #table :is(.tmoderow,.cuprow,.tres,.g42row){width:calc(100% - 16px);max-width:744px;margin:6px auto 0;padding-inline:12px;border:1px solid var(--line);border-radius:12px;background:var(--card-solid)}
+body.hasbg #table .tres{margin-bottom:8px}
+body.hasbg #table .tray{padding-top:10px}
+/* Geldsack: Summe und Klappfelder als Karten */
+body.hasbg #money :is(.msum,.mpanel){border:1px solid var(--line);border-radius:12px;background:var(--card-solid);padding:10px 12px;margin-top:8px}
+body.hasbg #money .mpanel{padding-block:4px}
+body.hasbg #money .mseg{border-color:var(--line)}
+/* Gemeinsames Glas für diese Flächen */
+body.hasbg:is([data-mat="milch"],[data-mat="glas"]) :is(#table :is(.tmoderow,.cuprow,.tres,.g42row),#money :is(.msum,.mpanel)){background:color-mix(in srgb,var(--card-solid) var(--gm),transparent);-webkit-backdrop-filter:var(--gmf);backdrop-filter:var(--gmf);border-color:var(--g-edge);box-shadow:var(--g-shadow);--bg:var(--g-fill);--line:var(--g-line);--muted:var(--gmu);text-shadow:var(--gtx)}
+body.hasbg:is([data-mat="milch"],[data-mat="glas"]) :is(#table .tdie,#money .mseg button:not([aria-selected=true]),#table .cchip){background:color-mix(in srgb,var(--card-solid) var(--gm),transparent);-webkit-backdrop-filter:var(--gmf);backdrop-filter:var(--gmf);border-color:var(--g-edge);text-shadow:var(--gtx)}
+body.hasbg:is([data-mat="milch"],[data-mat="glas"]) #money .mseg{border-color:var(--g-edge);box-shadow:var(--g-shadow)}
+body.hasbg:is([data-mat="milch"],[data-mat="glas"]) :is(#table,#money) :is(.tmoderow,.cuprow,.tres,.g42row,.msum,.mpanel) :is(.btn:not(.pri):not(.go):not(.danger),.chip:not(.on),.cchip,input,select,.step button,.step input,.kd.empty){background:var(--g-fill2);border-color:var(--g-edge)}
+body.hasbg[data-mat="glas"] :is(#table,#money) :is(.btn.pri,.btn.go,.chip.on,.tdie em,.mseg button[aria-selected=true]){text-shadow:none}
 /* Bedienelemente der Einstellung */
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:3px;border-radius:11px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .seg>*{display:grid;place-items:center;min-height:38px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;padding:0 8px;text-align:center}
@@ -548,7 +568,7 @@ body.kampf .wrap{padding-bottom:250px}
 @keyframes nudge{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 .tdie{position:relative;flex:1 0 52px;display:grid;justify-items:center;gap:2px;padding:7px 2px 5px;border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer;color:var(--accent)}
 .tdie.on{border-color:var(--accent)}
-.tdie svg{width:34px;height:34px}
+.tdie svg{width:34px;height:34px;fill:var(--ink)}
 .tdie span{font-weight:700;font-size:.85rem;color:var(--ink)}
 .tdie em{position:absolute;top:-7px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:var(--accent);color:var(--card);font-style:normal;font-size:.78rem;font-weight:700;display:grid;place-items:center;padding:0 5px}
 .cuprow{display:flex;gap:8px;align-items:center;padding-block:8px;min-height:52px}
@@ -1254,6 +1274,51 @@ a.btn,label.btn{color:inherit;text-decoration:none;display:inline-flex;align-ite
 .islot .iw{position:absolute;left:3px;right:3px;bottom:4px;text-align:center;font-style:normal;font-size:.56rem;line-height:1;color:var(--muted);opacity:.8;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;pointer-events:none}
 .islot.hw .isn{bottom:14px}
 .dsw{font-size:.62rem;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1}
+/* ---------- Eigenes Hintergrundbild: Klar, Milchglas, Glas (Werte --gm, --gd, --gtx kommen aus der App) ---------- */
+/* Text ohne eigene Fläche bekommt immer eine Pille, damit er auf jedem Bild lesbar bleibt */
+body.hasbg :is(#inv .ivhint,#inv .dh,#inv .ivempty,#inv .ivbody>.hint){width:fit-content;max-width:calc(100% - 16px);margin-inline:auto;padding:4px 12px;border-radius:999px;background:var(--card-solid);border:1px solid var(--line)}
+body.hasbg #inv .ivempty{border-radius:14px;padding:14px 16px}
+body.hasbg #inv .dh{padding:3px 12px 4px}
+body.hasbg #inv .dfig:not(.has){background:var(--card-solid);border:1px solid var(--line);color:color-mix(in srgb,var(--ink) 16%,transparent)}
+body.hasbg #inv .dfig.has :is(b,small,.dfe){background:var(--card-solid);border-radius:999px;padding:1px 8px}
+body.hasbg #inv .dslot:not(.on){background:var(--card-solid)}
+body.hasbg #inv .islot.empty{background:color-mix(in srgb,var(--card-solid) 45%,transparent)}
+body.hasbg #inv .islot.add{background:var(--card-solid)}
+body.hasbg #forge :is(.fglib,.fged,.fgout){background:var(--card-solid)}
+body.hasbg #forge .fgmain{gap:10px;padding:10px}
+body.hasbg #forge :is(.fglib,.fged,.fgout){border:1px solid var(--line);border-radius:14px}
+/* Milchglas und Glas: Flächen */
+body.hasbg:is([data-mat="milch"],[data-mat="glas"]) :is(#inv :is(.ivload,.dsum,.dfx,.dslot:not(.on),.ivhint,.dh,.ivempty,.ivbody>.hint,.dfig:not(.has),.islot.add),#forge :is(.fglib,.fged,.fgout)){
+  background:color-mix(in srgb,var(--card-solid) var(--gm),transparent);-webkit-backdrop-filter:var(--gmf);backdrop-filter:var(--gmf);border-color:var(--g-edge);
+  --bg:var(--g-fill);--line:var(--g-line);--muted:var(--gmu);text-shadow:var(--gtx)}
+body.hasbg:is([data-mat="milch"],[data-mat="glas"]) :is(#inv :is(.ivload,.dsum,.dfx),#forge :is(.fglib,.fged,.fgout)){box-shadow:var(--g-shadow)}
+body.hasbg:is([data-mat="milch"],[data-mat="glas"]) #inv .dfig.has :is(b,small,.dfe){background:color-mix(in srgb,var(--card-solid) var(--gm),transparent);-webkit-backdrop-filter:var(--gmf);backdrop-filter:var(--gmf);text-shadow:var(--gtx)}
+body.hasbg:is([data-mat="milch"],[data-mat="glas"]) #inv .dsum .dv{background:color-mix(in srgb,var(--card-solid) 40%,transparent)}
+body.hasbg:is([data-mat="milch"],[data-mat="glas"]) #inv .dsum{background:var(--g-line)}
+/* Ansicht umschalten und Kategorien wie auf der Hauptseite */
+body.hasbg #inv .ivseg{background:var(--bg-solid);border:1px solid var(--line)}
+body.hasbg #inv .ivseg>.on{background:var(--card-solid)}
+body.hasbg:is([data-mat="milch"],[data-mat="glas"]) #inv .ivseg{background:color-mix(in srgb,var(--card-solid) 72%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border-color:var(--g-edge);box-shadow:var(--g-shadow);text-shadow:var(--gtx)}
+body.hasbg:is([data-mat="milch"],[data-mat="glas"]) :is(#ivcats,#forge .fgtabs) .chip:not(.on){background:color-mix(in srgb,var(--card-solid) 72%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border-color:var(--g-edge);text-shadow:var(--gtx)}
+body.hasbg #ivcats .chip:not(.on){background:var(--card-solid)}
+/* Fächer im Rucksack und Plätze der Ausrüstung: farbiges Glas */
+body.hasbg:is([data-mat="milch"],[data-mat="glas"]) #inv .islot:not(.empty):not(.add){
+  background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--c3,#e2dbcd) 55%,transparent) 0,color-mix(in srgb,var(--card-solid) var(--gm),transparent) 72%);
+  -webkit-backdrop-filter:var(--gmf);backdrop-filter:var(--gmf);border-color:color-mix(in srgb,var(--c1,#8b806d) 45%,var(--g-edge));--muted:var(--gmu)}
+body.hasbg:is([data-mat="milch"],[data-mat="glas"]) #inv .islot.empty{background:color-mix(in srgb,var(--card-solid) 22%,transparent);border-color:var(--g-edge);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+body.hasbg:is([data-mat="milch"],[data-mat="glas"]) #inv .dslot.on{
+  background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c3,var(--card-solid)) 55%,transparent) 0,color-mix(in srgb,var(--card-solid) var(--gm),transparent) 75%);
+  -webkit-backdrop-filter:var(--gmf);backdrop-filter:var(--gmf);--muted:var(--gmu);text-shadow:var(--gtx)}
+body.hasbg[data-mat="glas"] #inv .islot :is(.isn,.iq,.iw){text-shadow:var(--gtx)}
+/* Fenster: Karte groß, Hinzufügen, Bearbeiten, Malen, Schild und Köcher */
+body.hasbg:is([data-mat="milch"],[data-mat="glas"]) .ivmodal{background:rgba(20,15,10,.22);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+body.hasbg:is([data-mat="milch"],[data-mat="glas"]) :is(.ivsbox,.ivedbox,.ivpxbox,.ivdlgbox .ivacts){
+  background:color-mix(in srgb,var(--card-solid) var(--gd),transparent);-webkit-backdrop-filter:var(--gdf);backdrop-filter:var(--gdf);border-color:var(--g-edge);
+  box-shadow:inset 0 1px 0 var(--g-edge),0 24px 48px -12px rgba(0,0,0,.35);--bg:var(--g-fill);--line:var(--g-line);--muted:var(--gmu);text-shadow:var(--gtx)}
+body.hasbg:is([data-mat="milch"],[data-mat="glas"]) :is(.ivsbox,.ivedbox,.ivpxbox,.ivdlgbox .ivacts,#inv .ivload,#inv .dfx,#forge .fglib,#forge .fged,#forge .fgout)
+  :is(.btn:not(.pri):not(.danger),.chip:not(.on),.ivkat,.ivpick,.ivstep,.fgrow:not(.on),input[type=text],input:not([type]),textarea,select,.ivcoinsin input){background:var(--g-fill2);border-color:var(--g-edge)}
+body.hasbg[data-mat="glas"] :is(.ivsbox,.ivedbox,.ivpxbox,.ivdlgbox,#inv,#forge) :is(.btn.pri,.btn.danger,.chip.on,.icard){text-shadow:none}
+body.hasbg:is([data-mat="milch"],[data-mat="glas"]) .ivswnav span{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 /* ==INV-CSS-END== */
 </style>
 
@@ -2431,10 +2496,10 @@ function bgOp(){try{const v=parseFloat(localStorage.getItem(BG_OP));return isNaN
 function bgMat(){try{const v=localStorage.getItem(BG_MAT);return BG_MATS.some(m=>m[0]===v)?v:"milch";}catch(e){return "milch";}}
 let bgSure=false;
 function bgApply(){const src=bgShow();let el=document.getElementById("bgimg");
-  if(!src){if(el)el.remove();document.body.classList.remove("hasbg");document.body.removeAttribute("data-mat");document.body.style.removeProperty("--bgurl");sbStyleSync();return;}
+  if(!src){if(el)el.remove();document.body.classList.remove("hasbg");document.body.removeAttribute("data-mat");document.body.style.removeProperty("--bgurl");sbStyleSync();try{if(mapv)mapTheme();}catch(e){}return;}
   if(!el){el=document.createElement("div");el.id="bgimg";el.setAttribute("aria-hidden","true");document.body.prepend(el);}
   el.style.backgroundImage=`url(${src})`;el.style.opacity=bgOp();document.body.classList.add("hasbg");document.body.setAttribute("data-mat",bgMat());
-  document.body.style.setProperty("--bgurl",`url(${src})`);document.body.style.setProperty("--bgop",bgOp());sbStyleSync();}
+  document.body.style.setProperty("--bgurl",`url(${src})`);document.body.style.setProperty("--bgop",bgOp());sbStyleSync();try{if(mapv)mapTheme();}catch(e){}}
 /* Zauberbibliothek (eigenes Dokument im Rahmen): gleiches Material wie die App */
 const SB_MAT_CSS=`html[data-mat]{--g-fill:rgba(255,255,255,.34);--g-fill2:rgba(255,255,255,.5);--g-edge:rgba(255,255,255,.72);--g-line:rgba(70,45,15,.13);--g-halo:rgba(255,251,243,.75);--g-shadow:0 1px 2px rgba(70,45,15,.07),0 10px 24px -6px rgba(70,45,15,.16)}
 @media (prefers-color-scheme:dark){html[data-mat]:not([data-theme="light"]){--g-fill:rgba(255,255,255,.06);--g-fill2:rgba(255,255,255,.1);--g-edge:rgba(255,255,255,.13);--g-line:rgba(255,255,255,.09);--g-halo:rgba(16,13,10,.7);--g-shadow:0 1px 2px rgba(0,0,0,.35),0 12px 28px -6px rgba(0,0,0,.5)}}
@@ -6182,7 +6247,21 @@ function mapBuild(){
   el.querySelector("#mapframe").addEventListener("load",mapTheme);
 }
 function mapTheme(){try{const d=$("#mapframe").contentDocument;if(!d)return;const t=document.documentElement.getAttribute("data-theme");
-  t?d.documentElement.setAttribute("data-theme",t):d.documentElement.removeAttribute("data-theme");}catch(e){}}
+  t?d.documentElement.setAttribute("data-theme",t):d.documentElement.removeAttribute("data-theme");
+  if(d.head){let st=d.getElementById("matcss");if(!st){st=d.createElement("style");st.id="matcss";d.head.appendChild(st);}st.textContent=MAP_MAT_CSS;}
+  const m=bgShow()?bgMat():"";m&&m!=="klar"?d.documentElement.setAttribute("data-mat",m):d.documentElement.removeAttribute("data-mat");}catch(e){}}
+/* Weltkarte (eigenes Dokument): Bedienflächen über der Karte aus demselben Glas wie die App */
+const MAP_MAT_CSS=`html[data-mat]{--g-edge:rgba(255,255,255,.72);--g-line:rgba(70,45,15,.13);--g-fill2:rgba(255,255,255,.5);--g-halo:rgba(255,251,243,.75)}
+@media (prefers-color-scheme:dark){html[data-mat]:not([data-theme="light"]){--g-edge:rgba(255,255,255,.13);--g-line:rgba(255,255,255,.09);--g-fill2:rgba(255,255,255,.1);--g-halo:rgba(16,13,10,.7)}}
+html[data-mat][data-theme="dark"]{--g-edge:rgba(255,255,255,.13);--g-line:rgba(255,255,255,.09);--g-fill2:rgba(255,255,255,.1);--g-halo:rgba(16,13,10,.7)}
+html[data-mat="milch"]{--sheet:color-mix(in srgb,var(--card) 80%,transparent);--float:color-mix(in srgb,var(--card) 76%,transparent)}
+html[data-mat="glas"]{--sheet:color-mix(in srgb,var(--card) 60%,transparent);--float:color-mix(in srgb,var(--card) 52%,transparent)}
+html[data-mat] :is(#sheet,.ctrl-group,.pill,#banner,#hover-tip){border-color:var(--g-edge)}
+html[data-mat] #sheet{-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6)}
+html[data-mat] #sheet .group{background:var(--g-fill2);border-color:var(--g-line)}
+html[data-mat] #modal .box{background:color-mix(in srgb,var(--card) 82%,transparent);border-color:var(--g-edge)}
+html[data-mat="glas"] :is(#sheet,#banner,.pill,#hover-tip){text-shadow:0 0 1px var(--g-halo),0 0 8px var(--g-halo)}
+html[data-mat="glas"] :is(.btn.primary,.roundbtn.blue){text-shadow:none}`;
 function mapOpen(){
   if(!mapv)mapBuild();histOpen();
   const f=$("#mapframe");if(!f.getAttribute("src"))f.setAttribute("src","karte/index.html");
