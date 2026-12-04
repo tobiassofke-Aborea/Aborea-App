@@ -993,7 +993,9 @@ body.invon #roll{z-index:46}
 .ic-art{flex:none;aspect-ratio:4/3;border-radius:1cqw;display:grid;place-items:center;overflow:hidden;
   background:radial-gradient(circle at 50% 45%,#fffaf0 0,var(--c3) 38%,color-mix(in srgb,var(--c1) 70%,var(--c3)) 100%);
   box-shadow:0 0 0 .6cqw rgba(0,0,0,.55),inset 0 0 6cqw rgba(0,0,0,.22)}
-.ic-art img{height:78%;aspect-ratio:1;image-rendering:pixelated;filter:drop-shadow(0 1.2cqw 0 rgba(0,0,0,.2))}
+.ic-icw{position:relative;height:74%;aspect-ratio:1;filter:drop-shadow(0 1cqw 0 rgba(255,255,255,.35)) drop-shadow(0 1.4cqw 1.2cqw rgba(0,0,0,.25))}
+.ic-ico{display:block;width:100%;height:100%;background:linear-gradient(165deg,#9a6a3a 0,#6b4520 45%,#3e2611 100%);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.ic-icw .ivdot{width:13%;height:13%;right:4%;bottom:4%;box-shadow:0 0 0 .8cqw #f3ead6}
 .ic-ty{font-size:4.3cqw;font-weight:700;padding-block:.9cqw;color:#3d3123}
 .ic-ty span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ic-tx{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;border-radius:1.2cqw;padding:2.6cqw 3.2cqw;font-size:4.5cqw;line-height:1.32;
@@ -6300,6 +6302,9 @@ function pxMaskURL(img){
 function ivMiniImg(img){
   if(img&&img.pre){const u=ivMaskURL(img.pre);if(u)return `<i class="wico" style="--m:url(${u})"></i>${IV_DOT[img.pre]?`<b class="ivdot" style="background:${IV_DOT[img.pre]}"></b>`:""}`;}
   const u=pxMaskURL(img);return u?`<i class="wico" style="--m:url(${u})"></i>`:"";}
+/* Auf der Karte dasselbe Symbol wie klein, nur groß und mit warmem Braunverlauf */
+function ivCardIco(img){const u=img&&img.pre?ivMaskURL(img.pre):pxMaskURL(img);if(!u)return "";
+  return `<span class="ic-icw"><span class="ic-ico" style="--m:url(${u})"></span>${img&&IV_DOT[img.pre]?`<b class="ivdot" style="background:${IV_DOT[img.pre]}"></b>`:""}</span>`;}
 const ivMini=it=>`<span class="ivmini">${ivMiniImg(ivImg(it))}</span>`;
 function ivPicker(sel,pg){
   const L=ivImgCat().filter(x=>x[2]===pg);
@@ -6379,7 +6384,7 @@ function ivCardHTML(it,cls){
   const para=s=>esc(s).replace(/\n/g,"<br>");
   return `<div class="icard${cls?" "+cls:""}" style="${ivVars(it.k)}"><div class="ic-bd"><div class="ic-in">
   <div class="ic-ttl"><span class="ic-n">${esc(ttl)}</span>${q!==1?`<span class="ic-q">×${q}</span>`:""}</div>
-  <div class="ic-art"><img src="${pxURL(ivImg(it))}" alt=""></div>
+  <div class="ic-art">${ivCardIco(ivImg(it))}</div>
   <div class="ic-ty"><span>${esc(ivType(it))}</span></div>
   <div class="ic-tx">${ivStats(it)}${fx?`<p class="ic-fx">${para(fx)}</p>`:""}${de?`<p class="ic-de">${para(de)}</p>`:""}${!fx&&!de&&!ivStats(it)?`<p class="ic-de">Keine Beschreibung</p>`:""}</div>
   <div class="ic-ft"><span>Aborea</span><span>${esc(ivCat(it.k).n)}</span></div></div></div></div>`;}
