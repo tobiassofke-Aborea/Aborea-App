@@ -1194,28 +1194,44 @@ a.btn,label.btn{color:inherit;text-decoration:none;display:inline-flex;align-ite
 .fgkatl,.ivkatl{display:grid;gap:4px;align-content:start}
 .ivkatl{max-height:min(56vh,520px);overflow-y:auto;padding-right:2px}
 .ivkat{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:6px 10px;cursor:pointer;color:inherit;min-width:0}
-.ivkat .ivmini{width:30px;height:30px}
+.ivkat .ivmini{width:30px;height:30px;flex:none}
 .ivkat>span:not(.ivmini){display:grid;min-width:0;flex:1}.ivkat b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ivkat small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ivkat i{font-style:normal;font-size:1.3rem;color:var(--accent);flex:none}
 .ivkat:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
 .ivcoinsin{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .ivcoinsin label{display:flex;align-items:center;gap:4px}.ivcoinsin input{min-width:0;text-align:center}.ivcoinsin small{color:var(--muted);font-weight:700;font-size:.75rem}
 .ic-ft span:first-child{font-family:var(--body);font-weight:700;letter-spacing:0}
-/* ==INV-CSS-END== */
-.hint.bad{color:var(--danger)}
+.hint.bad{color:var(--bad)}
 .ivcutq{margin:0 0 4px}
 .islot .iq{max-width:calc(100% - 8px);white-space:nowrap}
 .ivpkrow{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.9rem;color:var(--muted)}
 .ivpkrow input{width:4.5em;text-align:center}
-.hint.bad{color:var(--danger)}
-.ivcutq{margin:0 0 4px}
-.islot .iq{max-width:calc(100% - 8px);white-space:nowrap}
-.hint.bad{color:var(--danger)}
-.ivcutq{margin:0 0 4px}
-.islot .iq{max-width:calc(100% - 8px);white-space:nowrap}
-.hint.bad{color:var(--danger)}
-.ivcutq{margin:0 0 4px}
-.islot .iq{max-width:calc(100% - 8px);white-space:nowrap}
+/* Traglast */
+#ivloadw:empty{display:none}
+.ivload{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;width:100%;min-height:42px;padding:5px 12px 5px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;text-align:left}
+.ivbag{width:28px;height:28px;color:var(--accent);overflow:visible;transform-origin:50% 90%}
+.ivbagf{fill:color-mix(in srgb,var(--accent) 45%,transparent);transition:y .35s ease,height .35s ease}
+.ivlbar{position:relative;height:8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+.ivlbar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--accent);transition:width .35s ease}
+.ivlbar b{position:absolute;top:0;bottom:0;right:0;background:var(--bad);border-left:2px solid var(--card)}
+.ivload.nocap .ivlbar{background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--ink) 12%,transparent) 0 6px,transparent 6px 10px)}
+.ivlt{font-size:.88rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ivlt b{color:var(--ink);font-weight:700}
+.ivload.over{border-color:color-mix(in srgb,var(--bad) 55%,var(--line))}
+.ivload.over .ivbag{color:var(--bad)}
+.ivload.over .ivbagf{fill:color-mix(in srgb,var(--bad) 40%,transparent)}
+.ivload.over .ivlbar i{border-radius:99px 0 0 99px}
+.ivload.over .ivlt,.ivload.over .ivlt b,.ivover{color:var(--bad)}
+.ivload.pop .ivbag{animation:ivbagpop .6s ease}
+@keyframes ivbagpop{0%,100%{transform:none}30%{transform:scale(1.18,1.1)}55%{transform:scale(.96,1.03)}80%{transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.ivload.pop .ivbag{animation:none}.ivbagf,.ivlbar i{transition:none}}
+.ivlsum{margin:0 0 4px}
+.ivlrows{display:grid;gap:2px;margin:12px 0 4px;border-top:1px solid var(--line)}
+.ivlrows>div{display:flex;justify-content:space-between;gap:12px;padding:7px 2px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.ivlh{margin:16px 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.ivltop{display:grid;gap:6px}
+.ivltop .ivkat i{font-size:.95rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+/* ==INV-CSS-END== */
 </style>
 
 <header><div class="hbar">
@@ -6499,6 +6515,7 @@ function ivToQuiver(it){
   const q=cur.quivers[qi],a=it.am||{},plain=!String(a.hit||"").trim()&&!String(a.dmg||"").trim()&&!String(a.krit||"").trim(),n=ivQ(it);
   let ar=plain?q.arrows.find(x=>x.std):q.arrows.find(x=>!x.std&&zbKey(x.name)===zbKey(it.n));
   if(!ar){ar={name:String(it.n||"Pfeile"),n:0,hit:String(a.hit||""),dmg:String(a.dmg||""),krit:String(a.krit||""),note:String(it.fx||"")};q.arrows.push(ar);}
+  if(ivNum(it.g)>0&&!ivNum(ar.g))ar.g=ivNum(it.g);
   ar.n=num(ar.n)+n;ivRemove(it);queueSave(cur);renderAll();
   return `${n} × ${it.n||"Pfeile"} im ${q.name||"Köcher"}. Unter Kampf wählst du die Pfeile beim Fernkampf aus, die App zählt sie beim Schießen herunter.`;}
 /* Ausrüstung: Plätze am Körper. Waffen gehen über die Waffenliste in die Hand, Rüstung über den Bogen,
@@ -6566,7 +6583,7 @@ function ivBuild(){
   const el=document.createElement("div");el.id="inv";el.hidden=true;el.setAttribute("role","dialog");el.setAttribute("aria-label","Inventar");
   el.innerHTML=`<header class="sbhd"><div class="hbar"><div class="charbtn sbttl"><span class="n">Inventar</span><span class="s ovsub"></span></div>
   <div class="mini"><div class="hp"><button class="ic" data-iv="add" aria-label="Item hinzufügen" title="Hinzufügen">${ICON_PLUS}</button><button class="a sw" data-iv="close" aria-label="Inventar schließen" title="Schließen">${IV_X}</button></div></div></div></header>
-  <div class="ivbar"><div class="seg ivseg" role="tablist" aria-label="Ansicht"><button role="tab" data-ivview="eq">Ausrüstung</button><button role="tab" data-ivview="grid">Rucksack</button><button role="tab" data-ivview="cards">Kartenstapel</button></div><div class="chips" id="ivcats"></div></div><div class="ivbody" id="ivbody"></div>`;
+  <div class="ivbar"><div class="seg ivseg" role="tablist" aria-label="Ansicht"><button role="tab" data-ivview="eq">Ausrüstung</button><button role="tab" data-ivview="grid">Rucksack</button><button role="tab" data-ivview="cards">Kartenstapel</button></div><div id="ivloadw"></div><div class="chips" id="ivcats"></div></div><div class="ivbody" id="ivbody"></div>`;
   document.body.appendChild(el);ivV=el;}
 function ivOpen(){
   if(!cur)return;if(!ivV)ivBuild();histOpen();
@@ -6586,6 +6603,7 @@ function ivRender(){
   ivV.querySelectorAll("[data-ivview]").forEach(b=>{const on=b.dataset.ivview===ivView;b.classList.toggle("on",on);b.setAttribute("aria-selected",on);});
   const cb=$("#ivcats");cb.innerHTML=all.length&&ivView!=="eq"?`<button class="chip${ivCatF?"":" on"}" data-ivcat="">Alle <small>${all.length}</small></button>`+cats.map(c=>`<button class="chip${ivCatF===c.k?" on":""}" data-ivcat="${c.k}">${c.pl} <small>${all.filter(x=>x.k===c.k).length}</small></button>`).join(""):"";
   cb.hidden=!cb.innerHTML;
+  const lw=$("#ivloadw");if(lw)lw.innerHTML=ivLoadBar();
   const body=$("#ivbody"),L=ivList();ivDk=null;
   if(ivView==="eq"){body.innerHTML=ivDoll();return;}
   if(!all.length){body.innerHTML=ivEmpty();return;}
@@ -6593,10 +6611,46 @@ function ivRender(){
     const n=Math.max(20,Math.ceil((L.length+1)/10)*10);let h=L.map(ivSlot).join("");
     h+=`<button class="islot add" data-iv="add" aria-label="Item hinzufügen">${ICON_PLUS}</button>`;
     for(let i=L.length+1;i<n;i++)h+=`<div class="islot empty" aria-hidden="true"></div>`;
-    const tw=all.reduce((a,x)=>a+ivWt(x),0);
-    body.innerHTML=`<div class="ivgrid">${h}</div><p class="hint ivhint">${tw?`Gesamtgewicht: ${ivWeightTxt(tw)} · `:""}Tippe ein Item an, um die Karte zu sehen.</p>`;return;}
+    body.innerHTML=`<div class="ivgrid">${h}</div><p class="hint ivhint">Tippe ein Item an, um die Karte zu sehen.</p>`;return;}
   if(!L.length){body.innerHTML=`<p class="hint" style="text-align:center">Hier ist nichts.</p>`;return;}
   ivDeckRender(L);}
+
+/* Traglast: alles im Inventar, dazu Pfeile im Köcher und eine Rüstung, die nur im Bogen steht.
+   Tragkraft = Stärke-Wert × 5 kg. Überladen ist erlaubt und wird nur angezeigt. */
+const IV_ARROW_G=50;
+function ivWtLoad(x){const w=ivWt(x);if(w||x.k!=="ruestung"||!x.ar)return w;const A=ARMOR.find(a=>a[0]===x.ar.typ&&a[0]!=="Keine");return A&&A[3]?A[3]*1000:0;}
+function ivLoad(){
+  const inv=cur.inv||[];let body=0,pack=0,none=0;
+  inv.forEach(x=>{const w=ivWtLoad(x);if(!w){none++;return;}if(ivSlotOf(x)||x.on)body+=w;else pack+=w;});
+  let quiver=0,qn=0;(cur.quivers||[]).forEach(q=>(q.arrows||[]).forEach(a=>{const n=Math.max(0,num(a.n));qn+=n;quiver+=n*(ivNum(a.g)||IV_ARROW_G);}));
+  const A=armorOf(),armor=A&&A[3]&&!inv.some(x=>x.on)?A[3]*1000:0;
+  const st=Math.max(0,num(cur.attr&&cur.attr.St&&cur.attr.St.w)),cap=st*5000,tot=body+pack+quiver+armor;
+  return {body,pack,quiver,qn,armor,armorName:armor?A[0]:"",none,st,cap,tot,over:cap>0&&tot>cap};}
+const ivKg=g=>ivDec(g/1000,g>=100000?0:1);
+let ivWasOver=null;
+function ivLoadBar(){
+  const L=ivLoad(),f=L.cap?Math.min(1,L.tot/L.cap):0,cut=L.over?L.cap/L.tot*100:100,pop=ivWasOver===false&&L.over;ivWasOver=L.over;
+  const txt=!L.cap?`<b>${ivKg(L.tot)} kg</b> · Stärke fehlt`:L.over?`<b>Überladen</b> ${ivKg(L.tot)} / ${ivKg(L.cap)} kg`:`<b>${ivKg(L.tot)}</b> / ${ivKg(L.cap)} kg`;
+  const lab=!L.cap?`Traglast ${ivKg(L.tot)} Kilo, Tragkraft unbekannt, Stärke fehlt`:`Traglast ${ivKg(L.tot)} von ${ivKg(L.cap)} Kilo${L.over?", überladen":""}`;
+  return `<button class="ivload${L.over?" over":""}${pop?" pop":""}${L.cap?"":" nocap"}" data-iv="load" aria-label="${lab}. Details">
+  <svg class="ivbag" viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="ivbagc"><path d="M5 9a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v9.5A2.5 2.5 0 0 1 16.5 21h-9A2.5 2.5 0 0 1 5 18.5z"/></clipPath></defs>
+  <rect class="ivbagf" clip-path="url(#ivbagc)" x="4" y="${(21-14*(L.over?1:f)).toFixed(2)}" width="16" height="${(14*(L.over?1:f)).toFixed(2)}"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M8 7V5.5a4 4 0 0 1 8 0V7"/><path d="M5 9a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v9.5A2.5 2.5 0 0 1 16.5 21h-9A2.5 2.5 0 0 1 5 18.5z"/><path d="M5 12.5h14M10 12.5v2h4v-2"/></g></svg>
+  <span class="ivlbar">${L.cap?`<i style="width:${(L.over?cut:f*100).toFixed(1)}%"></i>${L.over?`<b style="left:${cut.toFixed(1)}%"></b>`:""}`:""}</span>
+  <span class="ivlt">${txt}</span></button>`;}
+function ivLoadSheet(){
+  const L=ivLoad(),w=g=>ivWeightTxt(g)||"0 g";
+  const rows=[["Am Körper",L.body],["Im Rucksack",L.pack],[`Im Köcher (${L.qn} Pfeile)`,L.quiver],[`Rüstung aus dem Bogen (${L.armorName})`,L.armor]].filter(r=>r[1]>0);
+  const top=(cur.inv||[]).map(x=>[x,ivWtLoad(x)]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  ivSheet(`<div class="zdh"><h3>Traglast</h3><button class="ivx" data-iv="shx" aria-label="Schließen">${IV_X}</button></div>
+  ${L.cap?(L.over?`<p class="ivlsum"><b class="ivover">Überladen.</b> Du trägst ${ivKg(L.tot)} kg, das sind ${ivKg(L.tot-L.cap)} kg mehr als deine Tragkraft von ${ivKg(L.cap)} kg.</p>`
+    :`<p class="ivlsum">Du trägst ${ivKg(L.tot)} kg von ${ivKg(L.cap)} kg. Frei sind noch ${ivKg(L.cap-L.tot)} kg.</p>`)
+    +`<p class="hint">Tragkraft = Stärke ${L.st} × 5 kg.${L.over?" Du kannst trotzdem alles behalten und weiter einpacken. Was das Überladen im Spiel bedeutet, sagt die Spielleitung.":""}</p>`
+   :`<p class="ivlsum">Du trägst ${ivKg(L.tot)} kg.</p><p class="hint">Trag deinen Stärke-Wert im Bogen ein, dann rechnet die App deine Tragkraft aus (Stärke × 5 kg).</p>`}
+  ${rows.length?`<div class="ivlrows">${rows.map(([n,g])=>`<div><span>${esc(n)}</span><b>${w(g)}</b></div>`).join("")}</div>`:""}
+  ${top.length?`<h4 class="ivlh">Am schwersten</h4><div class="ivltop">${top.map(([x,g])=>`<button class="ivkat" data-iv="loadopen" data-id="${x.id}" style="${ivVars(x.k)}">${ivMini(x)}<span><b>${esc(ivName(x))}</b>${ivAmtTxt(x)?`<small>${esc(ivAmtTxt(x))}</small>`:""}</span><i>${w(g)}</i></button>`).join("")}</div>`:""}
+  ${L.none?`<p class="hint">${L.none} ${L.none===1?"Item hat":"Items haben"} kein Gewicht und ${L.none===1?"zählt":"zählen"} nicht mit. Das Gewicht trägst du unter „Bearbeiten“ ein.</p>`:""}
+  ${L.qn&&(cur.quivers||[]).some(q=>(q.arrows||[]).some(a=>num(a.n)>0&&!ivNum(a.g)))?`<p class="hint">Pfeile im Köcher ohne eigenes Gewicht zählen mit ${IV_ARROW_G} g pro Stück.</p>`:""}`);}
 
 /* Ausrüstung: Figur (oder eigenes Bild) mit Plätzen, darunter Hände, Ringe, eigene Plätze, Werte und Wirkungen */
 const IV_FIG=`<svg viewBox="0 0 120 220" aria-hidden="true"><g fill="currentColor"><circle cx="60" cy="30" r="17"/><path d="M38 56c6-6 14-8 22-8s16 2 22 8l10 34c1 4-2 7-6 6l-8-2 4 50H38l4-50-8 2c-4 1-7-2-6-6z"/><path d="M42 148h17l-3 62c0 4-3 6-7 6s-7-2-7-6zM61 148h17l-1 62c0 4-3 6-7 6s-7-2-7-6z"/></g></svg>`;
@@ -6861,18 +6915,18 @@ async function ivQRFromFile(file){
 
 /* Beispiel-Items */
 const IV_DEMO=[
-  {n:"Heiltrank",k:"trank",img:{pre:"trank_rot"},q:2,use:{op:"heal",w:"2W6"},fx:"Heilt 2W6 Lebenspunkte.",d:"Riecht nach Waldmeister und ein bisschen nach Sumpf."},
-  {n:"Kurzschwert",k:"waffe",img:{pre:"schwert"},wp:{sk:"Schwert",hit:"1W6",dmg:"1W6",krit:"17"},d:"Gut ausbalanciert, die Klinge hat eine kleine Scharte."},
-  {n:"Feuerpfeile",k:"munition",img:{pre:"pfeile"},q:12,am:{dmg:"1W4"},fx:"Fangen beim Aufprall Feuer: +1W4 Schaden."},
-  {n:"",k:"rolle",sp:{nr:1},d:"Das Siegel ist noch warm."},
-  {n:"Lederwams",k:"ruestung",img:{pre:"ruestung"},ar:{typ:"Leichtes Leder"},d:"Abgetragen, aber dicht."},
-  {n:"Manatrank",k:"trank",img:{pre:"trank_blau"},use:{op:"mana",w:"1W6"},fx:"Gibt 1W6 Mana zurück."},
-  {n:"Seil, 15 m",k:"werkzeug",img:{pre:"seil"},d:"Hanfseil, leicht ausgefranst."},
-  {n:"Rostiger Schlüssel",k:"quest",img:{pre:"schluessel"},d:"Passt in kein Schloss, das ihr bisher gesehen habt."},
-  {n:"Silberring",k:"schmuck",img:{pre:"ring"},sm:{typ:"ring"},fx:"Wird kalt, wenn Untote in der Nähe sind.",d:"Schlicht, mit einem kleinen blauen Stein."},
-  {n:"Spitzhut",k:"kleidung",sm:{typ:"kopf"},d:"Ein wenig zerknautscht, die Krempe hängt."},
-  {n:"Wanderstiefel",k:"kleidung",sm:{typ:"fuesse"},fx:"Bei langen Märschen ermüdest du später.",d:"Weiches Leder, frisch besohlt."},
-  {n:"Amulett des Wanderers",k:"schmuck",img:{pre:"amulett"},sm:{typ:"amulett"},fx:"Einmal am Tag: +2 auf einen Wahrnehmungs-Test.",d:"Ein violetter Stein in Messing gefasst."}];
+  {n:"Heiltrank",k:"trank",img:{pre:"trank_rot"},q:2,g:150,use:{op:"heal",w:"2W6"},fx:"Heilt 2W6 Lebenspunkte.",d:"Riecht nach Waldmeister und ein bisschen nach Sumpf."},
+  {n:"Kurzschwert",k:"waffe",img:{pre:"schwert"},g:900,wp:{sk:"Schwert",hit:"1W6",dmg:"1W6",krit:"17"},d:"Gut ausbalanciert, die Klinge hat eine kleine Scharte."},
+  {n:"Feuerpfeile",k:"munition",img:{pre:"pfeile"},q:12,g:50,am:{dmg:"1W4"},fx:"Fangen beim Aufprall Feuer: +1W4 Schaden."},
+  {n:"",k:"rolle",sp:{nr:1},g:20,d:"Das Siegel ist noch warm."},
+  {n:"Lederwams",k:"ruestung",img:{pre:"ruestung"},g:8000,ar:{typ:"Leichtes Leder"},d:"Abgetragen, aber dicht."},
+  {n:"Manatrank",k:"trank",img:{pre:"trank_blau"},g:150,use:{op:"mana",w:"1W6"},fx:"Gibt 1W6 Mana zurück."},
+  {n:"Hanfseil",k:"werkzeug",img:{pre:"seil"},me:{u:"m",v:15},g:120,d:"Hanfseil, leicht ausgefranst."},
+  {n:"Rostiger Schlüssel",k:"quest",img:{pre:"schluessel"},g:30,d:"Passt in kein Schloss, das ihr bisher gesehen habt."},
+  {n:"Silberring",k:"schmuck",img:{pre:"ring"},g:5,sm:{typ:"ring"},fx:"Wird kalt, wenn Untote in der Nähe sind.",d:"Schlicht, mit einem kleinen blauen Stein."},
+  {n:"Spitzhut",k:"kleidung",g:200,sm:{typ:"kopf"},d:"Ein wenig zerknautscht, die Krempe hängt."},
+  {n:"Wanderstiefel",k:"kleidung",g:1200,sm:{typ:"fuesse"},fx:"Bei langen Märschen ermüdest du später.",d:"Weiches Leder, frisch besohlt."},
+  {n:"Amulett des Wanderers",k:"schmuck",img:{pre:"amulett"},g:30,sm:{typ:"amulett"},fx:"Einmal am Tag: +2 auf einen Wahrnehmungs-Test.",d:"Ein violetter Stein in Messing gefasst."}];
 
 /* ---------- Item bearbeiten (in der App als Fenster, in der Schmiede in der Mitte) ---------- */
 let ivEd=null;
@@ -7247,6 +7301,8 @@ document.addEventListener("click",async e=>{
     case "kat":ivKatSheet();return;
     case "new":ivSheetClose();ivEdOpen(null);return;
     case "take":ivTake();return;
+    case "load":ivLoadSheet();return;
+    case "loadopen":ivSheetClose();ivDlgOpen(ds.id);return;
     case "cutok":{const m=ivCutDo();if(m===null)return;ivSheetClose();ivRender();if(ivDlgId)ivDlgRender();if(m)showMsg(m);return;}
     case "edx":ivEdClose();return;
     case "edsave":ivEdSave();return;
