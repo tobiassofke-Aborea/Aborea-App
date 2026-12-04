@@ -953,7 +953,7 @@ body.invon #roll{z-index:46}
 .ivbar .chip{white-space:nowrap;flex:none}.ivbar .chip small{opacity:.65;font-weight:600;margin-left:2px}
 .ivbody{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:12px 16px calc(28px + env(safe-area-inset-bottom,0px))}
 .ivgrid{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
-.islot{position:relative;aspect-ratio:1;min-width:0;border-radius:10px;padding:0;cursor:pointer;display:grid;place-items:center;
+.islot{position:relative;aspect-ratio:.86;min-width:0;border-radius:10px;padding:0;cursor:pointer;display:grid;place-items:center;
   border:1px solid color-mix(in srgb,var(--c1,#8b806d) 50%,var(--line));
   background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--c3,#e2dbcd) 55%,var(--card)) 0,var(--card) 72%);
   box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c1,#8b806d) 16%,transparent),inset 0 -8px 14px -10px rgba(0,0,0,.45)}
@@ -1133,21 +1133,12 @@ a.btn,label.btn{color:inherit;text-decoration:none;display:inline-flex;align-ite
 .ivpick .dsi{width:36px;height:36px}.ivpick .dsi .wico{width:28px;height:28px}
 .ivpick span{display:grid;min-width:0}.ivpick small{color:var(--muted)}
 /* Kartenstapel */
-.ideck{--cw:min(290px,74vw,calc((100dvh - 330px) * 63 / 88));position:relative;width:var(--cw);aspect-ratio:63/88;margin:10px auto 0;touch-action:pan-y}
-.dk{position:absolute;inset:0;transition:transform .23s cubic-bezier(.2,.7,.3,1),opacity .23s;transform-origin:50% 85%}
-.dk .icard{width:100%}
-.dk img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
-.dk.top{cursor:grab}.dk.top:active{cursor:grabbing}
-.dk:not(.top){pointer-events:none}
-.ideckbar{display:flex;align-items:center;justify-content:center;gap:8px;margin:26px auto 10px}
-.ideckbar .btn[aria-label]{min-width:44px;font-size:1.3rem;line-height:1}
-#dkpos{min-width:70px;text-align:center;color:var(--muted);font-size:.85rem}
 
 /* Kleine Ansicht: Symbol in Brauntönen (wie die Waffensymbole); die Karte zeigt das farbige Pixelbild */
 .ivmini{position:relative;display:grid;place-items:center;color:var(--accent);flex:none}
 .ivmini .wico{width:100%;height:100%}
 .ivdot{position:absolute;right:2%;bottom:4%;width:24%;height:24%;min-width:6px;min-height:6px;border-radius:50%;box-shadow:0 0 0 1.5px var(--card)}
-.islot .ivmini{width:54%;height:54%;margin-bottom:14%}
+.islot .ivmini{width:54%;height:auto;aspect-ratio:1;margin-bottom:24%}
 .dsi .ivmini{width:42px;height:42px}
 .ivpick .ivmini{width:32px;height:32px}
 .fgrow .ivmini{width:30px;height:30px}
@@ -1231,6 +1222,20 @@ a.btn,label.btn{color:inherit;text-decoration:none;display:inline-flex;align-ite
 .ivlh{margin:16px 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .ivltop{display:grid;gap:6px}
 .ivltop .ivkat i{font-size:.95rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+/* Karte im Fenster: wischen */
+.ivsw{touch-action:pan-y;display:grid;justify-items:center;width:100%;user-select:none;-webkit-user-select:none}
+.ivswc{transition:transform .17s ease-out,opacity .17s;will-change:transform;cursor:grab}
+.ivswc:active{cursor:grabbing}
+.ivswc.inr{animation:ivswinr .2s ease-out}.ivswc.inl{animation:ivswinl .2s ease-out}
+@keyframes ivswinr{from{transform:translateX(38%) rotate(5deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes ivswinl{from{transform:translateX(-38%) rotate(-5deg);opacity:0}to{transform:none;opacity:1}}
+.ivswnav{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-4px;font-size:.85rem;font-variant-numeric:tabular-nums}
+.ivswnav span{background:rgba(0,0,0,.55);color:#fff;padding:4px 11px;border-radius:99px}
+.ivswnav .btn{min-width:44px;font-size:1.25rem;line-height:1;color:var(--ink);text-shadow:none}
+/* Gewicht dezent */
+.islot .iw{position:absolute;left:3px;right:3px;bottom:4px;text-align:center;font-style:normal;font-size:.56rem;line-height:1;color:var(--muted);opacity:.8;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;pointer-events:none}
+.islot.hw .isn{bottom:14px}
+.dsw{font-size:.62rem;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1}
 /* ==INV-CSS-END== */
 </style>
 
@@ -6574,8 +6579,8 @@ function ivUse(it){
     ivConsume(it);done();return {tag,cls};});}
 
 /* ---------- Inventar-Ansicht ---------- */
-let ivV=null,ivView="grid",ivCatF="",ivDelSure=null,ivFocus=null,ivDeckOrd=[],ivDk=null;
-try{const v=localStorage.getItem("aborea-invview");if(v==="cards"||v==="eq")ivView=v;}catch(e){}
+let ivV=null,ivView="grid",ivCatF="",ivDelSure=null,ivFocus=null;
+try{if(localStorage.getItem("aborea-invview")==="eq")ivView="eq";}catch(e){}
 const ICON_BAG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M8 7V5.5a4 4 0 0 1 8 0V7"/><path d="M5 9a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v9.5A2.5 2.5 0 0 1 16.5 21h-9A2.5 2.5 0 0 1 5 18.5z"/><path d="M5 12.5h14M10 12.5v2h4v-2"/></svg>';
 const ICON_PLUS='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 const IV_X='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
@@ -6583,7 +6588,7 @@ function ivBuild(){
   const el=document.createElement("div");el.id="inv";el.hidden=true;el.setAttribute("role","dialog");el.setAttribute("aria-label","Inventar");
   el.innerHTML=`<header class="sbhd"><div class="hbar"><div class="charbtn sbttl"><span class="n">Inventar</span><span class="s ovsub"></span></div>
   <div class="mini"><div class="hp"><button class="ic" data-iv="add" aria-label="Item hinzufügen" title="Hinzufügen">${ICON_PLUS}</button><button class="a sw" data-iv="close" aria-label="Inventar schließen" title="Schließen">${IV_X}</button></div></div></div></header>
-  <div class="ivbar"><div class="seg ivseg" role="tablist" aria-label="Ansicht"><button role="tab" data-ivview="eq">Ausrüstung</button><button role="tab" data-ivview="grid">Rucksack</button><button role="tab" data-ivview="cards">Kartenstapel</button></div><div id="ivloadw"></div><div class="chips" id="ivcats"></div></div><div class="ivbody" id="ivbody"></div>`;
+  <div class="ivbar"><div class="seg ivseg" role="tablist" aria-label="Ansicht"><button role="tab" data-ivview="eq">Ausrüstung</button><button role="tab" data-ivview="grid">Rucksack</button></div><div id="ivloadw"></div><div class="chips" id="ivcats"></div></div><div class="ivbody" id="ivbody"></div>`;
   document.body.appendChild(el);ivV=el;}
 function ivOpen(){
   if(!cur)return;if(!ivV)ivBuild();histOpen();
@@ -6592,28 +6597,64 @@ function ivOpen(){
 function ivClose(){if(!ivV||ivV.hidden)return;ivDlgClose();ivSheetClose();histClose();ivV.hidden=true;document.documentElement.style.overflow="";document.body.classList.remove("invon");}
 function ivList(){const L=cur.inv||[];return ivCatF?L.filter(x=>x.k===ivCatF):L;}
 function ivSlot(it){
-  const q=ivQ(it),sl=ivSlotOf(it),eq=!!sl,me=ivMe(it),am=me?ivAmtTxt(it):q!==1?String(q):"";
-  return `<button class="islot" data-ivopen="${it.id}" style="${ivVars(it.k)}" aria-label="${esc(ivName(it)+(me?", "+am:q!==1?", "+q+" Stück":""))}" title="${esc(ivName(it))}">${ivMini(it)}${am?`<b class="iq">${esc(am)}</b>`:""}${eq?`<i class="ion" title="${esc(ivSlotName(sl))}">✓</i>`:""}<span class="isn">${esc(ivName(it))}</span></button>`;}
+  const q=ivQ(it),sl=ivSlotOf(it),eq=!!sl,me=ivMe(it),am=me?ivAmtTxt(it):q!==1?String(q):"",wt=me&&me.u==="g"?"":ivWeightTxt(ivWtLoad(it));
+  return `<button class="islot${wt?" hw":""}" data-ivopen="${it.id}" style="${ivVars(it.k)}" aria-label="${esc(ivName(it)+(me?", "+am:q!==1?", "+q+" Stück":""))}" title="${esc(ivName(it))}">${ivMini(it)}${am?`<b class="iq">${esc(am)}</b>`:""}${eq?`<i class="ion" title="${esc(ivSlotName(sl))}">✓</i>`:""}${wt?`<i class="iw">${esc(wt)}</i>`:""}<span class="isn">${esc(ivName(it))}</span></button>`;}
 function ivEmpty(){
   return `<div class="ivempty"><span class="ivmini">${ivMiniImg({pre:"kiste"})}</span><p><b>Dein Rucksack ist leer.</b><br>Items bekommst du als Nachricht oder QR-Code von der Spielleitung, oder du legst sie selbst an.</p>
   <div class="row-actions"><button class="btn small pri" data-iv="add">Item hinzufügen</button><button class="btn small" data-iv="scan">QR-Code scannen</button><button class="btn small" data-iv="demo">Beispiel-Items einpacken</button></div></div>`;}
 function ivRender(){
-  if(!ivV||ivV.hidden)return;cur.inv=cur.inv||[];
+  if(!ivV||ivV.hidden)return;cur.inv=cur.inv||[];if(ivView!=="eq")ivView="grid";
+  if(cur.inv.map(ivFix).some(Boolean))queueSave(cur);
   const all=cur.inv,cats=IV_CATS.filter(c=>all.some(x=>x.k===c.k));if(ivCatF&&!cats.some(c=>c.k===ivCatF))ivCatF="";
   ivV.querySelectorAll("[data-ivview]").forEach(b=>{const on=b.dataset.ivview===ivView;b.classList.toggle("on",on);b.setAttribute("aria-selected",on);});
   const cb=$("#ivcats");cb.innerHTML=all.length&&ivView!=="eq"?`<button class="chip${ivCatF?"":" on"}" data-ivcat="">Alle <small>${all.length}</small></button>`+cats.map(c=>`<button class="chip${ivCatF===c.k?" on":""}" data-ivcat="${c.k}">${c.pl} <small>${all.filter(x=>x.k===c.k).length}</small></button>`).join(""):"";
   cb.hidden=!cb.innerHTML;
   const lw=$("#ivloadw");if(lw)lw.innerHTML=ivLoadBar();
-  const body=$("#ivbody"),L=ivList();ivDk=null;
+  const body=$("#ivbody"),L=ivList();
   if(ivView==="eq"){body.innerHTML=ivDoll();return;}
   if(!all.length){body.innerHTML=ivEmpty();return;}
-  if(ivView==="grid"){
+  {
     const n=Math.max(20,Math.ceil((L.length+1)/10)*10);let h=L.map(ivSlot).join("");
     h+=`<button class="islot add" data-iv="add" aria-label="Item hinzufügen">${ICON_PLUS}</button>`;
     for(let i=L.length+1;i<n;i++)h+=`<div class="islot empty" aria-hidden="true"></div>`;
-    body.innerHTML=`<div class="ivgrid">${h}</div><p class="hint ivhint">Tippe ein Item an, um die Karte zu sehen.</p>`;return;}
-  if(!L.length){body.innerHTML=`<p class="hint" style="text-align:center">Hier ist nichts.</p>`;return;}
-  ivDeckRender(L);}
+    body.innerHTML=`<div class="ivgrid">${h}</div><p class="hint ivhint">Tippe ein Item an, um seine Karte zu sehen. Dort wischst du zur nächsten${ivCatF?" in dieser Kategorie":""}.</p>`;}}
+
+/* Ältere Items nachziehen: Namen und Mengen aus dem früheren Katalog („Pfeile (20)“ → 20 × Pfeil, „Hanfseil (15 m)“ → 15 m),
+   alte Pfund-Gewichte aus dem Katalog durch die neuen ersetzen, fehlende Gewichte ergänzen. Was jemand selbst eingetragen hat, bleibt. */
+const IV_KAT_ALT=[[0,454],[1,454],[2,0],[3,907],[4,907],[5,454],[6,1361],[7,0],[8,1814],[9,454],[10,0],[11,227],[12,0],[13,0],[14,3629],[15,4082],[16,3629],[17,1361],[18,907],[19,3629],[20,4536],[21,5897],[22,5443],[23,907],[24,454],[25,4536],[26,907],[27,907],[28,1814],[29,2268],[30,113],[31,907],[32,0],[33,1361],[34,454],[35,1361],[36,8165],[37,907],[38,454,"Pfeile (20)",100,"Ein Bündel aus zwanzig g"],[39,454,"Blasrohrnadeln (50)",100,"Fünfzig dünne Nadeln für"],[40,680,"Armbrustbolzen (20)",100,"Zwanzig kurze, schwere B"],[41,680,"Schleuderkugeln (20)",4,"Zwanzig runde Blei- und "],[42,2268],[43,3175],[44,1361],[45,2268],[46,0],[47,454],[48,454],[49,4536,"Kette (3 m)",500,"Eine schwere Eisenkette "],[50,11340],[51,5443],[52,2268],[53,1814],[54,2268],[55,113],[56,1814],[57,1814],[58,1361],[59,454],[60,11340],[61,0],[62,11340],[63,907],[64,907],[65,454],[66,454],[67,227],[68,0],[69,0],[70,4536],[71,113],[72,3175],[73,4536],[74,454],[75,454],[76,907],[77,4536,"Hanfseil (15 m)",100,""],[78,2268,"Seidenseil (15 m)",1000,""],[79,227],[80,2268],[81,0],[82,0],[83,1814],[84,454],[85,2268],[86,9072],[87,454],[88,454],[89,2268],[90,2722],[91,907],[92,4536],[93,907],[94,9072],[95,20412],[96,9072],[97,18144],[98,18144],[99,24948],[100,27216],[101,29484],[102,2722],[103,907],[104,1814],[105,907],[106,1361],[107,1814],[108,907],[109,2722],[110,3175],[111,2722],[112,2722],[113,2722],[114,1361],[115,4536],[116,1814],[117,8165],[118,907],[119,1361],[120,907],[121,1814],[122,907],[123,907],[124,907,"Stahlkugeln (Beutel mit 1000)",100,"Ein Beutel voller winzig"],[125,0],[126,4536],[127,454],[128,2722],[129,2268,"Eisenstifte (10)",100,"Zehn kräftige Eisenstift"],[130,454],[131,2722],[132,3629],[133,3629],[134,907],[135,1814],[136,2268],[137,1814],[138,2268],[139,1814],[140,2268],[141,1814],[142,2268],[143,1361],[144,0,"Bogensehnen (5)",200,"Fünf Ersatzsehnen für Bö"],[145,907],[146,31752],[147,907],[148,1361],[149,2722],[150,1361],[151,0],[152,2268],[153,2268],[154,2268],[155,1361],[156,2268],[157,2268],[158,0],[159,0],[160,0],[161,0],[162,0],[163,0],[164,0],[165,0],[166,0],[167,0],[168,0],[169,0],[170,0],[171,0],[172,0],[173,0],[174,0],[175,0],[176,0],[177,0],[178,0],[179,0],[180,0],[181,0],[182,0],[183,0],[184,0],[185,0],[186,0],[187,0],[188,0],[189,0],[190,0],[191,0],[192,0],[193,0],[194,0],[195,0],[196,0],[197,0],[198,0],[199,0],[200,0],[201,0],[202,0],[203,0],[204,0],[205,0],[206,0],[207,0],[208,0],[209,0],[210,0],[211,0],[212,0],[213,0],[214,0],[215,0],[216,0],[217,0],[218,0],[219,0],[220,0],[221,0],[222,0],[223,0],[224,0],[225,0],[226,0],[227,0],[228,0],[229,0],[230,0],[231,0],[232,0],[233,0],[234,0],[235,0],[236,0],[237,0],[238,0],[239,0],[240,0],[241,0],[242,0],[243,0],[244,0],[245,454],[246,1361],[247,0],[248,0],[249,0],[250,0],[251,0],[252,0],[253,0],[254,0],[255,0],[256,0],[257,0],[258,0],[259,0],[260,0],[261,0],[262,0],[263,0],[264,0],[265,0],[266,0],[267,0],[268,0],[269,0],[270,0],[271,0],[272,0],[273,0],[274,0],[275,0],[276,0],[277,0],[278,0],[279,0],[280,0],[281,0],[282,0],[283,0],[284,0],[285,0],[286,0],[287,0],[288,0],[289,0],[290,0],[291,0],[292,0],[293,0],[294,0],[295,0],[296,0],[297,0],[298,0],[299,0],[300,0],[301,0],[302,0],[303,0],[304,0],[305,0],[306,0],[307,0],[308,2722],[309,1361],[310,1361],[311,907],[312,1814],[313,454],[314,0],[315,0],[316,1814],[317,454],[318,1814],[319,2268],[320,907],[321,907],[322,2268],[323,1361],[324,0],[325,227],[326,0],[327,0],[328,907],[329,4536],[330,454],[331,907],[332,454],[333,907],[334,454],[335,454],[336,1361],[337,454],[338,1361],[339,454],[340,2722],[341,907],[342,2722],[343,454],[344,454],[345,454],[346,907,"Krähenfüße (20)",100,"Ein Beutel spitzer Eisen"],[347,1814],[348,454],[349,0],[350,454],[351,454],[352,0],[353,0],[354,15876],[355,227],[356,454],[357,907],[358,1814],[359,0],[360,0],[361,0],[362,0],[363,0],[364,0],[365,0],[366,0],[367,0],[368,0],[369,0],[370,0],[371,0],[372,2268],[373,454],[374,907],[375,1361],[376,2268],[377,3175],[378,0,"Knochennadeln (5)",3,"Fünf kleine Strick- und "],[379,0],[380,907,"Baumwollgarn (9 m)",50,"Eine Rolle Garn zum Nähe"],[381,1814,"Lederschnur (4,5 m)",100,""],[382,2268],[383,2268],[384,1361],[385,0],[386,454],[387,0],[388,907],[389,454],[390,227],[391,0],[392,0],[393,2268,"Blattgemüse (Scheffel)",5,"Ein Korb voll frischer g"],[394,2268,"Kohl und Blumenkohl (Scheffel)",3,"Ein Korb voll frischer K"],[395,2268,"Kohl und Salat (Scheffel)",2,"Ein Korb voll Kohl und S"],[396,2268,"Fruchtgemüse (Scheffel)",5,"Ein Korb voll Kürbisse, "],[397,2268,"Hülsenfrüchte (Scheffel)",4,"Ein Korb voll Bohnen, Er"],[398,2268,"Wurzelgemüse (Scheffel)",1,"Ein Korb voll Rüben, Möh"],[399,454,"Amarant (kleiner Sack)",200,"Ein kleiner Sack mit fei"],[400,454,"Gerste oder Roggen (kleiner Sack)",2,"Ein kleiner Sack Getreid"],[401,454,"Hafer (kleiner Sack)",50,"Ein kleiner Sack Haferkö"],[402,454,"Reismelde (kleiner Sack)",100,"Ein kleiner Sack mit sel"],[403,454,"Reis (kleiner Sack)",5,"Ein kleiner Sack Reis."],[404,454,"Weizen (kleiner Sack)",10,"Ein kleiner Sack Weizenk"],[405,0],[406,0],[407,0],[408,0],[409,0],[410,0],[411,0],[412,0],[413,454],[414,454],[415,454],[416,454,"Eier (6 Stück)",3,"Ein halbes Dutzend frisc"],[417,454],[418,454],[419,454],[420,454],[421,454],[422,454],[423,227],[424,227],[425,227],[426,227],[427,227],[428,454],[429,454],[430,454],[431,454],[432,454],[433,454],[434,454],[435,454],[436,454],[437,454],[438,40824],[439,40824],[440,40824],[441,40824],[442,40824],[443,40824],[444,40824],[445,40824],[446,40824],[447,40824],[448,40824],[449,40824],[450,40824],[451,40824],[452,40824],[453,40824],[454,40824],[455,40824],[456,4536],[457,40824],[458,40824],[459,40824],[460,40824],[461,40824],[462,40824],[463,40824],[464,40824],[465,40824],[466,40824],[467,40824],[468,40824],[469,40824],[470,20412],[471,20412],[472,20412],[473,20412],[474,20412],[475,20412],[476,20412],[477,20412],[478,20412],[479,20412],[480,20412],[481,0],[482,0],[483,0],[484,0],[485,0],[486,0],[487,0],[488,0],[489,0],[490,0],[491,0],[492,0],[493,0],[494,0],[495,0]];   // [neuer Index, altes Gewicht] oder [neuer Index, altes Gewicht, alter Name, alter Wert, Anfang der alten Beschreibung]
+let ivAltM=null,ivKatM=null;const ivFixed=new WeakSet();
+function ivAltMap(){if(ivAltM)return ivAltM;ivAltM=new Map();IV_KAT_ALT.forEach(a=>{const r=IV_KAT[a[0]];if(r)ivAltM.set(zbKey(a[2]||r[0])+"|"+r[1],a);});return ivAltM;}
+function ivKatIdx(n,k){
+  if(!ivKatM){ivKatM=new Map();IV_KAT.forEach((r,i)=>{const a=zbKey(r[0])+"|"+r[1],b=zbKey(r[0]);if(!ivKatM.has(a))ivKatM.set(a,i);if(!ivKatM.has(b))ivKatM.set(b,i);});}
+  const i=ivKatM.get(zbKey(n)+(k?"|"+k:""));return i!=null?i:-1;}
+function ivToKat(it,i,q,oldPr,dp,rename){
+  const n=ivKatItem(i);if(!n)return;
+  if(n.me){it.me={u:n.me.u,v:ivR2(n.me.v*q)};delete it.q;delete it.pk;if(num(it.pr))it.pr=num(it.pr)*q;if(n.me.u==="m")it.g=n.g;else delete it.g;}
+  else{it.q=q*(n.q||1);if(!num(it.pr)||num(it.pr)===oldPr){if(n.pr)it.pr=n.pr;else delete it.pr;if(n.pk)it.pk=n.pk;}if(n.g)it.g=n.g;}
+  if(rename)it.n=n.n;if(dp&&String(it.d||"").startsWith(dp))it.d=n.d;}
+const IV_PERM={seide:"Seidenseil",kette:"Kette",schnur:"Lederschnur",garn:"Baumwollgarn",faden:"Baumwollgarn",seil:"Hanfseil",tau:"Hanfseil"};
+function ivFix(it){
+  if(!it||typeof it!=="object"||ivFixed.has(it))return false;ivFixed.add(it);const before=JSON.stringify(it);
+  const a=ivAltMap().get(zbKey(it.n)+"|"+it.k);
+  if(a&&!it.me){const r=IV_KAT[a[0]];
+    if(a[2]||(r[9]&&num(it.g)===a[1]))ivToKat(it,a[0],ivQ(it),a[3],a[4],!!a[2]);
+    else if(a[1]&&ivNum(it.g)===a[1]&&r[6])it.g=r[6];}
+  /* Seil, Kette, Schnur mit Länge im Namen: „Seil, 15 m“ → Seil mit 15 m, teilbar */
+  if(!it.me&&!["schmuck","ruestung","waffe","kleidung"].includes(it.k)){const nm=String(it.n||""),key=Object.keys(IV_PERM).find(w=>zbKey(nm).includes(w)),m=key&&nm.match(/[,(\s]\s*(\d+(?:[.,]\d+)?)\s*m\)?\s*$/);
+    if(m){const v=ivR2(ivNum(m[1])*ivQ(it)),base=nm.slice(0,m.index).replace(/[,(\s]+$/,"").trim()||nm,ki=ivKatIdx(base,""),
+        ref=ivKatItem(ki>=0&&/m$/.test(String(IV_KAT[ki][9]||""))?ki:ivKatIdx(IV_PERM[key],""));
+      if(num(it.pr))it.pr=num(it.pr)*ivQ(it);it.n=base;it.me={u:"m",v};delete it.q;delete it.pk;if(ref&&ref.g)it.g=ref.g;}
+    /* Selbst angelegtes Seil ohne Länge und ohne Gewicht: Anzahl 15 heißt 15 m, sonst 15 m wie im Katalog */
+    else if(key&&!ivNum(it.g)&&["werkzeug","sonst"].includes(it.k)&&/^(seil|hanfseil|seidenseil|tau|kette|lederschnur|schnur)$/.test(zbKey(nm))){
+      const ref=ivKatItem(ivKatIdx(IV_PERM[key],"")),q=ivQ(it);if(ref&&ref.me){it.me={u:"m",v:q>1?q:ref.me.v};delete it.q;delete it.pk;it.g=ref.g;}}}
+  /* Kein Gewicht: aus dem Katalog (gleicher Name), den Beispiel-Items oder nach Art */
+  if(!ivWt(it)&&!(it.me&&it.me.u==="g")){
+    let ki=ivKatIdx(it.n,it.k);if(ki<0)ki=ivKatIdx(it.n,"");const dm=IV_DEMO.find(x=>x.n===it.n&&x.k===it.k);
+    if(ki>=0){const n=ivKatItem(ki);if(n.me&&!it.me){it.me={u:n.me.u,v:ivR2(n.me.v*ivQ(it))};delete it.q;}if(n.me&&n.me.u==="g")delete it.g;else if(n.g)it.g=n.g;}
+    else if(dm&&(dm.g||dm.me)){if(dm.me&&!it.me){it.me={u:dm.me.u,v:dm.me.v*ivQ(it)};delete it.q;}if(dm.g)it.g=dm.g;}
+    else if(it.k==="trank")it.g=150;else if(it.k==="rolle")it.g=20;else if(it.k==="munition")it.g=50;
+    else if(it.k==="ruestung"&&it.ar){const A=ARMOR.find(x=>x[0]===it.ar.typ&&x[0]!=="Keine");if(A&&A[3])it.g=A[3]*1000;}}
+  return JSON.stringify(it)!==before;}
 
 /* Traglast: alles im Inventar, dazu Pfeile im Köcher und eine Rüstung, die nur im Bogen steht.
    Tragkraft = Stärke-Wert × 5 kg. Überladen ist erlaubt und wird nur angezeigt. */
@@ -6657,11 +6698,11 @@ const IV_FIG=`<svg viewBox="0 0 120 220" aria-hidden="true"><g fill="currentColo
 function ivDollSlot(k,cls0){
   const it=(cur.inv||[]).find(x=>ivSlotOf(x)===k),lab=ivSlotName(k);
   let img="",name="",vars="",cls=cls0?" "+cls0:"";
-  if(it){img=ivMini(it);name=ivName(it);vars=ivVars(it.k);cls+=" on";}
+  let wt="";if(it){img=ivMini(it);name=ivName(it);vars=ivVars(it.k);cls+=" on";wt=ivWeightTxt(ivWtLoad(it));}
   else if(k==="main"||k==="off"){const i=cur.kampf[k],w=i!=null?cur.weapons[i]:null,sh=k==="off"&&!w?curShield():null;
     if(w){img=wIcon(w);name=w.name||"Waffe";cls+=" on sheet";}else if(sh){img=`<span class="ivmini">${ivMiniImg({pre:"schild"})}</span>`;name=sh.name||"Schild";cls+=" on sheet";}}
-  else if(k==="armor"){const a=armorOf();if(a&&a[0]!=="Keine"||num(cur.ruestung)){img=`<span class="ivmini">${ivMiniImg({pre:"ruestung"})}</span>`;name=a&&a[0]!=="Keine"?a[0]:"Rüstung "+num(cur.ruestung);cls+=" on sheet";}}
-  return `<button class="dslot${cls}" data-ivslot="${k}" style="${vars}" aria-label="${esc(lab+": "+(name||"leer"))}"><span class="dsi">${img||`<span class="ivmini dse">${ivMiniImg({pre:ivSlotIcon(k)})}</span>`}</span><span class="dsl">${esc(lab)}</span><span class="dsn">${esc(name||"leer")}</span></button>`;}
+  else if(k==="armor"){const a=armorOf();if(a&&a[0]!=="Keine"||num(cur.ruestung)){img=`<span class="ivmini">${ivMiniImg({pre:"ruestung"})}</span>`;name=a&&a[0]!=="Keine"?a[0]:"Rüstung "+num(cur.ruestung);cls+=" on sheet";if(a&&a[3])wt=ivWeightTxt(a[3]*1000);}}
+  return `<button class="dslot${cls}" data-ivslot="${k}" style="${vars}" aria-label="${esc(lab+": "+(name||"leer"))}"><span class="dsi">${img||`<span class="ivmini dse">${ivMiniImg({pre:ivSlotIcon(k)})}</span>`}</span><span class="dsl">${esc(lab)}</span><span class="dsn">${esc(name||"leer")}</span>${wt?`<span class="dsw">${esc(wt)}</span>`:""}</button>`;}
 function ivDoll(){
   const eqd=(cur.inv||[]).filter(x=>ivSlotOf(x));
   const w=k=>{const i=cur.kampf[k],x=i!=null?cur.weapons[i]:null;if(!x)return "";let kr="";try{kr=kritVal(x);}catch(e){kr=x.krit;}
@@ -6685,7 +6726,7 @@ function ivDoll(){
   <p class="hint ivhint">Tippe einen Platz an, um etwas anzulegen oder abzulegen.</p>`;}
 function ivSlotPick(k){
   const L=(cur.inv||[]).filter(x=>ivFits(x,k)),now=(cur.inv||[]).find(x=>ivSlotOf(x)===k),cust=ivCustom().some(x=>x.id===k);
-  const rows=L.map(x=>`<button class="ivpick${x===now?" on":""}" data-ivput="${x.id}" style="${ivVars(x.k)}">${ivMini(x)}<span><b>${esc(ivName(x))}</b><small>${esc(ivType(x))}${ivSlotOf(x)&&x!==now?" · gerade "+esc(ivSlotName(ivSlotOf(x))):""}</small></span></button>`);
+  const rows=L.map(x=>`<button class="ivpick${x===now?" on":""}" data-ivput="${x.id}" style="${ivVars(x.k)}">${ivMini(x)}<span><b>${esc(ivName(x))}</b><small>${esc([ivType(x),ivWeightTxt(ivWtLoad(x))].filter(Boolean).join(" · "))}${ivSlotOf(x)&&x!==now?" · gerade "+esc(ivSlotName(ivSlotOf(x))):""}</small></span></button>`);
   if(k==="main"||k==="off"){cur.weapons.forEach((w,i)=>{if(w.inv&&(cur.inv||[]).some(x=>x.id===w.inv))return;const on=cur.kampf[k]===i;
       rows.push(`<button class="ivpick${on?" on":""}" data-ivw="${i}"><span class="dsi">${wIcon(w)}</span><span><b>${esc(w.name||"Waffe")}</b><small>aus deinen Waffen</small></span></button>`);});
     if(k==="off")(cur.shields||[]).forEach((sh,i)=>{const on=cur.kampf.off==null&&cur.kampf.shield===i;rows.push(`<button class="ivpick${on?" on":""}" data-ivsh="${i}"><span class="ivmini">${ivMiniImg({pre:"schild"})}</span><span><b>${esc(sh.name||"Schild")}</b><small>Schild</small></span></button>`);});}
@@ -6716,52 +6757,6 @@ async function ivAvaLoad(file){
   const c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");g.imageSmoothingQuality="high";
   g.drawImage(im,(iw-sw)/2,Math.max(0,(ih-sh)*.35),sw,sh,0,0,W,H);
   cur.avatar=c.toDataURL("image/jpeg",.8);queueSave(cur);}
-/* Kartenstapel: oberste Karte wegwischen (geht unter den Stapel), zurückholen, mischen */
-function ivDeckSync(L){const ids=L.map(x=>x.id);ivDeckOrd=ivDeckOrd.filter(id=>ids.includes(id));ids.forEach(id=>{if(!ivDeckOrd.includes(id))ivDeckOrd.push(id);});
-  if(ivFocus&&ivDeckOrd.includes(ivFocus))while(ivDeckOrd[0]!==ivFocus)ivDeckOrd.push(ivDeckOrd.shift());}
-function ivDeckRender(L){
-  ivDeckSync(L);const byId=Object.fromEntries(L.map(x=>[x.id,x]));
-  $("#ivbody").innerHTML=`<div class="ideck" id="ideck">${ivDeckOrd.map(id=>`<div class="dk" data-dk="${id}">${ivCardHTML(byId[id])}</div>`).join("")}</div>
-  <div class="ideckbar"><button class="btn small" data-iv="dkprev" aria-label="Vorige Karte">‹</button><span id="dkpos"></span><button class="btn small" data-iv="dkshuf">Mischen</button><button class="btn small" data-iv="dknext" aria-label="Nächste Karte">›</button></div><div id="ivacts"></div>`;
-  ivDk={el:$("#ideck"),drag:null,busy:false};ivDeckLay(true);
-  const D=ivDk.el;
-  D.addEventListener("pointerdown",e=>{const top=e.target.closest(".dk.top");if(!top||ivDk.busy||e.target.closest(".ic-tx"))return;e.preventDefault();ivDk.drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),el:top,dx:0,dy:0};try{top.setPointerCapture(e.pointerId);}catch(x){}top.style.transition="none";});
-  D.addEventListener("pointermove",e=>{const g=ivDk&&ivDk.drag;if(!g||e.pointerId!==g.id)return;g.dx=e.clientX-g.x;g.dy=e.clientY-g.y;g.el.style.transform=`translate(${g.dx}px,${g.dy*.35}px) rotate(${g.dx*.06}deg)`;});
-  const up=e=>{const g=ivDk&&ivDk.drag;if(!g||e.pointerId!==g.id)return;ivDk.drag=null;g.el.style.transition="";
-    if(e.type==="pointercancel"){ivDeckLay();return;}
-    const v=Math.abs(g.dx)/Math.max(1,performance.now()-g.t);if(Math.abs(g.dx)>80||(v>.6&&Math.abs(g.dx)>30))ivDeckNext(Math.sign(g.dx)||-1);else ivDeckLay();};
-  D.addEventListener("pointerup",up);D.addEventListener("pointercancel",up);}
-function ivDeckLay(first){
-  if(!ivDk)return;const n=ivDeckOrd.length;
-  ivDeckOrd.forEach((id,k)=>{const el=ivDk.el.querySelector(`[data-dk="${id}"]`);if(!el)return;const d=Math.min(k,3);
-    if(first)el.style.transition="none";
-    el.style.zIndex=String(100-k);el.classList.toggle("top",k===0);el.setAttribute("aria-hidden",k?"true":"false");
-    el.style.transform=k<4?`translateY(${d*9}px) scale(${1-d*.045}) rotate(${(k%2?1:-1)*d*1.8}deg)`:`translateY(30px) scale(.86)`;
-    el.style.opacity=k<4?"1":"0";
-    if(first)requestAnimationFrame(()=>{el.style.transition="";});});
-  const p=$("#dkpos");if(p)p.textContent=n===1?"1 Karte":`${n} Karten`;
-  ivFocus=ivDeckOrd[0]||null;ivActsFor(ivFocus);}
-function ivDeckNext(dir){
-  if(!ivDk||ivDk.busy||ivDeckOrd.length<2){if(ivDk)ivDeckLay();return;}ivDk.busy=true;
-  const id=ivDeckOrd[0],el=ivDk.el.querySelector(`[data-dk="${id}"]`);
-  el.style.transform=`translate(${dir*130}%,-4%) rotate(${dir*22}deg)`;el.style.opacity="0";
-  setTimeout(()=>{ivDeckOrd.push(ivDeckOrd.shift());el.style.transition="none";ivDeckLay();requestAnimationFrame(()=>{el.style.transition="";if(ivDk)ivDk.busy=false;});},calmMotion()?0:230);
-  buzz(6);}
-function ivDeckPrev(){
-  if(!ivDk||ivDk.busy||ivDeckOrd.length<2)return;ivDk.busy=true;
-  const id=ivDeckOrd[ivDeckOrd.length-1],el=ivDk.el.querySelector(`[data-dk="${id}"]`);
-  el.style.transition="none";el.style.transform="translate(-130%,-4%) rotate(-22deg)";el.style.opacity="0";el.style.zIndex="101";
-  ivDeckOrd.unshift(ivDeckOrd.pop());
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transition="";ivDeckLay();setTimeout(()=>{if(ivDk)ivDk.busy=false;},calmMotion()?0:230);}));buzz(6);}
-function ivDeckShuffle(){
-  if(!ivDk||ivDk.busy||ivDeckOrd.length<2)return;ivDk.busy=true;
-  const mix=()=>{for(let i=ivDeckOrd.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ivDeckOrd[i],ivDeckOrd[j]]=[ivDeckOrd[j],ivDeckOrd[i]];}};
-  if(calmMotion()||!Element.prototype.animate){mix();ivDeckLay();ivDk.busy=false;return;}
-  const top=ivDeckOrd.slice(0,Math.min(4,ivDeckOrd.length)).map(id=>ivDk.el.querySelector(`[data-dk="${id}"]`));
-  top.forEach((el,i)=>{const b=el.style.transform,s=i%2?1:-1;el.animate([{transform:b},{transform:`translate(${s*62}%,${-3-i}%) rotate(${s*(8+i*3)}deg)`,offset:.45},{transform:b}],{duration:520,easing:"ease-in-out",iterations:2});});
-  setTimeout(()=>{mix();ivDeckLay();},520);
-  setTimeout(()=>{if(ivDk)ivDk.busy=false;},1060);
-  try{for(let i=0;i<6;i++)setTimeout(()=>thud(.05),80+i*150);}catch(e){}buzz([8,60,8,60,8]);}
 function ivActsFor(id){const box=$("#ivacts");if(!box)return;const it=(cur.inv||[]).find(x=>x.id===id);box.innerHTML=it?ivActs(it):"";}
 function ivActs(it){
   const A=[];let st="";
@@ -6816,13 +6811,30 @@ function ivCutDo(){
   return `${ivName(it)}: jetzt ${ivAmtWord(it)} und ${ivAmtWord(n)}.`;}
 
 /* Karte groß (Tippen im Rucksack) */
+/* Wischen: links = nächste Karte, rechts = vorige, durch die gerade gewählte Kategorie im Rucksack */
 let ivDlgId=null;
 function ivDlgOpen(id){ivDlgId=id;ivDelSure=null;ivDlgRender();}
-function ivDlgRender(){
+function ivDlgList(){const L=ivList().map(x=>x.id);return L.includes(ivDlgId)?L:[ivDlgId];}
+function ivDlgRender(dir){
   const it=(cur.inv||[]).find(x=>x.id===ivDlgId);if(!it){ivDlgClose();return;}
   let el=$("#ivdlg");if(!el){el=document.createElement("div");el.id="ivdlg";el.className="ivmodal";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");document.body.appendChild(el);}
-  el.setAttribute("aria-label",ivName(it));
-  el.innerHTML=`<div class="ivdlgbox"><button class="ivx" data-iv="dlgx" aria-label="Schließen">${IV_X}</button>${ivCardHTML(it,"big")}${ivActs(it)}</div>`;}
+  el.setAttribute("aria-label",ivName(it));const L=ivDlgList(),n=L.length,i=L.indexOf(ivDlgId);
+  el.innerHTML=`<div class="ivdlgbox"><button class="ivx" data-iv="dlgx" aria-label="Schließen">${IV_X}</button>
+  <div class="ivsw" id="ivsw"><div class="ivswc${dir&&!calmMotion()?(dir>0?" inr":" inl"):""}">${ivCardHTML(it,"big")}</div></div>
+  ${n>1?`<div class="ivswnav"><button class="btn small" data-iv="swprev" aria-label="Vorige Karte">‹</button><span>${i+1} von ${n}</span><button class="btn small" data-iv="swnext" aria-label="Nächste Karte">›</button></div>`:""}${ivActs(it)}</div>`;
+  if(n>1)ivSwBind();}
+function ivSwGo(d){const L=ivDlgList();if(L.length<2)return;const i=L.indexOf(ivDlgId);ivDlgId=L[(i+d+L.length)%L.length];ivDelSure=null;ivDlgRender(d);buzz(6);}
+function ivSwBind(){
+  const w=$("#ivsw"),c=w&&w.firstElementChild;if(!c)return;let g=null;
+  w.addEventListener("pointerdown",e=>{if(e.button>0||e.target.closest("button,a,input"))return;g={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),dx:0,on:false};});
+  w.addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;g.dx=e.clientX-g.x;const dy=e.clientY-g.y;
+    if(!g.on){if(Math.abs(g.dx)<8)return;if(Math.abs(dy)>Math.abs(g.dx)){g=null;return;}g.on=true;try{w.setPointerCapture(e.pointerId);}catch(x){}c.style.transition="none";}
+    e.preventDefault();c.style.transform=`translateX(${g.dx}px) rotate(${(g.dx*.04).toFixed(2)}deg)`;});
+  const up=e=>{if(!g||e.pointerId!==g.id)return;const G=g;g=null;if(!G.on)return;c.style.transition="";
+    const v=Math.abs(G.dx)/Math.max(1,performance.now()-G.t);
+    if(e.type!=="pointercancel"&&(Math.abs(G.dx)>70||(v>.5&&Math.abs(G.dx)>30))){const d=G.dx<0?1:-1;c.style.transform=`translateX(${d>0?-120:120}%) rotate(${d>0?-12:12}deg)`;c.style.opacity="0";setTimeout(()=>ivSwGo(d),calmMotion()?0:170);}
+    else c.style.transform="";};
+  w.addEventListener("pointerup",up);w.addEventListener("pointercancel",up);}
 function ivDlgClose(){ivDlgId=null;const el=$("#ivdlg");if(el)el.remove();}
 
 /* Hinzufügen: Code einfügen, QR scannen, selbst anlegen */
@@ -7082,7 +7094,7 @@ const FG_KEY="aborea-schmiede-v1";
 let fg=null;
 function fgLoad(){let o=null;try{o=JSON.parse(localStorage.getItem(FG_KEY)||"null");}catch(e){}
   if(!o||!Array.isArray(o.items))o={items:IV_DEMO.map(x=>Object.assign(JSON.parse(JSON.stringify(x)),{id:ivId()})),sel:null};
-  o.items.forEach(x=>{if(!x.id)x.id=ivId();});return o;}
+  o.items.forEach(x=>{if(!x.id)x.id=ivId();ivFix(x);});return o;}
 function fgSave(){try{localStorage.setItem(FG_KEY,JSON.stringify({items:fg.items,sel:fg.sel}));}catch(e){}}
 function fgOpen(){
   const o=fgLoad();fg={items:o.items,sel:o.sel&&o.items.some(x=>x.id===o.sel)?o.sel:(o.items[0]||{}).id,pick:new Set(),mode:"one",g:{},t:"",q:"",outT:0,saveT:0};
@@ -7281,9 +7293,8 @@ document.addEventListener("click",async e=>{
   const a=ds.iv;if(!a)return;
   switch(a){
     case "close":ivClose();return;
-    case "dknext":ivDeckNext(-1);return;
-    case "dkprev":ivDeckPrev();return;
-    case "dkshuf":ivDeckShuffle();return;
+    case "swnext":ivSwGo(1);return;
+    case "swprev":ivSwGo(-1);return;
     case "slotclr":{const k=b.closest("#ivsheet").querySelector("[data-ivslotk]").dataset.ivslotk;const m=ivSlotClear(k);ivSheetClose();ivRender();showMsg(m);return;}
     case "slotcard":ivSheetClose();ivDlgOpen(ds.id);return;
     case "slotadd":ivSlotAdd();return;
@@ -7373,8 +7384,8 @@ document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;
   if($("#ivdlg")){ivDlgClose();e.stopPropagation();return;}
   if(ivV&&!ivV.hidden){ivClose();return;}
   const f=$("#forge");if(f&&!f.hidden)fgClose();},true);
-document.addEventListener("keydown",e=>{if(!ivDk||!ivV||ivV.hidden||$("#ivdlg,#ivsheet,#ived,#ivpx")||e.target.matches("input,textarea,select"))return;
-  if(e.key==="ArrowRight"){e.preventDefault();ivDeckNext(-1);}else if(e.key==="ArrowLeft"){e.preventDefault();ivDeckPrev();}});
+document.addEventListener("keydown",e=>{if(!$("#ivdlg")||$("#ivsheet,#ived,#ivpx")||e.target.matches("input,textarea,select"))return;
+  if(e.key==="ArrowRight"){e.preventDefault();ivSwGo(1);}else if(e.key==="ArrowLeft"){e.preventDefault();ivSwGo(-1);}});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-forgeopen]");if(b){e.preventDefault();fgOpen();}});
 window.addEventListener("popstate",()=>{const f=$("#forge");if(f&&!f.hidden&&!ovHist){fgSave();ivPxClose();f.hidden=true;if(ivEd&&ivEd.ctx==="forge")ivEd=null;fg=null;document.documentElement.style.overflow="";if(!(ivV&&!ivV.hidden))document.body.classList.remove("invon");}});
 setTimeout(()=>{if(location.hash==="#schmiede")fgOpen();},400);
