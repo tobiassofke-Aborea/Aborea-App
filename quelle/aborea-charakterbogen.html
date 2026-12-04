@@ -947,6 +947,7 @@ textarea.wnote{min-height:64px;font-family:var(--body);font-size:.95rem}
 #forge .hbar{max-width:none}
 body.invon #roll{z-index:46}
 .ivbar{flex:none;max-width:760px;width:100%;margin:0 auto;padding:10px 16px 0}
+.ivbar>.chips{margin-top:0}
 .ivbar .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .ivbar .chips::-webkit-scrollbar{display:none}
 .ivbar .chip{white-space:nowrap;flex:none}.ivbar .chip small{opacity:.65;font-weight:600;margin-left:2px}
@@ -1091,6 +1092,54 @@ input.bad{border-color:var(--bad)!important;background:var(--lp-soft)}
 .fgcoins{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.fgcoins input{width:100%}
 a.btn,label.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 @media (max-width:1000px){.fgmain{display:block;overflow-y:auto}.fglib,.fged,.fgout{overflow:visible;min-height:auto;border:0;border-bottom:1px solid var(--line)}.fglist{max-height:280px;overflow-y:auto}}
+
+/* Ansicht-Umschalter */
+.ivbar{display:grid;gap:8px}
+.ivseg>*{min-height:36px;font-size:.92rem}
+/* Ausrüstung: Figur mit Plätzen */
+.ivdoll{max-width:520px;margin:4px auto 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,1.1fr) minmax(0,1fr);gap:10px;align-items:stretch}
+.dcol{display:grid;gap:10px;align-content:start}
+.dslot{display:grid;justify-items:center;gap:2px;padding:8px 4px 7px;border-radius:12px;cursor:pointer;min-width:0;color:inherit;
+  border:1px dashed var(--line);background:color-mix(in srgb,var(--card) 50%,transparent)}
+.dslot.on{border:1px solid color-mix(in srgb,var(--c1,var(--accent)) 50%,var(--line));border-style:solid;
+  background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c3,var(--card)) 55%,var(--card)) 0,var(--card) 75%);box-shadow:inset 0 -8px 14px -10px rgba(0,0,0,.4)}
+.dslot.sheet{--c1:var(--accent)}
+.dsi{width:52px;height:52px;display:grid;place-items:center}
+.dsi img{width:44px;height:44px;image-rendering:pixelated}
+.dsi .wico{width:34px;height:34px}
+.dse{font-size:1.5rem;color:var(--muted);opacity:.55;line-height:1}
+.dsl{font-size:.66rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.dsn{font-size:.8rem;font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dslot:not(.on) .dsn{color:var(--muted);font-weight:400}
+.dfig{display:grid;justify-items:center;align-content:center;gap:2px;color:color-mix(in srgb,var(--ink) 14%,transparent);padding:4px 0}
+.dfig svg{width:100%;max-width:120px;height:auto}
+.dfig b{color:var(--ink);font-family:var(--display);font-weight:400;font-size:1.05rem;text-align:center;line-height:1.1;margin-top:4px}
+.dfig small{color:var(--muted)}
+.dsum{max-width:520px;margin:16px auto 0;display:grid;gap:1px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--line)}
+.dv{display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:10px;padding:9px 12px;background:var(--card);align-items:baseline}
+.dv span{font-size:.78rem;color:var(--muted);font-weight:600}
+.dv b{font-variant-numeric:tabular-nums}
+.dv small{grid-column:2;color:var(--muted);font-size:.82rem}
+.dv small:empty{display:none}
+.dfx{max-width:520px;margin:12px auto 0;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px}
+.dfx h3{margin:0 0 6px;font-family:var(--display);font-weight:400;font-size:1.1rem}
+.dfx p{margin:0}.dfx p+p{margin-top:6px}
+.ivpicks{display:grid;gap:6px}
+.ivpick{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:6px 10px;cursor:pointer;color:inherit}
+.ivpick.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--card))}
+.ivpick img{width:36px;height:36px;image-rendering:pixelated;flex:none}
+.ivpick .dsi{width:36px;height:36px}.ivpick .dsi .wico{width:28px;height:28px}
+.ivpick span{display:grid;min-width:0}.ivpick small{color:var(--muted)}
+/* Kartenstapel */
+.ideck{--cw:min(290px,74vw,calc((100dvh - 330px) * 63 / 88));position:relative;width:var(--cw);aspect-ratio:63/88;margin:10px auto 0;touch-action:pan-y}
+.dk{position:absolute;inset:0;transition:transform .23s cubic-bezier(.2,.7,.3,1),opacity .23s;transform-origin:50% 85%}
+.dk .icard{width:100%}
+.dk img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
+.dk.top{cursor:grab}.dk.top:active{cursor:grabbing}
+.dk:not(.top){pointer-events:none}
+.ideckbar{display:flex;align-items:center;justify-content:center;gap:8px;margin:26px auto 10px}
+.ideckbar .btn[aria-label]{min-width:44px;font-size:1.3rem;line-height:1}
+#dkpos{min-width:70px;text-align:center;color:var(--muted);font-size:.85rem}
 /* ==INV-CSS-END== */
 </style>
 
@@ -6225,7 +6274,8 @@ function pxURL(img){
   const s=Math.max(2,Math.round(128/Math.max(p.w,p.h))),c=document.createElement("canvas");c.width=p.w*s;c.height=p.h*s;const g=c.getContext("2d");
   for(let i=0;i<p.px.length;i++){const v=p.px[i];if(!v)continue;g.fillStyle="#"+p.pal[v];g.fillRect((i%p.w)*s,Math.floor(i/p.w)*s,s,s);}
   u=c.toDataURL();if(pxCache.size>300)pxCache.clear();pxCache.set(key,u);return u;}
-const ivImg=it=>it&&it.img?it.img:{pre:ivCat(it&&it.k).ic};
+const ivImg=it=>it&&it.img?it.img:{pre:it&&it.k==="schmuck"&&it.sm&&it.sm.typ==="amulett"?"amulett":ivCat(it&&it.k).ic};
+const IV_SM={ring:"Ring",amulett:"Amulett"};
 
 /* Code: packen und entpacken */
 function ivClean(it){
@@ -6237,6 +6287,7 @@ function ivClean(it){
   if(o.k==="ruestung"){const v=sub(it.ar);if(v)o.ar=v;}
   if(o.k==="munition"){const v=sub(it.am);if(v)o.am=v;}
   if(o.k==="rolle"&&it.sp&&it.sp.nr)o.sp={nr:+it.sp.nr};
+  if(o.k==="schmuck"&&it.sm&&it.sm.typ)o.sm={typ:it.sm.typ};
   if(!["waffe","ruestung","munition","rolle"].includes(o.k)&&it.use&&(it.use.op||it.use.w)){o.use={};if(it.use.op)o.use.op=it.use.op;if(it.use.w)o.use.w=String(it.use.w).trim();if(it.use.eat===false)o.use.eat=false;}
   return o;}
 async function ivZip(u8,inflate){const s=new Blob([u8]).stream().pipeThrough(inflate?new DecompressionStream("deflate"):new CompressionStream("deflate"));return new Uint8Array(await new Response(s).arrayBuffer());}
@@ -6288,6 +6339,7 @@ function ivType(it){
   if(it.k==="waffe"){const w=it.wp||{};return [c,w.fern?"Fernkampf":"Nahkampf",w.sk].filter(Boolean).join(" · ");}
   if(it.k==="ruestung"){const a=ivArmor(it);return [c,a.name].filter(Boolean).join(" · ");}
   if(it.k==="rolle"){const z=ivSpell(it);return z?`${c} · ${z.l}`:c;}
+  if(it.k==="schmuck"&&it.sm&&IV_SM[it.sm.typ])return `${c} · ${IV_SM[it.sm.typ]}`;
   return c;}
 function ivCardHTML(it,cls){
   const z=it.k==="rolle"?ivSpell(it):null,q=ivQ(it);
@@ -6303,11 +6355,11 @@ function ivCardHTML(it,cls){
 
 /* Verbindung zum Kampf */
 const ivWeaponIdx=it=>(cur.weapons||[]).findIndex(w=>w&&w.inv===it.id);
-function ivToWeapon(it){
+function ivToWeapon(it,quiet){
   const w=it.wp||{},k=zbKey(w.sk),si=k?cur.skills.findIndex(s=>zbKey(s.name)===k||zbKey(s.name).includes(k)):-1;
   const d={name:String(it.n||"Waffe"),skill:si,rang:0,hit:String(w.hit||""),dmg:String(w.dmg||""),krit:String(w.krit??"").trim()===""?"":intOf(w.krit),malus:Math.abs(intOf(w.mal)),note:String(it.fx||""),icon:"",inv:it.id};
   if(w.fern)d.ammo=true;
-  cur.weapons.push(d);queueSave(cur);renderAll();
+  cur.weapons.push(d);if(quiet)return "";queueSave(cur);renderAll();
   return `${d.name} liegt jetzt bei deinen Waffen${si<0&&w.sk?` (keine Fertigkeit „${w.sk}“ gefunden, bitte bei der Waffe wählen)`:""}. Unter Kampf nimmst du sie in die Hand.`;}
 function ivFromWeapon(it){const i=ivWeaponIdx(it);if(i<0)return;unequip(i);cur.weapons.splice(i,1);["main","off"].forEach(k=>{if(cur.kampf[k]!=null&&cur.kampf[k]>i)cur.kampf[k]--;});queueSave(cur);renderAll();}
 function ivArmorOn(it){
@@ -6331,7 +6383,34 @@ function ivToQuiver(it){
   if(!ar){ar={name:String(it.n||"Pfeile"),n:0,hit:String(a.hit||""),dmg:String(a.dmg||""),krit:String(a.krit||""),note:String(it.fx||"")};q.arrows.push(ar);}
   ar.n=num(ar.n)+n;ivRemove(it);queueSave(cur);renderAll();
   return `${n} × ${it.n||"Pfeile"} im ${q.name||"Köcher"}. Unter Kampf wählst du die Pfeile beim Fernkampf aus, die App zählt sie beim Schießen herunter.`;}
-function ivRemove(it){const i=cur.inv.indexOf(it);if(i<0)return;if(it.on)ivArmorOff(it);cur.inv.splice(i,1);}
+/* Ausrüstung: Plätze am Körper. Waffen gehen über die Waffenliste in die Hand, Rüstung über den Bogen, Schmuck merkt sich seinen Platz */
+const IV_SLOTS=[["amulet","Amulett"],["armor","Rüstung"],["main","Haupthand"],["ring1","Ring links"],["ring2","Ring rechts"],["off","Nebenhand"]];
+const ivSlotName=k=>(IV_SLOTS.find(x=>x[0]===k)||[])[1]||"";
+function ivSlotOf(it){
+  if(it.k==="waffe"){const i=ivWeaponIdx(it);if(i<0)return null;if(cur.kampf.main===i)return "main";if(cur.kampf.off===i)return "off";return null;}
+  if(it.k==="ruestung")return it.on?"armor":null;
+  if(it.k==="schmuck")return it.wear||null;return null;}
+function ivFits(it,slot){
+  if(slot==="main"||slot==="off")return it.k==="waffe";if(slot==="armor")return it.k==="ruestung";
+  if(slot==="amulet")return it.k==="schmuck"&&it.sm&&it.sm.typ==="amulett";
+  if(slot==="ring1"||slot==="ring2")return it.k==="schmuck"&&(!it.sm||it.sm.typ==="ring"||!it.sm.typ);return false;}
+const ivWearable=it=>IV_SLOTS.some(([k])=>ivFits(it,k));
+function ivHand(i,slot){
+  unequip(i);if(slot==="main")cur.kampf.main=i;else{cur.kampf.off=i;cur.kampf.shield=null;}
+  try{atk={slot,split:null,phase:"ready",hit:null,zone:"",dmg:null,mult:1,krit:false};}catch(e){}
+  queueSave(cur);renderAll();}
+function ivEquip(it,slot){
+  if(slot==="main"||slot==="off"){let i=ivWeaponIdx(it);if(i<0){ivToWeapon(it,true);i=ivWeaponIdx(it);}ivHand(i,slot);
+    return `${ivName(it)} in der ${slot==="main"?"Haupthand":"Nebenhand"}. Im Kampf kostet Wechseln eine Bonusaktion (2 AP).`;}
+  if(slot==="armor")return ivArmorOn(it);
+  (cur.inv||[]).forEach(x=>{if(x!==it&&x.wear===slot)delete x.wear;});it.wear=slot;queueSave(cur);renderAll();
+  return `${ivName(it)} ${slot==="amulet"?"umgelegt":"angesteckt ("+ivSlotName(slot)+")"}.`;}
+function ivUnequip(it){
+  const s=ivSlotOf(it);if(!s)return "";
+  if(s==="main")cur.kampf.main=null;else if(s==="off")cur.kampf.off=null;else if(s==="armor")return ivArmorOff(it);else delete it.wear;
+  queueSave(cur);renderAll();return `${ivName(it)} abgelegt.`;}
+function ivRingSlot(){const used=new Set((cur.inv||[]).map(x=>x.wear).filter(Boolean));return !used.has("ring1")?"ring1":!used.has("ring2")?"ring2":"ring1";}
+function ivRemove(it){const i=cur.inv.indexOf(it);if(i<0)return;if(it.on)ivArmorOff(it);if(it.k==="waffe"){const w=ivWeaponIdx(it);if(w>=0)unequip(w);}cur.inv.splice(i,1);}
 function ivConsume(it){if(it.k!=="rolle"&&it.use&&it.use.eat===false)return;it.q=ivQ(it)-1;if(it.q<=0)ivRemove(it);}
 function ivUse(it){
   const z=it.k==="rolle"?ivSpell(it):null;
@@ -6348,20 +6427,17 @@ function ivUse(it){
     ivConsume(it);done();return {tag,cls};});}
 
 /* ---------- Inventar-Ansicht ---------- */
-let ivV=null,ivView="grid",ivCatF="",ivDelSure=null,ivFocus=null,ivStripRaf=0;
-try{if(localStorage.getItem("aborea-invview")==="cards")ivView="cards";}catch(e){}
+let ivV=null,ivView="grid",ivCatF="",ivDelSure=null,ivFocus=null,ivDeckOrd=[],ivDk=null;
+try{const v=localStorage.getItem("aborea-invview");if(v==="cards"||v==="eq")ivView=v;}catch(e){}
 const ICON_BAG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M8 7V5.5a4 4 0 0 1 8 0V7"/><path d="M5 9a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v9.5A2.5 2.5 0 0 1 16.5 21h-9A2.5 2.5 0 0 1 5 18.5z"/><path d="M5 12.5h14M10 12.5v2h4v-2"/></svg>';
-const ICON_GRID='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>';
-const ICON_CARDS='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8" y="3.5" width="10" height="15" rx="1.8"/><path d="M6 6.5 4.6 7.2a1.6 1.6 0 0 0-.7 2.1l4.6 10.4a1.6 1.6 0 0 0 2.1.8l4-1.8"/></svg>';
 const ICON_PLUS='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 const IV_X='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 function ivBuild(){
   const el=document.createElement("div");el.id="inv";el.hidden=true;el.setAttribute("role","dialog");el.setAttribute("aria-label","Inventar");
   el.innerHTML=`<header class="sbhd"><div class="hbar"><div class="charbtn sbttl"><span class="n">Inventar</span><span class="s ovsub"></span></div>
-  <div class="mini"><div class="hp"><button class="ic" data-iv="view" id="ivview" aria-label="Ansicht wechseln"></button><button class="ic" data-iv="add" aria-label="Item hinzufügen" title="Hinzufügen">${ICON_PLUS}</button><button class="a sw" data-iv="close" aria-label="Inventar schließen" title="Schließen">${IV_X}</button></div></div></div></header>
-  <div class="ivbar"><div class="chips" id="ivcats"></div></div><div class="ivbody" id="ivbody"></div>`;
-  document.body.appendChild(el);ivV=el;
-  el.querySelector("#ivbody").addEventListener("scroll",()=>{},{passive:true});}
+  <div class="mini"><div class="hp"><button class="ic" data-iv="add" aria-label="Item hinzufügen" title="Hinzufügen">${ICON_PLUS}</button><button class="a sw" data-iv="close" aria-label="Inventar schließen" title="Schließen">${IV_X}</button></div></div></div></header>
+  <div class="ivbar"><div class="seg ivseg" role="tablist" aria-label="Ansicht"><button role="tab" data-ivview="eq">Ausrüstung</button><button role="tab" data-ivview="grid">Rucksack</button><button role="tab" data-ivview="cards">Kartenstapel</button></div><div class="chips" id="ivcats"></div></div><div class="ivbody" id="ivbody"></div>`;
+  document.body.appendChild(el);ivV=el;}
 function ivOpen(){
   if(!cur)return;if(!ivV)ivBuild();histOpen();
   ivV.querySelector(".ovsub").textContent=cur.name||"Aborea";
@@ -6369,18 +6445,19 @@ function ivOpen(){
 function ivClose(){if(!ivV||ivV.hidden)return;ivDlgClose();ivSheetClose();histClose();ivV.hidden=true;document.documentElement.style.overflow="";document.body.classList.remove("invon");}
 function ivList(){const L=cur.inv||[];return ivCatF?L.filter(x=>x.k===ivCatF):L;}
 function ivSlot(it){
-  const q=ivQ(it),eq=(it.k==="waffe"&&ivWeaponIdx(it)>=0)||it.on;
-  return `<button class="islot" data-ivopen="${it.id}" style="${ivVars(it.k)}" aria-label="${esc(ivName(it)+(q!==1?", "+q+" Stück":""))}" title="${esc(ivName(it))}"><img src="${pxURL(ivImg(it))}" alt="">${q!==1?`<b class="iq">${q}</b>`:""}${eq?`<i class="ion" title="${it.on?"angelegt":"bei deinen Waffen"}">✓</i>`:""}<span class="isn">${esc(ivName(it))}</span></button>`;}
+  const q=ivQ(it),sl=ivSlotOf(it),eq=!!sl;
+  return `<button class="islot" data-ivopen="${it.id}" style="${ivVars(it.k)}" aria-label="${esc(ivName(it)+(q!==1?", "+q+" Stück":""))}" title="${esc(ivName(it))}"><img src="${pxURL(ivImg(it))}" alt="">${q!==1?`<b class="iq">${q}</b>`:""}${eq?`<i class="ion" title="${esc(ivSlotName(sl))}">✓</i>`:""}<span class="isn">${esc(ivName(it))}</span></button>`;}
 function ivEmpty(){
   return `<div class="ivempty"><img src="${pxURL({pre:"kiste"})}" alt=""><p><b>Dein Rucksack ist leer.</b><br>Items bekommst du als Nachricht oder QR-Code von der Spielleitung, oder du legst sie selbst an.</p>
   <div class="row-actions"><button class="btn small pri" data-iv="add">Item hinzufügen</button><button class="btn small" data-iv="scan">QR-Code scannen</button><button class="btn small" data-iv="demo">Beispiel-Items einpacken</button></div></div>`;}
 function ivRender(){
   if(!ivV||ivV.hidden)return;cur.inv=cur.inv||[];
   const all=cur.inv,cats=IV_CATS.filter(c=>all.some(x=>x.k===c.k));if(ivCatF&&!cats.some(c=>c.k===ivCatF))ivCatF="";
-  $("#ivview").innerHTML=ivView==="grid"?ICON_CARDS:ICON_GRID;$("#ivview").title=ivView==="grid"?"Als Kartenstapel":"Als Rucksack";
-  $("#ivcats").innerHTML=all.length?`<button class="chip${ivCatF?"":" on"}" data-ivcat="">Alle <small>${all.length}</small></button>`+cats.map(c=>`<button class="chip${ivCatF===c.k?" on":""}" data-ivcat="${c.k}">${c.pl} <small>${all.filter(x=>x.k===c.k).length}</small></button>`).join(""):"";
-  $("#ivcats").parentNode.hidden=!all.length;
-  const body=$("#ivbody"),L=ivList();
+  ivV.querySelectorAll("[data-ivview]").forEach(b=>{const on=b.dataset.ivview===ivView;b.classList.toggle("on",on);b.setAttribute("aria-selected",on);});
+  const cb=$("#ivcats");cb.innerHTML=all.length&&ivView!=="eq"?`<button class="chip${ivCatF?"":" on"}" data-ivcat="">Alle <small>${all.length}</small></button>`+cats.map(c=>`<button class="chip${ivCatF===c.k?" on":""}" data-ivcat="${c.k}">${c.pl} <small>${all.filter(x=>x.k===c.k).length}</small></button>`).join(""):"";
+  cb.hidden=!cb.innerHTML;
+  const body=$("#ivbody"),L=ivList();ivDk=null;
+  if(ivView==="eq"){body.innerHTML=ivDoll();return;}
   if(!all.length){body.innerHTML=ivEmpty();return;}
   if(ivView==="grid"){
     const n=Math.max(20,Math.ceil((L.length+1)/10)*10);let h=L.map(ivSlot).join("");
@@ -6388,22 +6465,106 @@ function ivRender(){
     for(let i=L.length+1;i<n;i++)h+=`<div class="islot empty" aria-hidden="true"></div>`;
     body.innerHTML=`<div class="ivgrid">${h}</div><p class="hint ivhint">Tippe ein Item an, um die Karte zu sehen.</p>`;return;}
   if(!L.length){body.innerHTML=`<p class="hint" style="text-align:center">Hier ist nichts.</p>`;return;}
-  const keep=ivFocus&&L.some(x=>x.id===ivFocus)?ivFocus:L[0].id;
-  body.innerHTML=`<div class="istrip" id="istrip">${L.map(it=>`<div class="isc" data-ivcard="${it.id}">${ivCardHTML(it)}</div>`).join("")}</div><div id="ivacts"></div>`;
-  const st=$("#istrip");st.addEventListener("scroll",ivStripFx,{passive:true});
-  const el=st.querySelector(`[data-ivcard="${keep}"]`);if(el)st.scrollLeft=el.offsetLeft-(st.clientWidth-el.offsetWidth)/2;
-  ivFocus=keep;ivStripFx();ivActsFor(keep);}
-function ivStripFx(){cancelAnimationFrame(ivStripRaf);ivStripRaf=requestAnimationFrame(()=>{
-  const st=$("#istrip");if(!st)return;const mid=st.scrollLeft+st.clientWidth/2;let best=null,bd=1e9;
-  st.querySelectorAll(".isc").forEach(c=>{const cx=c.offsetLeft+c.offsetWidth/2,o=(cx-mid)/c.offsetWidth,a=Math.min(1,Math.abs(o));
-    if(Math.abs(o)<bd){bd=Math.abs(o);best=c;}
-    c.style.transform=calmMotion()?"":`rotateY(${Math.max(-1,Math.min(1,o))*-22}deg) scale(${1-a*.1})`;c.style.opacity=String(1-a*.35);c.style.zIndex=String(10-Math.round(a*5));});
-  if(best&&best.dataset.ivcard!==ivFocus){ivFocus=best.dataset.ivcard;ivActsFor(ivFocus);}});}
+  ivDeckRender(L);}
+
+/* Ausrüstung: Figur mit Plätzen, darunter Werte und Wirkungen */
+const IV_FIG=`<svg viewBox="0 0 120 220" aria-hidden="true"><g fill="currentColor"><circle cx="60" cy="30" r="17"/><path d="M38 56c6-6 14-8 22-8s16 2 22 8l10 34c1 4-2 7-6 6l-8-2 4 50H38l4-50-8 2c-4 1-7-2-6-6z"/><path d="M42 148h17l-3 62c0 4-3 6-7 6s-7-2-7-6zM61 148h17l-1 62c0 4-3 6-7 6s-7-2-7-6z"/></g></svg>`;
+function ivDollSlot(k){
+  const it=(cur.inv||[]).find(x=>ivSlotOf(x)===k),lab=ivSlotName(k);
+  let img="",name="",vars="",cls="";
+  if(it){img=`<img src="${pxURL(ivImg(it))}" alt="">`;name=ivName(it);vars=ivVars(it.k);cls=" on";}
+  else if(k==="main"||k==="off"){const i=cur.kampf[k],w=i!=null?cur.weapons[i]:null,sh=k==="off"&&!w?curShield():null;
+    if(w){img=wIcon(w);name=w.name||"Waffe";cls=" on sheet";}else if(sh){img=`<img src="${pxURL({pre:"schild"})}" alt="">`;name=sh.name||"Schild";cls=" on sheet";}}
+  else if(k==="armor"){const a=armorOf();if(a&&a[0]!=="Keine"||num(cur.ruestung)){img=`<img src="${pxURL({pre:"ruestung"})}" alt="">`;name=a&&a[0]!=="Keine"?a[0]:"Rüstung "+num(cur.ruestung);cls=" on sheet";}}
+  return `<button class="dslot${cls}" data-ivslot="${k}" style="${vars}"><span class="dsi">${img||`<span class="dse">${IV_SLOT_ICON[k]||""}</span>`}</span><span class="dsl">${esc(lab)}</span><span class="dsn">${esc(name||"leer")}</span></button>`;}
+const IV_SLOT_ICON={amulet:"◇",ring1:"○",ring2:"○",armor:"⛉",main:"⚔",off:"⛨"};
+function ivDoll(){
+  const eqd=(cur.inv||[]).filter(x=>ivSlotOf(x));
+  const w=k=>{const i=cur.kampf[k],x=i!=null?cur.weapons[i]:null;if(!x)return "";let kr="";try{kr=kritVal(x);}catch(e){kr=x.krit;}
+    return `<div class="dv"><span>${k==="main"?"Haupthand":"Nebenhand"}</span><b>${esc(x.name||"Waffe")}</b><small>${[x.hit&&"Treffen "+x.hit,x.dmg&&"Schaden "+x.dmg,kr!==""&&kr!=null&&"Krit "+kr].filter(Boolean).map(esc).join(" · ")}</small></div>`;};
+  let ar=0;try{ar=armorTotal();}catch(e){ar=num(cur.ruestung);}
+  const q=curQuiver(),fx=eqd.filter(x=>String(x.fx||"").trim());
+  return `<div class="ivdoll"><div class="dcol">${["amulet","armor","main"].map(ivDollSlot).join("")}</div>
+  <div class="dfig">${IV_FIG}<b>${esc(cur.name||"")}</b><small>Stufe ${num(cur.level)||1}</small></div>
+  <div class="dcol">${["ring1","ring2","off"].map(ivDollSlot).join("")}</div></div>
+  <div class="dsum"><div class="dv"><span>Rüstung</span><b>${ar}</b><small>${num(cur.ruestungMalus)?"Ini-Malus "+num(cur.ruestungMalus):""}</small></div>${w("main")}${w("off")}
+  ${q?`<div class="dv"><span>${esc(q.name||"Köcher")}</span><b>${q.arrows.reduce((a,x)=>a+num(x.n),0)} Pfeile</b><small>${q.arrows.filter(x=>num(x.n)>0).map(x=>esc((x.name||"Pfeile")+" "+num(x.n))).join(" · ")}</small></div>`:""}</div>
+  ${fx.length?`<div class="dfx"><h3>Wirkungen</h3>${fx.map(x=>`<p><b>${esc(ivName(x))}:</b> ${esc(x.fx)}</p>`).join("")}</div>`:""}
+  <p class="hint ivhint">Tippe einen Platz an, um etwas anzulegen oder abzulegen.</p>`;}
+function ivSlotPick(k){
+  const L=(cur.inv||[]).filter(x=>ivFits(x,k)),now=(cur.inv||[]).find(x=>ivSlotOf(x)===k);
+  const rows=L.map(x=>`<button class="ivpick${x===now?" on":""}" data-ivput="${x.id}" style="${ivVars(x.k)}"><img src="${pxURL(ivImg(x))}" alt=""><span><b>${esc(ivName(x))}</b><small>${esc(ivType(x))}${ivSlotOf(x)&&x!==now?" · gerade "+esc(ivSlotName(ivSlotOf(x))):""}</small></span></button>`);
+  if(k==="main"||k==="off"){cur.weapons.forEach((w,i)=>{if(w.inv&&(cur.inv||[]).some(x=>x.id===w.inv))return;const on=cur.kampf[k]===i;
+      rows.push(`<button class="ivpick${on?" on":""}" data-ivw="${i}"><span class="dsi">${wIcon(w)}</span><span><b>${esc(w.name||"Waffe")}</b><small>aus deinen Waffen</small></span></button>`);});
+    if(k==="off")(cur.shields||[]).forEach((sh,i)=>{const on=cur.kampf.off==null&&cur.kampf.shield===i;rows.push(`<button class="ivpick${on?" on":""}" data-ivsh="${i}"><img src="${pxURL({pre:"schild"})}" alt=""><span><b>${esc(sh.name||"Schild")}</b><small>Schild</small></span></button>`);});}
+  const filled=!!now||(k==="main"&&cur.kampf.main!=null)||(k==="off"&&(cur.kampf.off!=null||cur.kampf.shield!=null));
+  ivSheet(`<div class="zdh"><h3>${esc(ivSlotName(k))}</h3><button class="ivx" data-iv="shx" aria-label="Schließen">${IV_X}</button></div>
+  <div class="ivpicks" data-ivslotk="${k}">${rows.join("")||`<p class="hint">Im Rucksack ist nichts, das hier passt.${k==="amulet"||k.startsWith("ring")?" Schmuck braucht dafür „Getragen als Ring“ oder „Amulett“.":""}</p>`}</div>
+  <div class="row-actions">${now?`<button class="btn small" data-iv="slotcard" data-id="${now.id}">Karte ansehen</button>`:""}${filled?`<button class="btn small" data-iv="slotclr">Ablegen</button>`:""}</div>`);}
+function ivSlotClear(k){
+  const now=(cur.inv||[]).find(x=>ivSlotOf(x)===k);if(now)return ivUnequip(now);
+  if(k==="main"){cur.kampf.main=null;}else if(k==="off"){cur.kampf.off=null;cur.kampf.shield=null;}
+  queueSave(cur);renderAll();return `${ivSlotName(k)} ist jetzt leer.`;}
+
+/* Kartenstapel: oberste Karte wegwischen (geht unter den Stapel), zurückholen, mischen */
+function ivDeckSync(L){const ids=L.map(x=>x.id);ivDeckOrd=ivDeckOrd.filter(id=>ids.includes(id));ids.forEach(id=>{if(!ivDeckOrd.includes(id))ivDeckOrd.push(id);});
+  if(ivFocus&&ivDeckOrd.includes(ivFocus))while(ivDeckOrd[0]!==ivFocus)ivDeckOrd.push(ivDeckOrd.shift());}
+function ivDeckRender(L){
+  ivDeckSync(L);const byId=Object.fromEntries(L.map(x=>[x.id,x]));
+  $("#ivbody").innerHTML=`<div class="ideck" id="ideck">${ivDeckOrd.map(id=>`<div class="dk" data-dk="${id}">${ivCardHTML(byId[id])}</div>`).join("")}</div>
+  <div class="ideckbar"><button class="btn small" data-iv="dkprev" aria-label="Vorige Karte">‹</button><span id="dkpos"></span><button class="btn small" data-iv="dkshuf">Mischen</button><button class="btn small" data-iv="dknext" aria-label="Nächste Karte">›</button></div><div id="ivacts"></div>`;
+  ivDk={el:$("#ideck"),drag:null,busy:false};ivDeckLay(true);
+  const D=ivDk.el;
+  D.addEventListener("pointerdown",e=>{const top=e.target.closest(".dk.top");if(!top||ivDk.busy||e.target.closest(".ic-tx"))return;e.preventDefault();ivDk.drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),el:top,dx:0,dy:0};try{top.setPointerCapture(e.pointerId);}catch(x){}top.style.transition="none";});
+  D.addEventListener("pointermove",e=>{const g=ivDk&&ivDk.drag;if(!g||e.pointerId!==g.id)return;g.dx=e.clientX-g.x;g.dy=e.clientY-g.y;g.el.style.transform=`translate(${g.dx}px,${g.dy*.35}px) rotate(${g.dx*.06}deg)`;});
+  const up=e=>{const g=ivDk&&ivDk.drag;if(!g||e.pointerId!==g.id)return;ivDk.drag=null;g.el.style.transition="";
+    if(e.type==="pointercancel"){ivDeckLay();return;}
+    const v=Math.abs(g.dx)/Math.max(1,performance.now()-g.t);if(Math.abs(g.dx)>80||(v>.6&&Math.abs(g.dx)>30))ivDeckNext(Math.sign(g.dx)||-1);else ivDeckLay();};
+  D.addEventListener("pointerup",up);D.addEventListener("pointercancel",up);}
+function ivDeckLay(first){
+  if(!ivDk)return;const n=ivDeckOrd.length;
+  ivDeckOrd.forEach((id,k)=>{const el=ivDk.el.querySelector(`[data-dk="${id}"]`);if(!el)return;const d=Math.min(k,3);
+    if(first)el.style.transition="none";
+    el.style.zIndex=String(100-k);el.classList.toggle("top",k===0);el.setAttribute("aria-hidden",k?"true":"false");
+    el.style.transform=k<4?`translateY(${d*9}px) scale(${1-d*.045}) rotate(${(k%2?1:-1)*d*1.8}deg)`:`translateY(30px) scale(.86)`;
+    el.style.opacity=k<4?"1":"0";
+    if(first)requestAnimationFrame(()=>{el.style.transition="";});});
+  const p=$("#dkpos");if(p)p.textContent=n===1?"1 Karte":`${n} Karten`;
+  ivFocus=ivDeckOrd[0]||null;ivActsFor(ivFocus);}
+function ivDeckNext(dir){
+  if(!ivDk||ivDk.busy||ivDeckOrd.length<2){if(ivDk)ivDeckLay();return;}ivDk.busy=true;
+  const id=ivDeckOrd[0],el=ivDk.el.querySelector(`[data-dk="${id}"]`);
+  el.style.transform=`translate(${dir*130}%,-4%) rotate(${dir*22}deg)`;el.style.opacity="0";
+  setTimeout(()=>{ivDeckOrd.push(ivDeckOrd.shift());el.style.transition="none";ivDeckLay();requestAnimationFrame(()=>{el.style.transition="";if(ivDk)ivDk.busy=false;});},calmMotion()?0:230);
+  buzz(6);}
+function ivDeckPrev(){
+  if(!ivDk||ivDk.busy||ivDeckOrd.length<2)return;ivDk.busy=true;
+  const id=ivDeckOrd[ivDeckOrd.length-1],el=ivDk.el.querySelector(`[data-dk="${id}"]`);
+  el.style.transition="none";el.style.transform="translate(-130%,-4%) rotate(-22deg)";el.style.opacity="0";el.style.zIndex="101";
+  ivDeckOrd.unshift(ivDeckOrd.pop());
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transition="";ivDeckLay();setTimeout(()=>{if(ivDk)ivDk.busy=false;},calmMotion()?0:230);}));buzz(6);}
+function ivDeckShuffle(){
+  if(!ivDk||ivDk.busy||ivDeckOrd.length<2)return;ivDk.busy=true;
+  const mix=()=>{for(let i=ivDeckOrd.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ivDeckOrd[i],ivDeckOrd[j]]=[ivDeckOrd[j],ivDeckOrd[i]];}};
+  if(calmMotion()||!Element.prototype.animate){mix();ivDeckLay();ivDk.busy=false;return;}
+  const top=ivDeckOrd.slice(0,Math.min(4,ivDeckOrd.length)).map(id=>ivDk.el.querySelector(`[data-dk="${id}"]`));
+  top.forEach((el,i)=>{const b=el.style.transform,s=i%2?1:-1;el.animate([{transform:b},{transform:`translate(${s*62}%,${-3-i}%) rotate(${s*(8+i*3)}deg)`,offset:.45},{transform:b}],{duration:520,easing:"ease-in-out",iterations:2});});
+  setTimeout(()=>{mix();ivDeckLay();},520);
+  setTimeout(()=>{if(ivDk)ivDk.busy=false;},1060);
+  try{for(let i=0;i<6;i++)setTimeout(()=>thud(.05),80+i*150);}catch(e){}buzz([8,60,8,60,8]);}
 function ivActsFor(id){const box=$("#ivacts");if(!box)return;const it=(cur.inv||[]).find(x=>x.id===id);box.innerHTML=it?ivActs(it):"";}
 function ivActs(it){
   const A=[];let st="";
-  if(it.k==="waffe"){const wi=ivWeaponIdx(it);A.push(wi<0?`<button class="btn small pri" data-iv="toweap">Zu den Waffen</button>`:`<button class="btn small" data-iv="fromweap">Aus den Waffen nehmen</button>`);if(wi>=0)st="Liegt bei deinen Waffen (Kampf).";}
+  const sl=ivSlotOf(it);
+  if(it.k==="waffe"){const wi=ivWeaponIdx(it);
+    if(sl){A.push(`<button class="btn small" data-iv="uneq">Ablegen</button>`);st=`In der ${ivSlotName(sl)}.`;}
+    else{A.push(`<button class="btn small pri" data-iv="eq" data-slot="main">Haupthand</button><button class="btn small pri" data-iv="eq" data-slot="off">Nebenhand</button>`);
+      if(wi>=0){A.push(`<button class="btn small" data-iv="fromweap">Aus den Waffen</button>`);st="Liegt bei deinen Waffen, aber nicht in der Hand.";}}}
   else if(it.k==="ruestung"){A.push(it.on?`<button class="btn small" data-iv="armoff">Ablegen</button>`:`<button class="btn small pri" data-iv="armon">Anlegen</button>`);if(it.on)st=`Angelegt: Rüstung ${num(cur.ruestung)}.`;}
+  else if(it.k==="schmuck"&&ivWearable(it)){
+    if(sl){A.push(`<button class="btn small" data-iv="uneq">Ablegen</button>`);st=`Getragen: ${ivSlotName(sl)}.`;}
+    else A.push(ivFits(it,"amulet")?`<button class="btn small pri" data-iv="eq" data-slot="amulet">Umlegen</button>`:`<button class="btn small pri" data-iv="eq" data-slot="ring">Anstecken</button>`);
+    if(it.use&&(it.use.op||it.use.w))A.push(`<button class="btn small" data-iv="use">Benutzen</button>`);}
   else if(it.k==="munition")A.push(`<button class="btn small pri" data-iv="toquiver">In den Köcher</button>`);
   else if(it.k==="rolle"){if(ivSpell(it))A.push(`<button class="btn small pri" data-iv="use">Rolle lesen</button>`);}
   else if(it.use&&(it.use.op||it.use.w))A.push(`<button class="btn small pri" data-iv="use">Benutzen</button>`);
@@ -6517,7 +6678,9 @@ const IV_DEMO=[
   {n:"Lederwams",k:"ruestung",img:{pre:"ruestung"},ar:{typ:"Leichtes Leder"},d:"Abgetragen, aber dicht."},
   {n:"Manatrank",k:"trank",img:{pre:"trank_blau"},use:{op:"mana",w:"1W6"},fx:"Gibt 1W6 Mana zurück."},
   {n:"Seil, 15 m",k:"werkzeug",img:{pre:"seil"},d:"Hanfseil, leicht ausgefranst."},
-  {n:"Rostiger Schlüssel",k:"quest",img:{pre:"schluessel"},d:"Passt in kein Schloss, das ihr bisher gesehen habt."}];
+  {n:"Rostiger Schlüssel",k:"quest",img:{pre:"schluessel"},d:"Passt in kein Schloss, das ihr bisher gesehen habt."},
+  {n:"Silberring",k:"schmuck",img:{pre:"ring"},sm:{typ:"ring"},fx:"Wird kalt, wenn Untote in der Nähe sind.",d:"Schlicht, mit einem kleinen blauen Stein."},
+  {n:"Amulett des Wanderers",k:"schmuck",img:{pre:"amulett"},sm:{typ:"amulett"},fx:"Einmal am Tag: +2 auf einen Wahrnehmungs-Test.",d:"Ein violetter Stein in Messing gefasst."}];
 
 /* ---------- Item bearbeiten (in der App als Fenster, in der Schmiede in der Mitte) ---------- */
 let ivEd=null;
@@ -6540,8 +6703,8 @@ function ivEdFields(){
     cat=`<div class="fld full"><span class="lab">Zauber auf der Rolle</span>${z?`<div class="ivspell"><b>${esc(z.n)}</b><small>${esc(z.l)} · Stufe ${z.lv}</small><button class="btn small" data-iv="spclr">Ändern</button></div>`:
     `<input data-ivsq="1" value="${esc(q)}" placeholder="Zauber suchen, z. B. Flammenpfeil" autocomplete="off"><div class="ivsphits">${hits.map(s=>`<button data-ivsp="${s.nr}"><b>${esc(s.n)}</b><small>${esc(s.l)} · Stufe ${s.lv}</small></button>`).join("")}${Q&&!hits.length?`<p class="hint">Nichts gefunden.</p>`:""}</div>`}</div>
     <p class="hint">Beim Lesen würfelt die App die Wirkung des Zaubers, danach ist die Rolle verbraucht. Mana kostet das nicht.</p>`;}
-  else{const u=it.use||{};
-    cat=`<div class="fld full"><span class="lab">Beim Benutzen</span><div class="chips">${[["","nichts"],["heal","LP heilen"],["mana","Mana geben"],["roll","würfeln"]].map(([v,t])=>`<button class="chip${(u.op||"")===v?" on":""}" data-ivuse="${v}">${t}</button>`).join("")}</div></div>
+  else{const u=it.use||{},sm=(it.sm&&it.sm.typ)||"";
+    cat=`${k==="schmuck"?`<div class="fld full"><span class="lab">Getragen als</span><div class="chips">${[["ring","Ring"],["amulett","Amulett"],["","anderer Schmuck"]].map(([v,t])=>`<button class="chip${sm===v?" on":""}" data-ivsm="${v}">${t}</button>`).join("")}</div></div>`:""}<div class="fld full"><span class="lab">Beim Benutzen</span><div class="chips">${[["","nichts"],["heal","LP heilen"],["mana","Mana geben"],["roll","würfeln"]].map(([v,t])=>`<button class="chip${(u.op||"")===v?" on":""}" data-ivuse="${v}">${t}</button>`).join("")}</div></div>
     ${u.op?`<div class="ivfg">${f("use.w","Würfel","z. B. 2W6",{dice:1})}<div class="fld"><span class="lab">&nbsp;</span><button class="chip${u.eat!==false?" on":""}" data-ivtog="use.eat" aria-pressed="${u.eat!==false}">verbraucht sich</button></div></div>`:""}`;}
   const pre=ivEd.pre?`<div class="ivpre">${Object.keys(PX_PRE).map(p=>`<button data-ivpre="${p}" title="${esc(PX_PRE_NAME[p]||p)}" aria-label="${esc(PX_PRE_NAME[p]||p)}"><img src="${pxURL({pre:p})}" alt=""></button>`).join("")}</div>`:"";
   return `${f("n","Name",k==="rolle"?"leer: Name des Zaubers":"z. B. Heiltrank",{full:1})}
@@ -6701,8 +6864,16 @@ document.addEventListener("click",async e=>{
   const b=t.closest("button,a");if(!b)return;const ds=b.dataset;
   const idEl=b.closest("[data-ivid]"),it=idEl?(cur.inv||[]).find(x=>x.id===idEl.dataset.ivid):null;
   if(ds.ivopen){ivDlgOpen(ds.ivopen);return;}
+  if(ds.ivview){ivView=ds.ivview;try{localStorage.setItem("aborea-invview",ivView)}catch(x){}ivRender();return;}
+  if(ds.ivslot){ivSlotPick(ds.ivslot);return;}
+  if(ds.ivput||ds.ivw!=null||ds.ivsh!=null){const k=b.closest("[data-ivslotk]").dataset.ivslotk;let m="";
+    if(ds.ivput){const x=(cur.inv||[]).find(y=>y.id===ds.ivput);if(x)m=ivEquip(x,k);}
+    else if(ds.ivw!=null){const i=+ds.ivw;(cur.inv||[]).forEach(x=>{if(ivSlotOf(x)===k&&x.k!=="waffe")ivUnequip(x);});ivHand(i,k);m=`${cur.weapons[i].name||"Waffe"} in der ${ivSlotName(k)}.`;}
+    else{const i=+ds.ivsh;cur.kampf.off=null;cur.kampf.shield=i;try{if(atk.slot==="off")atk.slot="main";}catch(x){}queueSave(cur);renderAll();m=`${cur.shields[i].name||"Schild"} in der Nebenhand.`;}
+    ivSheetClose();ivRender();if(m)showMsg(m);return;}
   if(ds.ivcat!=null&&b.closest("#ivcats")){ivCatF=ds.ivcat;ivFocus=null;ivRender();return;}
-  if(ds.ivk){ivEd.it.k=ds.ivk;ivEdRender();ivEdPreview();return;}
+  if(ds.ivk){ivEd.it.k=ds.ivk;if(ds.ivk==="schmuck"&&!ivEd.it.sm)ivEd.it.sm={typ:"ring"};ivEdRender();ivEdPreview();return;}
+  if(ds.ivsm!=null){ivEd.it.sm={typ:ds.ivsm};ivEdRender();ivEdPreview();return;}
   if(ds.ivuse!=null){const u=ivEd.it.use=ivEd.it.use||{};u.op=ds.ivuse;if(u.op&&!u.w)u.w=u.op==="heal"?"2W6":"1W6";ivEdRender();ivEdPreview();return;}
   if(ds.ivtog){const p=ds.ivtog,v=ivGet(ivEd.it,p);ivSet(ivEd.it,p,p==="use.eat"?v===false:!v);ivEdRender();ivEdPreview();return;}
   if(ds.ivsp){ivEd.it.sp={nr:+ds.ivsp};ivEd.spq="";ivEdRender();ivEdPreview();return;}
@@ -6726,7 +6897,11 @@ document.addEventListener("click",async e=>{
   const a=ds.iv;if(!a)return;
   switch(a){
     case "close":ivClose();return;
-    case "view":ivView=ivView==="grid"?"cards":"grid";try{localStorage.setItem("aborea-invview",ivView)}catch(x){}ivRender();return;
+    case "dknext":ivDeckNext(-1);return;
+    case "dkprev":ivDeckPrev();return;
+    case "dkshuf":ivDeckShuffle();return;
+    case "slotclr":{const k=b.closest("#ivsheet").querySelector("[data-ivslotk]").dataset.ivslotk;const m=ivSlotClear(k);ivSheetClose();ivRender();showMsg(m);return;}
+    case "slotcard":ivSheetClose();ivDlgOpen(ds.id);return;
     case "add":ivAddOpen();setTimeout(()=>{const p=$("#ivpaste");if(p&&window.matchMedia("(pointer:fine)").matches)p.focus();},50);return;
     case "demo":cur.inv=cur.inv||[];IV_DEMO.forEach(x=>cur.inv.push(Object.assign(JSON.parse(JSON.stringify(x)),{id:ivId()})));queueSave(cur);ivRender();return;
     case "shx":ivSheetClose();return;
@@ -6757,7 +6932,9 @@ document.addEventListener("click",async e=>{
     case "q-":it.q=Math.max(0,ivQ(it)-1);queueSave(cur);after();return;
     case "q+":it.q=ivQ(it)+1;queueSave(cur);after();return;
     case "toweap":after(ivToWeapon(it));return;
-    case "fromweap":ivFromWeapon(it);after(`${it.n||"Waffe"} ist nicht mehr bei deinen Waffen, bleibt aber im Inventar.`);return;
+    case "eq":{const sl=b.dataset.slot==="ring"?ivRingSlot():b.dataset.slot;after(ivEquip(it,sl));return;}
+    case "uneq":after(ivUnequip(it));return;
+    case "fromweap":ivFromWeapon(it);after(`${ivName(it)} ist nicht mehr bei deinen Waffen, bleibt aber im Inventar.`);return;
     case "armon":after(ivArmorOn(it));return;
     case "armoff":after(ivArmorOff(it));return;
     case "toquiver":{const m=ivToQuiver(it);ivDlgClose();after(m);return;}
@@ -6792,6 +6969,8 @@ document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;
   if($("#ivdlg")){ivDlgClose();e.stopPropagation();return;}
   if(ivV&&!ivV.hidden){ivClose();return;}
   const f=$("#forge");if(f&&!f.hidden)fgClose();},true);
+document.addEventListener("keydown",e=>{if(!ivDk||!ivV||ivV.hidden||$("#ivdlg,#ivsheet,#ived,#ivpx")||e.target.matches("input,textarea,select"))return;
+  if(e.key==="ArrowRight"){e.preventDefault();ivDeckNext(-1);}else if(e.key==="ArrowLeft"){e.preventDefault();ivDeckPrev();}});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-forgeopen]");if(b){e.preventDefault();fgOpen();}});
 window.addEventListener("popstate",()=>{const f=$("#forge");if(f&&!f.hidden&&!ovHist){fgSave();ivPxClose();f.hidden=true;if(ivEd&&ivEd.ctx==="forge")ivEd=null;fg=null;document.documentElement.style.overflow="";if(!(ivV&&!ivV.hidden))document.body.classList.remove("invon");}});
 setTimeout(()=>{if(location.hash==="#schmiede")fgOpen();},400);
