@@ -50,6 +50,12 @@ kh=open(os.path.join(kq,'index.html'),encoding='utf-8').read()
 kh=re.sub(r'<link rel="preconnect"[^>]*>\n?','',kh)
 kh=re.sub(r'<link rel="stylesheet" href="https://fonts.googleapis.com[^>]*>\n?',fonts.replace('url(fonts/','url(../fonts/')+'\n',kh)
 os.makedirs(A+'/karte',exist_ok=True)
+mv=hashlib.sha1((open(os.path.join(kq,'app.js'),encoding='utf-8').read()+open(os.path.join(kq,'app.css'),encoding='utf-8').read()).encode()).hexdigest()[:8]
+kh=kh.replace('href="app.css"',f'href="app.css?v={mv}"').replace('src="app.js"',f'src="app.js?v={mv}"')
+qp=os.path.join(ROOT,'quelle','aborea-charakterbogen.html');qs=open(qp,encoding='utf-8').read()
+qn=re.sub(r'const MAP_V="[^"]*";',f'const MAP_V="{mv}";',qs)
+if qn!=qs:open(qp,'w',encoding='utf-8').write(qn)
+ip=A+'/index.html';ix=open(ip,encoding='utf-8').read();open(ip,'w',encoding='utf-8').write(re.sub(r'const MAP_V="[^"]*";',f'const MAP_V="{mv}";',ix))
 open(A+'/karte/index.html','w',encoding='utf-8').write(kh)
 for fn in ('app.js','app.css'):open(A+'/karte/'+fn,'w',encoding='utf-8').write(open(os.path.join(kq,fn),encoding='utf-8').read())
 files=['./','index.html','manifest.webmanifest']+[f'{d}/{f}' for d in ('fonts','icons') for f in sorted(os.listdir(f'{A}/{d}'))]

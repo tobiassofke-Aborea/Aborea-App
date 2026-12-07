@@ -30,6 +30,7 @@ const ICONS = {
   portal:  ['Portal', 'M12 3a9 9 0 1 0 9 9 M12 7a5 5 0 1 0 5 5 M12 11a1 1 0 1 0 1 1'],
   gruppe:  ['Heldengruppe', 'M6 21V3 M6 4h11l-2 4 2 4H6'],
   person:  ['Person', 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0'],
+  karte:   ['Regionalkarte', 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14'],
   stern:   ['Stern', 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z'],
 };
 const circ = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
@@ -163,6 +164,7 @@ const opts = merge({
   pathColor: '#a3302a', pathStyle: 'dashed', areaColor: '#3d6b35', areaFill: 'wald',
 }, ui.opts || {});
 
+let rmNext = false;                      // nächstes Symbol bekommt gleich eine Regionalkarte
 let mode = 'browse';                     // browse | pin | text | path | area | measure | calibrate
 let selId = null, selVertex = null, sheetView = 'list';
 let cam = { x: 0, y: 0, z: 0.2 };
@@ -461,6 +463,7 @@ function positionOverlay() {
 
 // ============ Modi und Banner ============
 function setMode(m) {
+  if (m !== 'pin') rmNext = false;
   if (draft && m !== mode) draft = null;
   if (m !== 'measure' && m !== 'calibrate') measure = null;
   mode = m; lastClick = null;
@@ -473,7 +476,7 @@ const verb = coarse ? 'Tippe' : 'Klicke';
 function renderBanner() {
   let h = '';
   const b = (a, l, cls = '') => `<button class="btn ${cls}" data-b="${a}">${l}</button>`;
-  if (mode === 'pin') h = `<div class="b-title">Symbol hinzufügen</div><div class="b-sub">${verb} auf die Stelle in der Karte.</div><div class="b-row"><span class="grow"></span>${b('cancel', 'Abbrechen')}</div>`;
+  if (mode === 'pin') h = `<div class="b-title">${rmNext ? 'Regionalkarte hinzufügen' : 'Symbol hinzufügen'}</div><div class="b-sub">${verb} auf die Stelle in der Karte.</div><div class="b-row"><span class="grow"></span>${b('cancel', 'Abbrechen')}</div>`;
   else if (mode === 'text') h = `<div class="b-title">Text hinzufügen</div><div class="b-sub">${verb} auf die Stelle in der Karte.</div><div class="b-row"><span class="grow"></span>${b('cancel', 'Abbrechen')}</div>`;
   else if (mode === 'path' || mode === 'area') {
     h = `<div class="b-title">${draft && draft.editId ? 'Route verlängern' : mode === 'path' ? 'Route zeichnen' : 'Gebiet zeichnen'}</div><div class="b-sub" id="b-sub"></div>
@@ -682,7 +685,7 @@ onTap(headRow, e => {
 // Plus-Menü
 function openMenu(anchor) {
   const r = anchor.getBoundingClientRect(), m = $('#menu');
-  m.innerHTML = [['pin', 'Symbol'], ['text', 'Text'], ['path', 'Route'], ['area', 'Gebiet']].map(([k, l]) => `<button data-m="${k}">${l}${uiIcon(k === 'path' ? 'route' : k)}</button>`).join('');
+  m.innerHTML = [['pin', 'Symbol'], ['rmap', 'Regionalkarte'], ['text', 'Text'], ['path', 'Route'], ['area', 'Gebiet']].map(([k, l]) => `<button data-m="${k}">${l}${uiIcon(k === 'path' ? 'route' : k)}</button>`).join('');
   m.classList.add('show'); $('#menu-bg').classList.add('show');
   m.style.left = clamp(r.right - 250, 8, innerWidth - 258) + 'px';
   if (r.top > innerHeight / 2) { m.style.top = ''; m.style.bottom = (innerHeight - r.top + 8) + 'px'; }
@@ -690,7 +693,7 @@ function openMenu(anchor) {
 }
 function closeMenu() { $('#menu').classList.remove('show'); $('#menu-bg').classList.remove('show'); }
 onTap($('#menu-bg'), closeMenu);
-onTap($('#menu'), e => { const b = e.target.closest('[data-m]'); if (!b) return; closeMenu(); setMode(b.dataset.m); });
+onTap($('#menu'), e => { const b = e.target.closest('[data-m]'); if (!b) return; closeMenu(); rmNext = b.dataset.m === 'rmap'; setMode(rmNext ? 'pin' : b.dataset.m); });
 
 // Eingaben im Sheet-Inhalt
 function setPath(obj, path, v) { const k = path.split('.'); let o = obj; while (k.length > 1) o = o[k.shift()]; o[k[0]] = v; }
@@ -890,7 +893,9 @@ function clickAt(m, p) {
   if (x < 0 || y < 0 || x > W || y > H) return;
   if (mode === 'pin') {
     mode = 'browse'; vp.style.cursor = ''; renderBanner();
-    addItem({ id: uid(), type: 'pin', x, y, icon: opts.icon, color: opts.color, size: opts.size, name: '', note: '', showLabel: true });
+    const withMap = rmNext; rmNext = false;
+    addItem({ id: uid(), type: 'pin', x, y, icon: withMap ? 'karte' : opts.icon, color: opts.color, size: opts.size, name: '', note: '', showLabel: true });
+    if (withMap) { rmPick(); return; }   // gleich das Bild wählen
     if (!coarse) { const f = body.querySelector('[data-f=name]'); if (f) f.focus(); }
     return;
   }

@@ -1118,7 +1118,7 @@ a.btn,label.btn{color:inherit;text-decoration:none;display:inline-flex;align-ite
 @media (max-width:1000px){.fgmain{display:block;overflow-y:auto}.fglib,.fged,.fgout{overflow:visible;min-height:auto;border:0;border-bottom:1px solid var(--line)}.fglist{max-height:280px;overflow-y:auto}}
 
 /* Ansicht-Umschalter */
-.ivbar{display:grid;gap:8px}
+.ivbar{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
 .ivseg>*{min-height:36px;font-size:.92rem}
 /* Ausrüstung: Figur mit Plätzen */
 .ivdoll{max-width:520px;margin:4px auto 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,1.1fr) minmax(0,1fr);gap:10px;align-items:stretch}
@@ -6238,6 +6238,8 @@ document.addEventListener("pointerup",e=>{
   const nb=$("#opentable3");if(nb&&!calmMotion()){nb.classList.add(dx<0?"in-l":"in-r");}
 });
 let hbSwiped=0,lastHbTap=0;
+/* Version der Karten-Dateien, setzt tools/build.py; neue Version = neue Adresse, kein alter Zwischenspeicher */
+const MAP_V="04d65580";
 /* ---------- Weltkarte (karte/index.html eingebettet) ----------
    Kopfzeile wie auf der Hauptseite, darunter die Karte. Die Karte wird erst beim ersten Öffnen geladen und bleibt
    danach geladen, damit Ausschnitt und Bearbeitung erhalten bleiben. Hell/dunkel folgt der App. */
@@ -6276,7 +6278,7 @@ html[data-mat="glas"] :is(#sheet,#banner,.pill,#hover-tip){text-shadow:0 0 1px v
 html[data-mat="glas"] :is(.btn.primary,.roundbtn.blue){text-shadow:none}`;
 function mapOpen(){
   if(!mapv)mapBuild();histOpen();
-  const f=$("#mapframe");if(!f.getAttribute("src"))f.setAttribute("src","karte/index.html");
+  const f=$("#mapframe");if(!f.getAttribute("src"))f.setAttribute("src","karte/index.html?v="+MAP_V);
   $("#mapv .sbttl .s").textContent=cur&&cur.name?cur.name:"Aborea";
   mapv.hidden=false;document.documentElement.style.overflow="hidden";mapTheme();requestAnimationFrame(mapTheme);
 }
@@ -7519,6 +7521,8 @@ document.addEventListener("keydown",e=>{if(!$("#ivdlg")||$("#ivsheet,#ived,#ivpx
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-forgeopen]");if(b){e.preventDefault();fgOpen();}});
 window.addEventListener("popstate",()=>{const f=$("#forge");if(f&&!f.hidden&&!ovHist){fgSave();ivPxClose();f.hidden=true;if(ivEd&&ivEd.ctx==="forge")ivEd=null;fg=null;document.documentElement.style.overflow="";if(!(ivV&&!ivV.hidden))document.body.classList.remove("invon");}});
 if(IV_SL)setTimeout(fgOpen,50);
+/* Kategorien: mit dem Daumen wischen; am PC scrollt das Mausrad die Reihe seitlich */
+document.addEventListener("wheel",e=>{const c=e.target.closest&&e.target.closest("#ivcats");if(!c||Math.abs(e.deltaX)>Math.abs(e.deltaY)||c.scrollWidth<=c.clientWidth)return;e.preventDefault();c.scrollLeft+=e.deltaY;},{passive:false});
 /* ==INV-END== */
 init();
 })();
