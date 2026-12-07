@@ -1331,6 +1331,20 @@ body.hasbg:is([data-mat="milch"],[data-mat="glas"]) .ivswnav span{-webkit-backdr
 .ivkdet p{margin:0 0 4px}
 .ivkdet small{color:var(--muted)}
 .ivkat.open{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+/* Mehrere Items an einem Platz: Bild teilt sich (2 nebeneinander, ab 3 im Viereck, ab 5 mit Zähler) */
+.dmulti{display:grid;width:100%;height:100%;gap:1px;place-items:center}
+.dmulti.n2{grid-template-columns:1fr 1fr}
+.dmulti.n3,.dmulti.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.dmulti>span{display:grid;place-items:center;width:100%;height:100%;min-width:0}
+.dmulti .ivmini{width:88%!important;height:auto!important;aspect-ratio:1}
+.dmulti.n2 .ivmini{width:96%!important}
+.dmulti>b{font-size:.62rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.ivdoll .dslot.multi .dsi,.drow .dslot.multi .dsi{width:44px;height:44px}
+.ivpickw{display:flex;align-items:center;gap:6px}
+.ivpickw>.ivpick{flex:1;min-width:0}
+.ivpick .ivchk{margin-left:auto;flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;border:1.5px solid var(--line);color:var(--muted)}
+.ivpick.on .ivchk{background:var(--accent);border-color:var(--accent);color:#fff}
+.ivpcard{flex:none}
 /* ==INV-CSS-END== */
 </style>
 
@@ -6637,14 +6651,16 @@ function ivToQuiver(it){
   ar.n=num(ar.n)+n;ivRemove(it);queueSave(cur);renderAll();
   return `${n} × ${it.n||"Pfeile"} im ${q.name||"Köcher"}. Unter Kampf wählst du die Pfeile beim Fernkampf aus, die App zählt sie beim Schießen herunter.`;}
 /* Ausrüstung: Plätze am Körper. Waffen gehen über die Waffenliste in die Hand, Rüstung über den Bogen,
-   Kleidung und Schmuck merken sich ihren Platz (it.wear). Bis zu 6 Ringe, dazu eigene Plätze (cur.eqSlots). */
+   Kleidung und Schmuck merken sich ihren Platz (it.wear). Jeder dieser Plätze nimmt beliebig viele Items auf
+   (zwei Mäntel, drei Ringe …), Grenzen setzt das Spiel, nicht die App. Ringe teilen sich den Platz "ring". */
 const IV_WEAR=[["kopf","Kopf","hut"],["umhang","Umhang","umhang"],["koerper","Kleidung","hemd"],["haende","Hände","handschuhe"],["guertel","Gürtel","guertel"],["beine","Beine","hose"],["fuesse","Füße","stiefel"]];
-const IV_RINGS=6;
-const ivIsRing=k=>/^ring[1-6]$/.test(k||"");
+const ivIsRing=k=>/^ring\d*$/.test(k||"");
+const ivMulti=k=>!(k==="main"||k==="off"||k==="armor");
+const ivInSlot=k=>(cur.inv||[]).filter(x=>ivSlotOf(x)===k);
 const ivCustom=()=>Array.isArray(cur.eqSlots)?cur.eqSlots:(cur.eqSlots=[]);
 function ivSlotName(k){
   if(k==="main")return "Haupthand";if(k==="off")return "Nebenhand";if(k==="armor")return "Rüstung";if(k==="amulet")return "Amulett";
-  if(ivIsRing(k))return "Ring "+k.slice(4);const w=IV_WEAR.find(x=>x[0]===k);if(w)return w[1];
+  if(ivIsRing(k))return "Ring";const w=IV_WEAR.find(x=>x[0]===k);if(w)return w[1];
   const c=ivCustom().find(x=>x.id===k);return c?c.n||"Platz":"";}
 function ivSlotIcon(k){if(ivIsRing(k))return "ring";const w=IV_WEAR.find(x=>x[0]===k);if(w)return w[2];
   return {amulet:"amulett",armor:"ruestung",main:"schwert",off:"schild"}[k]||"beutel";}
@@ -6668,13 +6684,13 @@ function ivEquip(it,slot){
   if(slot==="main"||slot==="off"){let i=ivWeaponIdx(it);if(i<0){ivToWeapon(it,true);i=ivWeaponIdx(it);}ivHand(i,slot);
     return `${ivName(it)} in der ${slot==="main"?"Haupthand":"Nebenhand"}. Im Kampf kostet Wechseln eine Bonusaktion (2 AP).`;}
   if(slot==="armor")return ivArmorOn(it);
-  (cur.inv||[]).forEach(x=>{if(x!==it&&x.wear===slot)delete x.wear;});it.wear=slot;queueSave(cur);renderAll();
-  return `${ivName(it)}: ${ivSlotName(slot)}.`;}
+  it.wear=slot;queueSave(cur);renderAll();
+  const n=ivInSlot(slot).length;return `${ivName(it)}: ${ivSlotName(slot)}${n>1?` (jetzt ${n} Teile)`:""}.`;}
 function ivUnequip(it){
   const s=ivSlotOf(it);if(!s)return "";
   if(s==="main")cur.kampf.main=null;else if(s==="off")cur.kampf.off=null;else if(s==="armor")return ivArmorOff(it);else delete it.wear;
   queueSave(cur);renderAll();return `${ivName(it)} abgelegt.`;}
-function ivRingSlot(){const used=new Set((cur.inv||[]).map(x=>x.wear).filter(Boolean));for(let i=1;i<=IV_RINGS;i++)if(!used.has("ring"+i))return "ring"+i;return "ring1";}
+const ivRingSlot=()=>"ring";
 function ivRemove(it){const i=cur.inv.indexOf(it);if(i<0)return;if(it.on)ivArmorOff(it);if(it.k==="waffe"){const w=ivWeaponIdx(it);if(w>=0)unequip(w);}cur.inv.splice(i,1);}
 function ivConsume(it){if(it.k!=="rolle"&&it.use&&it.use.eat===false)return;it.q=ivQ(it)-1;if(it.q<=0)ivRemove(it);}
 function ivUse(it){
@@ -6749,6 +6765,7 @@ function ivToKat(it,i,q,oldPr,dp,rename){
 const IV_PERM={seide:"Seidenseil",kette:"Kette",schnur:"Lederschnur",garn:"Baumwollgarn",faden:"Baumwollgarn",seil:"Hanfseil",tau:"Hanfseil"};
 function ivFix(it){
   if(!it||typeof it!=="object"||ivFixed.has(it))return false;ivFixed.add(it);const before=JSON.stringify(it);
+  if(/^ring\d+$/.test(it.wear||""))it.wear="ring";
   const a=ivAltMap().get(zbKey(it.n)+"|"+it.k);
   if(a){const r=IV_KAT[a.i],g=ivNum(it.g);
     if(!it.me&&(a.c||(r[9]&&a.g.has(g))))ivToKat(it,a.i,ivQ(it),a.c?a.c[3]:-1,a.c?a.c[4]:"",!!a.c);
@@ -6812,29 +6829,31 @@ function ivLoadSheet(){
 
 /* Ausrüstung: Figur (oder eigenes Bild) mit Plätzen, darunter Hände, Ringe, eigene Plätze, Werte und Wirkungen */
 const IV_FIG=`<svg viewBox="0 0 120 220" aria-hidden="true"><g fill="currentColor"><circle cx="60" cy="30" r="17"/><path d="M38 56c6-6 14-8 22-8s16 2 22 8l10 34c1 4-2 7-6 6l-8-2 4 50H38l4-50-8 2c-4 1-7-2-6-6z"/><path d="M42 148h17l-3 62c0 4-3 6-7 6s-7-2-7-6zM61 148h17l-1 62c0 4-3 6-7 6s-7-2-7-6z"/></g></svg>`;
-function ivDollSlot(k,cls0){
-  const it=(cur.inv||[]).find(x=>ivSlotOf(x)===k),lab=ivSlotName(k);
+function ivDollSlot(k,cls0,only){
+  const L=only?[only]:ivInSlot(k),it=L[0],lab=ivSlotName(k);
   let img="",name="",vars="",cls=cls0?" "+cls0:"";
-  let wt="";if(it){img=ivMini(it);name=ivName(it);vars=ivVars(it.k);cls+=" on";wt=ivWeightTxt(ivWtLoad(it));}
+  let wt="";if(L.length>1){const n=L.length,show=n>4?L.slice(0,3):L;
+    img=`<span class="dmulti n${Math.min(n,4)}">${show.map(x=>`<span style="${ivVars(x.k)}">${ivMini(x)}</span>`).join("")}${n>4?`<b>+${n-3}</b>`:""}</span>`;
+    name=`${ivName(it)} +${n-1}`;vars=ivVars(it.k);cls+=" on multi";wt=ivWeightTxt(L.reduce((a,x)=>a+ivWtLoad(x),0));}
+  else if(it){img=ivMini(it);name=ivName(it);vars=ivVars(it.k);cls+=" on";wt=ivWeightTxt(ivWtLoad(it));}
   else if(k==="main"||k==="off"){const i=cur.kampf[k],w=i!=null?cur.weapons[i]:null,sh=k==="off"&&!w?curShield():null;
     if(w){img=wIcon(w);name=w.name||"Waffe";cls+=" on sheet";}else if(sh){img=`<span class="ivmini">${ivMiniImg({pre:"schild"})}</span>`;name=sh.name||"Schild";cls+=" on sheet";}}
   else if(k==="armor"){const a=armorOf();if(a&&a[0]!=="Keine"||num(cur.ruestung)){img=`<span class="ivmini">${ivMiniImg({pre:"ruestung"})}</span>`;name=a&&a[0]!=="Keine"?a[0]:"Rüstung "+num(cur.ruestung);cls+=" on sheet";if(a&&a[3])wt=ivWeightTxt(a[3]*1000);}}
-  return `<button class="dslot${cls}" data-ivslot="${k}" style="${vars}" aria-label="${esc(lab+": "+(name||"leer"))}"><span class="dsi">${img||`<span class="ivmini dse">${ivMiniImg({pre:ivSlotIcon(k)})}</span>`}</span><span class="dsl">${esc(lab)}</span><span class="dsn">${esc(name||"leer")}</span>${wt?`<span class="dsw">${esc(wt)}</span>`:""}</button>`;}
+  return `<button class="dslot${cls}" data-ivslot="${k}" style="${vars}" aria-label="${esc(lab+": "+(L.length>1?L.map(ivName).join(", "):name||"leer"))}"><span class="dsi">${img||`<span class="ivmini dse">${ivMiniImg({pre:ivSlotIcon(k)})}</span>`}</span><span class="dsl">${esc(lab)}</span><span class="dsn">${esc(name||"leer")}</span>${wt?`<span class="dsw">${esc(wt)}</span>`:""}</button>`;}
 function ivDoll(){
   const eqd=(cur.inv||[]).filter(x=>ivSlotOf(x));
   const w=k=>{const i=cur.kampf[k],x=i!=null?cur.weapons[i]:null;if(!x)return "";let kr="";try{kr=kritVal(x);}catch(e){kr=x.krit;}
     return `<div class="dv"><span>${k==="main"?"Haupthand":"Nebenhand"}</span><b>${esc(x.name||"Waffe")}</b><small>${[x.hit&&"Treffen "+x.hit,x.dmg&&"Schaden "+x.dmg,kr!==""&&kr!=null&&"Krit "+kr].filter(Boolean).map(esc).join(" · ")}</small></div>`;};
   let ar=0;try{ar=armorTotal();}catch(e){ar=num(cur.ruestung);}
   const q=curQuiver(),fx=eqd.filter(x=>String(x.fx||"").trim());
-  const worn=new Set((cur.inv||[]).map(x=>x.wear).filter(Boolean));
-  let nr=0;for(let i=1;i<=IV_RINGS;i++)if(worn.has("ring"+i))nr=i;const rings=[];for(let i=1;i<=Math.min(IV_RINGS,nr+1);i++)rings.push("ring"+i);
+  const rings=ivInSlot("ring");
   const fig=cur.avatar?`<img class="dava" src="${cur.avatar}" alt="Bild von ${esc(cur.name||"")}">`:IV_FIG;
   return `<div class="ivdoll"><div class="dcol">${["kopf","amulet","umhang","koerper"].map(k=>ivDollSlot(k)).join("")}</div>
   <button class="dfig${cur.avatar?" has":""}" data-iv="ava" aria-label="Bild der Figur ändern">${fig}<b>${esc(cur.name||"")}</b><small>Stufe ${num(cur.level)||1}</small><span class="dfe">${cur.avatar?"Bild ändern":"Eigenes Bild"}</span></button>
   <div class="dcol">${["haende","guertel","beine","fuesse"].map(k=>ivDollSlot(k)).join("")}</div></div>
   <div class="drow three">${ivDollSlot("main")}${ivDollSlot("armor")}${ivDollSlot("off")}</div>
-  <h3 class="dh">Ringe <small>${[...worn].filter(ivIsRing).length} / ${IV_RINGS}</small></h3>
-  <div class="drow rings">${rings.map(k=>ivDollSlot(k,"sm")).join("")}</div>
+  <h3 class="dh">Ringe${rings.length?` <small>${rings.length}</small>`:""}</h3>
+  <div class="drow rings">${rings.map(x=>ivDollSlot("ring","sm",x)).join("")}<button class="dslot sm add" data-ivslot="ring"><span class="dsi"><span class="dse">${ICON_PLUS}</span></span><span class="dsl">Ring</span><span class="dsn">anstecken</span></button></div>
   <h3 class="dh">Weitere Plätze</h3>
   <div class="drow more">${ivCustom().map(c=>ivDollSlot(c.id,"sm")).join("")}<button class="dslot sm add" data-iv="slotadd"><span class="dsi"><span class="dse">${ICON_PLUS}</span></span><span class="dsl">Platz</span><span class="dsn">hinzufügen</span></button></div>
   <div class="dsum"><div class="dv"><span>Rüstung</span><b>${ar}</b><small>${num(cur.ruestungMalus)?"Ini-Malus "+num(cur.ruestungMalus):""}</small></div>${w("main")}${w("off")}
@@ -6842,18 +6861,21 @@ function ivDoll(){
   ${fx.length?`<div class="dfx"><h3>Wirkungen</h3>${fx.map(x=>`<p><b>${esc(ivName(x))}:</b> ${esc(x.fx)}</p>`).join("")}</div>`:""}
   <p class="hint ivhint">Tippe einen Platz an, um etwas anzulegen oder abzulegen.</p>`;}
 function ivSlotPick(k){
-  const L=(cur.inv||[]).filter(x=>ivFits(x,k)),now=(cur.inv||[]).find(x=>ivSlotOf(x)===k),cust=ivCustom().some(x=>x.id===k);
-  const rows=L.map(x=>`<button class="ivpick${x===now?" on":""}" data-ivput="${x.id}" style="${ivVars(x.k)}">${ivMini(x)}<span><b>${esc(ivName(x))}</b><small>${esc([ivType(x),ivWeightTxt(ivWtLoad(x))].filter(Boolean).join(" · "))}${ivSlotOf(x)&&x!==now?" · gerade "+esc(ivSlotName(ivSlotOf(x))):""}</small></span></button>`);
+  const multi=ivMulti(k),worn=ivInSlot(k),L=(cur.inv||[]).filter(x=>ivFits(x,k)),now=multi?null:worn[0],cust=ivCustom().some(x=>x.id===k);
+  const rows=L.map(x=>{const on=worn.includes(x),sl=ivSlotOf(x);
+    return `<div class="ivpickw"><button class="ivpick${on?" on":""}" data-ivput="${x.id}" ${multi?`aria-pressed="${on}"`:""} style="${ivVars(x.k)}">${ivMini(x)}<span><b>${esc(ivName(x))}</b><small>${esc([ivType(x),ivWeightTxt(ivWtLoad(x))].filter(Boolean).join(" · "))}${sl&&!on?" · gerade "+esc(ivSlotName(sl)):""}</small></span>${multi?`<i class="ivchk" aria-hidden="true">${on?"✓":"+"}</i>`:""}</button>${multi&&on?`<button class="btn small ivpcard" data-iv="slotcard" data-id="${x.id}">Karte</button>`:""}</div>`;});
   if(k==="main"||k==="off"){cur.weapons.forEach((w,i)=>{if(w.inv&&(cur.inv||[]).some(x=>x.id===w.inv))return;const on=cur.kampf[k]===i;
       rows.push(`<button class="ivpick${on?" on":""}" data-ivw="${i}"><span class="dsi">${wIcon(w)}</span><span><b>${esc(w.name||"Waffe")}</b><small>aus deinen Waffen</small></span></button>`);});
     if(k==="off")(cur.shields||[]).forEach((sh,i)=>{const on=cur.kampf.off==null&&cur.kampf.shield===i;rows.push(`<button class="ivpick${on?" on":""}" data-ivsh="${i}"><span class="ivmini">${ivMiniImg({pre:"schild"})}</span><span><b>${esc(sh.name||"Schild")}</b><small>Schild</small></span></button>`);});}
   const filled=!!now||(k==="main"&&cur.kampf.main!=null)||(k==="off"&&(cur.kampf.off!=null||cur.kampf.shield!=null));
   const why=k==="amulet"||ivIsRing(k)?" Schmuck braucht dafür „Getragen als Ring“ oder „Amulett“.":IV_WEAR.some(x=>x[0]===k)?` Kleidung braucht dafür „Getragen am Platz: ${ivSlotName(k)}“.`:"";
-  ivSheet(`<div class="zdh"><h3>${esc(ivSlotName(k))}</h3><button class="ivx" data-iv="shx" aria-label="Schließen">${IV_X}</button></div>
+  ivSheet(`<div class="zdh"><h3>${esc(ivIsRing(k)?"Ringe":ivSlotName(k))}</h3><button class="ivx" data-iv="shx" aria-label="Schließen">${IV_X}</button></div>
+  ${multi&&rows.length?`<p class="hint" style="margin:0 0 8px">Tippe an, was getragen werden soll. Mehrere gehen, wie viele passen, entscheidet das Spiel.</p>`:""}
   <div class="ivpicks" data-ivslotk="${k}">${rows.join("")||`<p class="hint">Im Rucksack ist nichts, das hier passt.${why}</p>`}</div>
-  <div class="row-actions">${now?`<button class="btn small" data-iv="slotcard" data-id="${now.id}">Karte ansehen</button>`:""}${filled?`<button class="btn small" data-iv="slotclr">Ablegen</button>`:""}${cust?`<button class="btn small danger" data-iv="slotdel">Platz entfernen</button>`:""}</div>`);}
+  <div class="row-actions">${now?`<button class="btn small" data-iv="slotcard" data-id="${now.id}">Karte ansehen</button>`:""}${filled?`<button class="btn small" data-iv="slotclr">${multi&&worn.length>1?"Alles ablegen":"Ablegen"}</button>`:""}${cust?`<button class="btn small danger" data-iv="slotdel">Platz entfernen</button>`:""}</div>`);}
 function ivSlotClear(k){
-  const now=(cur.inv||[]).find(x=>ivSlotOf(x)===k);if(now)return ivUnequip(now);
+  const W=ivInSlot(k);if(W.length>1){W.forEach(x=>{if(x.wear)delete x.wear;});queueSave(cur);renderAll();return `${ivSlotName(k)}: alles abgelegt.`;}
+  const now=W[0];if(now)return ivUnequip(now);
   if(k==="main"){cur.kampf.main=null;}else if(k==="off"){cur.kampf.off=null;cur.kampf.shield=null;}
   queueSave(cur);renderAll();return `${ivSlotName(k)} ist jetzt leer.`;}
 function ivSlotAdd(){
@@ -7372,7 +7394,9 @@ document.addEventListener("click",async e=>{
   if(ds.ivview){ivView=ds.ivview;try{localStorage.setItem("aborea-invview",ivView)}catch(x){}ivRender();return;}
   if(ds.ivslot){ivSlotPick(ds.ivslot);return;}
   if(ds.ivput||ds.ivw!=null||ds.ivsh!=null){const k=b.closest("[data-ivslotk]").dataset.ivslotk;let m="";
-    if(ds.ivput){const x=(cur.inv||[]).find(y=>y.id===ds.ivput);if(x)m=ivEquip(x,k);}
+    if(ds.ivput){const x=(cur.inv||[]).find(y=>y.id===ds.ivput);if(!x)return;
+      if(ivMulti(k)){m=ivSlotOf(x)===k?ivUnequip(x):ivEquip(x,k);ivRender();ivSlotPick(k);showMsg(m);return;}
+      m=ivEquip(x,k);}
     else if(ds.ivw!=null){const i=+ds.ivw;(cur.inv||[]).forEach(x=>{if(ivSlotOf(x)===k&&x.k!=="waffe")ivUnequip(x);});ivHand(i,k);m=`${cur.weapons[i].name||"Waffe"} in der ${ivSlotName(k)}.`;}
     else{const i=+ds.ivsh;cur.kampf.off=null;cur.kampf.shield=i;try{if(atk.slot==="off")atk.slot="main";}catch(x){}queueSave(cur);renderAll();m=`${cur.shields[i].name||"Schild"} in der Nebenhand.`;}
     ivSheetClose();ivRender();if(m)showMsg(m);return;}
