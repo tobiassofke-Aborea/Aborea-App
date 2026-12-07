@@ -868,8 +868,8 @@ function endPointer(e) {
   if (gest.type === 'pinch') { gest = pointers.size ? { type: 'dead' } : null; return; }
   if (gest.type === 'dead') { if (!pointers.size) gest = null; return; }
   const g = gest; gest = null;
-  if (g.type === 'maybe' && !g.moved && e.type === 'pointerup') { if (g.item) select(g.item); else clickAt(g.m, p); }
-  else if (g.type === 'move') { if (g.moved) { commit(); if (selItem() && selItem().type === 'path') renderSheet(); } }
+  if (g.type === 'maybe' && !g.moved && e.type === 'pointerup') { const gi = g.item && getItem(g.item); if (gi && gi.rmap && mode === 'browse') rmOpen(gi); else if (g.item) select(g.item); else clickAt(g.m, p); }
+  else if (g.type === 'move') { if (g.moved) { commit(); if (selItem() && selItem().type === 'path') renderSheet(); } else if (e.type === 'pointerup' && selItem() && selItem().rmap && selItem().type === 'pin') rmOpen(selItem()); }
   else if (g.type === 'vertex') {
     if (g.moved) { commit(); renderSheet(); }
     else { selVertex = selVertex === g.i ? null : g.i; renderHandles(); positionOverlay(); renderSheet(); openSheet('mid'); }
@@ -1043,7 +1043,7 @@ const rmKeys = () => rmTx('readonly', st => st.getAllKeys());
 const rmUrls = new Map();
 async function rmUrl(k) { if (rmUrls.has(k)) return rmUrls.get(k); const b = await rmGet(k); if (!b) return null; const u = URL.createObjectURL(b); rmUrls.set(k, u); return u; }
 function rmapSec(it) {
-  if (!it.rmap) return sec('Regionalkarte', `<button class="row action tap" data-a="rmadd">Regionalkarte laden</button>`, 'Ein Bild, z. B. JPG oder PNG. Es bleibt auf diesem Gerät.');
+  if (!it.rmap) return sec('Regionalkarte', `<button class="row action tap" data-a="rmadd">Regionalkarte laden</button>`, 'Ein Bild, z. B. JPG oder PNG. Es bleibt auf diesem Gerät. Danach öffnet ein Klick auf den Ort direkt die Regionalkarte.');
   const r = it.rmap;
   return sec('Regionalkarte',
     `<button class="row ico tap" data-a="rmopen"><span class="lead sq rmthumb" data-rmk="${esc(r.k)}"></span><span class="lbl"><div class="t">Regionalkarte öffnen</div><div class="s">${esc(r.n || 'Bild')}${r.w ? ` · ${r.w} × ${r.h} px` : ''}</div></span>${uiIcon('chev', 'class="i chev"')}</button>` +
@@ -1082,12 +1082,13 @@ async function rmOpen(it) {
   if (!u) { toast('Das Bild ist auf diesem Gerät nicht vorhanden. Lade es neu.', 5000); return; }
   let el = $('#rmview');
   if (!el) { el = document.createElement('div'); el.id = 'rmview'; document.body.appendChild(el); }
-  el.innerHTML = `<div class="rmbar"><div class="rmt">${esc(it.name || it.rmap.n || 'Regionalkarte')}</div><button class="rmx" data-rmx aria-label="Schließen">${uiIcon('xmark')}</button></div><div class="rmstage"><img alt="" draggable="false"></div><div class="rmhint">${coarse ? 'Mit zwei Fingern zoomen, doppelt tippen für nah oder ganz' : 'Mausrad zoomt, Doppelklick für nah oder ganz'}</div>`;
+  el.innerHTML = `<div class="rmbar"><div class="rmt">${esc(it.name || it.rmap.n || 'Regionalkarte')}</div><button class="rmed" data-rmed>Bearbeiten</button><button class="rmx" data-rmx aria-label="Schließen">${uiIcon('xmark')}</button></div><div class="rmstage"><img alt="" draggable="false"></div><div class="rmhint">${coarse ? 'Mit zwei Fingern zoomen, doppelt tippen für nah oder ganz' : 'Mausrad zoomt, Doppelklick für nah oder ganz'}</div>`;
   const img = el.querySelector('img'), stage = el.querySelector('.rmstage');
   rmv = { el, img, stage, s: 1, x: 0, y: 0, min: 1, w: it.rmap.w, h: it.rmap.h, ptr: new Map(), last: 0 };
   img.onload = () => { rmv.w = img.naturalWidth; rmv.h = img.naturalHeight; rmFit(); };
   img.src = u; el.classList.add('open');
   el.querySelector('[data-rmx]').onclick = rmClose;
+  el.querySelector('[data-rmed]').onclick = () => { rmClose(); select(it.id, 'mid'); };
   stage.onwheel = e => { e.preventDefault(); const r = stage.getBoundingClientRect(); rmZoom(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.0015)); };
   stage.onpointerdown = e => { stage.setPointerCapture(e.pointerId); rmv.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const now = Date.now(); if (rmv.ptr.size === 1 && now - rmv.last < 300) { const r = stage.getBoundingClientRect(); rmToggle(e.clientX - r.left, e.clientY - r.top); } rmv.last = now; };

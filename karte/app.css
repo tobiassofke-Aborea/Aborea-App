@@ -251,3 +251,4 @@ input[type=range].slider::-moz-range-thumb { width: 27px; height: 27px; border-r
 #rmview .rmstage:active { cursor: grabbing; }
 #rmview img { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; user-select: none; -webkit-user-select: none; image-rendering: auto; }
 #rmview .rmhint { position: absolute; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); padding: 5px 12px; border-radius: 999px; background: rgba(20,17,13,.7); font-size: 13px; pointer-events: none; white-space: nowrap; }
+#rmview .rmed { flex: none; height: 34px; padding: 0 14px; border-radius: 17px; background: rgba(255,255,255,.14); color: #f4ecd8; font-size: 15px; font-weight: 600; }
