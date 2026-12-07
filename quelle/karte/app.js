@@ -77,6 +77,7 @@ const UI = {
   text: 'M5 5h14 M12 5v14 M9 19h6',
   route: 'M5 19c4 0 3-7 7-7s3-7 7-7',
   area: 'M4 8l7-4 9 5-3 10-11-1z',
+  rmap: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14',
 };
 const uiIcon = (k, extra = '') => `<svg class="i" viewBox="0 0 24 24" ${extra}><path d="${UI[k]}"/></svg>`;
 
@@ -438,7 +439,8 @@ function renderPins() {
     if (it.type !== 'pin' || !isVisible(it)) continue;
     const d = Math.round(28 * (it.size || 1));
     const lab = it.showLabel !== false && it.name ? `<div class="plabel" style="top:${d / 2 + 3}px;font-size:${Math.round(11 + 2 * (it.size || 1))}px">${esc(it.name)}</div>` : '';
-    h += `<div class="pin${it.id === selId ? ' sel' : ''}" data-id="${it.id}"><div class="badge" style="width:${d}px;height:${d}px;background:${it.color}">${iconSvg(it.icon, fgFor(it.color))}</div>${lab}</div>`;
+    const rm = it.rmap ? `<span class="rmdot" title="Regionalkarte">${uiIcon('rmap')}</span>` : '';
+    h += `<div class="pin${it.id === selId ? ' sel' : ''}" data-id="${it.id}"><div class="badge" style="width:${d}px;height:${d}px;background:${it.color}">${iconSvg(it.icon, fgFor(it.color))}${rm}</div>${lab}</div>`;
   }
   pinsEl.innerHTML = h;
   pinEls = [...pinsEl.children].map(el => [el, getItem(el.dataset.id)]);
@@ -559,6 +561,7 @@ function leadFor(it) {
   return `<span class="lead sq" style="background:${it.color};color:${fgFor(it.color)}">${uiIcon(it.type === 'path' ? 'route' : 'area', 'style="width:17px;height:17px"')}</span>`;
 }
 function subFor(it) {
+  if (it.rmap) return 'Regionalkarte' + (it.note ? ' · ' + esc(it.note.split('\n')[0]) : '');
   if (it.note) return esc(it.note.split('\n')[0]);
   if (it.type === 'pin') return esc((ICONS[it.icon] || ICONS.stern)[0]);
   if (it.type === 'path') return distText(pathLenPx(it.pts), it.mode);
@@ -593,6 +596,7 @@ function detailHtml(it) {
   } else {
     h += sec('', `<div class="row"><input type="text" data-f="name" value="${esc(it.name)}" placeholder="Name"></div><div class="row"><textarea data-f="note" placeholder="Notizen">${esc(it.note)}</textarea></div>`);
   }
+  if (it.type === 'pin' || it.type === 'area') h += rmapSec(it);
   if (it.type === 'pin') {
     h += sec('Symbol', `<div class="icongrid">${Object.entries(ICONS).map(([k, v]) => `<button data-f="icon" data-v="${k}" class="${k === it.icon ? 'on' : ''}" aria-label="${v[0]}">${iconSvg(k, 'currentColor', 2)}</button>`).join('')}</div>`);
     h += sec('Farbe', sw('color', it.color, COLORS));
@@ -660,7 +664,7 @@ function renderSheet() {
   renderHead();
   const st = body.scrollTop;
   body.innerHTML = sheetView === 'detail' ? detailHtml(selItem()) : sheetView === 'settings' ? settingsHtml() : listHtml();
-  body.scrollTop = st;
+  body.scrollTop = st; rmThumbs();
   if (!wide() && !sdrag) setDetent(detent);
 }
 function openSettings() { if (selId) deselect(); sheetView = 'settings'; renderVec(); renderPins(); renderSheet(); openSheet('max'); }
@@ -740,6 +744,9 @@ body.addEventListener('click', e => {
   else if (a === 'delvertex') deleteVertex();
   else if (a === 'extend') { const it = selItem(); if (!it) return; const id = it.id; setMode('path'); draft = { type: 'path', pts: getItem(id).pts.slice(), editId: id }; renderTemp(); renderBanner(); }
   else if (a === 'save') save();
+  else if (a === 'rmadd') rmPick();
+  else if (a === 'rmopen') { const it = selItem(); if (it && it.rmap) rmOpen(it); }
+  else if (a === 'rmdel') { const it = selItem(); if (!it) return; delete it.rmap; commit(); renderPins(); renderSheet(); toast('Regionalkarte entfernt', 4000, 'Widerrufen', undo); }
   else if (a === 'calibrate') { sheetView = 'list'; renderSheet(); setMode('calibrate'); }
   else if (a === 'scalereset') { state.settings.kmPerPx = DEFAULT_SETTINGS.kmPerPx; commit(); renderVec(); renderSheet(); }
 });
@@ -1014,6 +1021,89 @@ async function save() {
   }
   $('#savepill').textContent = 'Sichern'; updateChrome();
 }
+// ============ Regionalkarten ============
+/* Ein Ort oder Gebiet kann ein Bild einer Regionalkarte tragen. Das Bild liegt in IndexedDB auf diesem Gerät
+   (zu groß für localStorage); im Item steht nur der Verweis it.rmap = { k: Schlüssel, n: Dateiname, w, h }. */
+const RM_DB = 'aborea-karte', RM_STORE = 'regionalkarten', RM_MAX = 6000;
+let rmDbP = null;
+function rmDb() {
+  if (!rmDbP) rmDbP = new Promise((res, rej) => { const r = indexedDB.open(RM_DB, 1); r.onupgradeneeded = () => r.result.createObjectStore(RM_STORE); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  return rmDbP;
+}
+async function rmTx(mode, fn) { const db = await rmDb(); return new Promise((res, rej) => { const t = db.transaction(RM_STORE, mode), st = t.objectStore(RM_STORE); const r = fn(st); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }); }
+const rmPut = (k, blob) => rmTx('readwrite', st => st.put(blob, k));
+const rmGet = k => rmTx('readonly', st => st.get(k));
+const rmDel = k => rmTx('readwrite', st => st.delete(k));
+const rmKeys = () => rmTx('readonly', st => st.getAllKeys());
+const rmUrls = new Map();
+async function rmUrl(k) { if (rmUrls.has(k)) return rmUrls.get(k); const b = await rmGet(k); if (!b) return null; const u = URL.createObjectURL(b); rmUrls.set(k, u); return u; }
+function rmapSec(it) {
+  if (!it.rmap) return sec('Regionalkarte', `<button class="row action tap" data-a="rmadd">Regionalkarte laden</button>`, 'Ein Bild, z. B. JPG oder PNG. Es bleibt auf diesem Gerät.');
+  const r = it.rmap;
+  return sec('Regionalkarte',
+    `<button class="row ico tap" data-a="rmopen"><span class="lead sq rmthumb" data-rmk="${esc(r.k)}"></span><span class="lbl"><div class="t">Regionalkarte öffnen</div><div class="s">${esc(r.n || 'Bild')}${r.w ? ` · ${r.w} × ${r.h} px` : ''}</div></span>${uiIcon('chev', 'class="i chev"')}</button>` +
+    `<button class="row action tap" data-a="rmadd">Anderes Bild laden</button><button class="row danger tap" data-a="rmdel">Regionalkarte entfernen</button>`);
+}
+function rmThumbs() { document.querySelectorAll('.rmthumb[data-rmk]').forEach(async el => { const u = await rmUrl(el.dataset.rmk).catch(() => null); if (u) el.style.backgroundImage = `url("${u}")`; else el.classList.add('missing'); }); }
+let rmFileEl = null;
+function rmPick() {
+  const it = selItem(); if (!it) return;
+  if (!rmFileEl) { rmFileEl = document.createElement('input'); rmFileEl.type = 'file'; rmFileEl.accept = 'image/*'; rmFileEl.hidden = true; document.body.appendChild(rmFileEl); }
+  rmFileEl.value = ''; rmFileEl.onchange = () => { const f = rmFileEl.files && rmFileEl.files[0]; if (f) rmLoad(it.id, f); };
+  rmFileEl.click();
+}
+async function rmLoad(id, file) {
+  toast('Regionalkarte wird geladen …', 2000);
+  try {
+    const bmp = await createImageBitmap(file);
+    let w = bmp.width, h = bmp.height, blob = file;
+    if (Math.max(w, h) > RM_MAX) {   // sehr große Bilder verkleinern, damit das Gerät sie flüssig zeigt
+      const f = RM_MAX / Math.max(w, h); w = Math.round(w * f); h = Math.round(h * f);
+      const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(bmp, 0, 0, w, h);
+      blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+    }
+    if (bmp.close) bmp.close();
+    const k = 'rm' + uid();
+    await rmPut(k, blob);
+    const it = getItem(id); if (!it) return;
+    it.rmap = { k, n: file.name.replace(/\.[^.]+$/, ''), w, h };
+    commit(); renderPins(); renderSheet(); toast('Regionalkarte gespeichert');
+  } catch (e) { toast('Das Bild konnte nicht geladen werden.', 4000); }
+}
+/* Betrachter: ganzes Fenster, ziehen, zoomen (Mausrad, zwei Finger, Doppeltippen) */
+let rmv = null;
+async function rmOpen(it) {
+  const u = await rmUrl(it.rmap.k).catch(() => null);
+  if (!u) { toast('Das Bild ist auf diesem Gerät nicht vorhanden. Lade es neu.', 5000); return; }
+  let el = $('#rmview');
+  if (!el) { el = document.createElement('div'); el.id = 'rmview'; document.body.appendChild(el); }
+  el.innerHTML = `<div class="rmbar"><div class="rmt">${esc(it.name || it.rmap.n || 'Regionalkarte')}</div><button class="rmx" data-rmx aria-label="Schließen">${uiIcon('xmark')}</button></div><div class="rmstage"><img alt="" draggable="false"></div><div class="rmhint">${coarse ? 'Mit zwei Fingern zoomen, doppelt tippen für nah oder ganz' : 'Mausrad zoomt, Doppelklick für nah oder ganz'}</div>`;
+  const img = el.querySelector('img'), stage = el.querySelector('.rmstage');
+  rmv = { el, img, stage, s: 1, x: 0, y: 0, min: 1, w: it.rmap.w, h: it.rmap.h, ptr: new Map(), last: 0 };
+  img.onload = () => { rmv.w = img.naturalWidth; rmv.h = img.naturalHeight; rmFit(); };
+  img.src = u; el.classList.add('open');
+  el.querySelector('[data-rmx]').onclick = rmClose;
+  stage.onwheel = e => { e.preventDefault(); const r = stage.getBoundingClientRect(); rmZoom(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.0015)); };
+  stage.onpointerdown = e => { stage.setPointerCapture(e.pointerId); rmv.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const now = Date.now(); if (rmv.ptr.size === 1 && now - rmv.last < 300) { const r = stage.getBoundingClientRect(); rmToggle(e.clientX - r.left, e.clientY - r.top); } rmv.last = now; };
+  stage.onpointermove = e => { const p = rmv.ptr.get(e.pointerId); if (!p) return; const r = stage.getBoundingClientRect();
+    if (rmv.ptr.size === 1) { rmv.x += e.clientX - p.x; rmv.y += e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; rmApply(); return; }
+    const [a, b] = [...rmv.ptr.values()], d0 = Math.hypot(a.x - b.x, a.y - b.y); p.x = e.clientX; p.y = e.clientY;
+    const [c, d] = [...rmv.ptr.values()], d1 = Math.hypot(c.x - d.x, c.y - d.y);
+    if (d0 > 0) rmZoom((c.x + d.x) / 2 - r.left, (c.y + d.y) / 2 - r.top, d1 / d0); };
+  stage.onpointerup = stage.onpointercancel = e => rmv.ptr.delete(e.pointerId);
+}
+function rmFit() { const r = rmv.stage.getBoundingClientRect(); rmv.min = Math.min(r.width / rmv.w, r.height / rmv.h); rmv.s = rmv.min; rmv.x = (r.width - rmv.w * rmv.s) / 2; rmv.y = (r.height - rmv.h * rmv.s) / 2; rmApply(); }
+function rmZoom(px, py, f) { const s = clamp(rmv.s * f, rmv.min * 0.8, Math.max(rmv.min * 12, 3)); rmv.x = px - (px - rmv.x) * s / rmv.s; rmv.y = py - (py - rmv.y) * s / rmv.s; rmv.s = s; rmApply(); }
+function rmToggle(px, py) { if (rmv.s > rmv.min * 1.3) rmFit(); else rmZoom(px, py, Math.max(2.5, 1 / rmv.min) * rmv.min / rmv.s); }
+function rmApply() { rmv.img.style.width = rmv.w + 'px'; rmv.img.style.height = rmv.h + 'px'; rmv.img.style.transform = `translate(${rmv.x}px,${rmv.y}px) scale(${rmv.s})`; }
+function rmClose() { const el = $('#rmview'); if (el) { el.classList.remove('open'); el.innerHTML = ''; } rmv = null; }
+window.addEventListener('keydown', e => { if (rmv && e.key === 'Escape') { e.stopPropagation(); rmClose(); } }, true);
+window.addEventListener('resize', () => { if (rmv) rmFit(); });
+/* Bilder, auf die kein Ort mehr zeigt, nach einer Weile aufräumen (Widerrufen bleibt bis dahin möglich) */
+setTimeout(async () => { try { const used = new Set(state.items.filter(i => i.rmap).map(i => i.rmap.k)); const d = lsGet(LS_DRAFT); if (d && d.data) d.data.items.forEach(i => i.rmap && used.add(i.rmap.k)); embedded.items.forEach(i => i.rmap && used.add(i.rmap.k));
+  for (const k of await rmKeys()) if (!used.has(k)) await rmDel(k); } catch (e) {} }, 15000);
+
 // ============ Start ============
 rect = vp.getBoundingClientRect();
 renderSheet(); setDetent('min');

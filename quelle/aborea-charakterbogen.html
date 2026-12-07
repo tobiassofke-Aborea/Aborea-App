@@ -1303,6 +1303,16 @@ body.hasbg:is([data-mat="milch"],[data-mat="glas"]) :is(.ivsbox,.ivedbox,.ivpxbo
   :is(.btn:not(.pri):not(.danger),.chip:not(.on),.ivkat,.ivpick,.ivstep,.fgrow:not(.on),input[type=text],input:not([type]),textarea,select,.ivcoinsin input){background:var(--g-fill2);border-color:var(--g-edge)}
 body.hasbg[data-mat="glas"] :is(.ivsbox,.ivedbox,.ivpxbox,.ivdlgbox,#inv,#forge) :is(.btn.pri,.btn.danger,.chip.on,.icard){text-shadow:none}
 body.hasbg:is([data-mat="milch"],[data-mat="glas"]) .ivswnav span{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+/* Katalog: Antippen klappt Details aus, nur + fügt hinzu */
+.ivkat.ivkx{flex-wrap:wrap;padding:0;gap:0;cursor:default}
+.ivkrow{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:6px 4px 6px 10px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ivkrow>span:not(.ivmini){display:grid;min-width:0;flex:1}
+.ivkadd{flex:none;width:44px;align-self:stretch;border:0;border-left:1px solid var(--line);background:none;color:var(--accent);font-size:1.4rem;line-height:1;cursor:pointer;border-radius:0 10px 10px 0}
+.ivkadd:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.ivkdet{flex-basis:100%;padding:2px 12px 10px 50px;font-size:.9rem}
+.ivkdet p{margin:0 0 4px}
+.ivkdet small{color:var(--muted)}
+.ivkat.open{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
 /* ==INV-CSS-END== */
 </style>
 
@@ -7172,14 +7182,17 @@ function ivKatRows(L,attr,max){const showPr=IV_SL;
   const P=it=>showPr?it:Object.assign({},it,{pr:0,pk:0});
   const info=it=>{const m=ivMe(it),q=ivQ(it);if(m)return [ivAmtTxt(it),showPr?ivPriceTxt(it.pr):"",m.u==="m"?ivWeightTxt(ivWt(it)):""];
     if(q>1)return [q+" Stück",ivPriceEach(P(it)),it.g?"je "+ivWeightTxt(it.g):""];return [ivPriceEach(P(it)),ivWeightTxt(it.g)];};
-  return show.map(i=>{const r=IV_KAT[i],it=ivKatItem(i);return `<button class="ivkat" ${attr}="${i}" style="${ivVars(r[1])}">${ivMini(it)}<span><b>${esc(r[0])}</b><small>${esc([r[4]].concat(info(it)).filter(Boolean).join(" · "))}</small></span><i aria-hidden="true">+</i></button>`;}).join("")
+  return show.map(i=>{const r=IV_KAT[i],it=ivKatItem(i),hd=String(r[7]||"").split("").map(c=>IV_HAENDLER[c]).filter(Boolean).join(", ");
+    return `<div class="ivkat ivkx" style="${ivVars(r[1])}"><button class="ivkrow" data-ivkopen aria-expanded="false">${ivMini(it)}<span><b>${esc(r[0])}</b><small>${esc([r[4]].concat(info(it)).filter(Boolean).join(" · "))}</small></span></button>`+
+      `<button class="ivkadd" ${attr}="${i}" aria-label="${esc(r[0])} hinzufügen">+</button>`+
+      `<div class="ivkdet" hidden>${r[8]?`<p>${esc(r[8])}</p>`:""}<small>${esc([ivType(it),hd?"Händler: "+hd:""].filter(Boolean).join(" · "))}</small></div></div>`;}).join("")
     +(L.length>show.length?`<p class="hint">… und ${L.length-show.length} weitere. Suche oder filtere, um sie zu sehen.</p>`:"")+(L.length?"":`<p class="hint">Nichts gefunden.</p>`);}
 /* Spieler: aus dem Katalog ins Inventar */
 let ivKf={q:"",h:"",gr:""};
 function ivKatSheet(){
   ivSheet(`<div class="zdh"><h3>Aus dem Katalog</h3><button class="ivx" data-iv="shx" aria-label="Schließen">${IV_X}</button></div>
   <div class="ivkatc">${ivKatControls(ivKf,"iv")}</div><div class="ivkatl" id="ivkatl"></div>`,"wide");ivKatSheetList();}
-function ivKatSheetList(){const el=$("#ivkatl");if(!el)return;const L=ivKatFilter(ivKf);el.innerHTML=`<p class="hint">${L.length} Einträge. Tippen legt es ins Inventar.</p>`+ivKatRows(L,"data-ivkatadd",120);}
+function ivKatSheetList(){const el=$("#ivkatl");if(!el)return;const L=ivKatFilter(ivKf);el.innerHTML=`<p class="hint">${L.length} Einträge. Antippen zeigt Details, + legt es ins Inventar.</p>`+ivKatRows(L,"data-ivkatadd",120);}
 
 /* ---------- Item-Schmiede (am PC) ---------- */
 const FG_KEY="aborea-schmiede-v1";
@@ -7360,6 +7373,7 @@ document.addEventListener("click",async e=>{
   if(ds.fgsel){fg.delSure=false;fgSelect(ds.fgsel);return;}
   if(ds.fgtab){fg.tab=ds.fgtab;fgRenderLib();return;}
   if(ds.fgkat!=null){const it=ivKatItem(+ds.fgkat);if(!it)return;it.id=ivId();fg.items.unshift(it);fgSave();fgSelect(it.id);showMsg(`${it.n} ist jetzt in deiner Sammlung.`);return;}
+  if(ds.ivkopen!=null){const w=b.closest(".ivkat"),d=w&&w.querySelector(".ivkdet");if(d){d.hidden=!d.hidden;b.setAttribute("aria-expanded",String(!d.hidden));w.classList.toggle("open",!d.hidden);}return;}
   if(ds.ivkatadd!=null){const it=ivKatItem(+ds.ivkatadd);if(!it||!cur)return;delete it.pr;delete it.pk;cur.inv=cur.inv||[];const k=ivKindKey(it),same=cur.inv.find(x=>!ivSlotOf(x)&&!x.on&&ivWeaponIdx(x)<0&&ivKindKey(x)===k);
     if(same){if(ivMe(same)){same.me.v=ivR2(ivNum(same.me.v)+it.me.v);same.pr=num(same.pr)+num(it.pr);if(!same.pr)delete same.pr;}else same.q=ivQ(same)+ivQ(it);}else{it.id=ivId();cur.inv.push(it);}
     queueSave(cur);ivRender();buzz(8);showMsg(`${[ivAmtLong(it),it.n].filter(Boolean).join(" ")} liegt im Inventar${same?` (jetzt ${ivAmtWord(same)})`:""}.`);return;}
