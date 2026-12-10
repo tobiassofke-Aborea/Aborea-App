@@ -1926,18 +1926,37 @@ function vttPadAktualisieren(){
 #vttpad button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;touch-action:manipulation}
 #vttpad button:active{background:var(--accent);color:var(--bg)}
 #vttpad button:disabled{opacity:.5}
-#vttpad .mitte{display:grid;place-items:center;font-size:11px;color:var(--muted)}`;
+#vttpad .mitte{display:grid;place-items:center;text-align:center;font-size:11px;line-height:1.2;color:var(--muted)}
+#vttpad .mitte b{display:block;font-size:18px;color:var(--ink)}
+#vttpad .weg{grid-column:1/-1;display:flex;gap:6px}
+#vttpad .weg button{width:auto;height:40px;font-size:14px}
+#vttpad .weg .ab{flex:1;background:var(--accent);color:var(--bg);border-color:var(--accent)}
+#vttpad .weg .null{width:48px}`;
     document.head.appendChild(st);
     b=document.createElement("button");b.id="vttpadbtn";b.type="button";b.title="Figur im VTT bewegen";b.setAttribute("aria-label","Figur im VTT bewegen");b.textContent="✥";
     const p=document.createElement("div");p.id="vttpad";p.hidden=true;
     const pfeile=[[-1,-1,"↖"],[0,-1,"↑"],[1,-1,"↗"],[-1,0,"←"],null,[1,0,"→"],[-1,1,"↙"],[0,1,"↓"],[1,1,"↘"]];
-    p.innerHTML=pfeile.map(x=>x?`<button type="button" data-dx="${x[0]}" data-dy="${x[1]}" aria-label="Ein Feld ${x[2]}">${x[2]}</button>`:`<span class="mitte">1 m</span>`).join("");
+    p.innerHTML=pfeile.map(x=>x?`<button type="button" data-dx="${x[0]}" data-dy="${x[1]}" aria-label="Ein Feld ${x[2]}">${x[2]}</button>`:`<span class="mitte"><b id="vttwegn">0</b>Felder</span>`).join("")
+      +`<div class="weg"><button type="button" class="ab" id="vttwegab">AP abziehen</button><button type="button" class="null" id="vttweg0" title="Zähler auf 0" aria-label="Zähler auf 0">↺</button></div>`;
     b.onclick=()=>{p.hidden=!p.hidden;};
-    p.onclick=async e=>{const t=e.target.closest("button[data-dx]");if(!t||t.disabled)return;t.disabled=true;await vttSchritt(+t.dataset.dx,+t.dataset.dy);t.disabled=false;};
+    p.onclick=async e=>{
+      if(e.target.closest("#vttweg0")){vttWeg={x:0,y:0};vttWegZeigen();return;}
+      if(e.target.closest("#vttwegab")){const n=vttWegN();if(n&&spendAp(n)){vttWeg={x:0,y:0};vttWegZeigen();queueSave(cur);renderAll();}return;}
+      const t=e.target.closest("button[data-dx]");if(!t||t.disabled)return;t.disabled=true;
+      if(await vttSchritt(+t.dataset.dx,+t.dataset.dy)){vttWeg.x+=+t.dataset.dx;vttWeg.y+=+t.dataset.dy;vttWegZeigen();}
+      t.disabled=false;};
     document.body.append(p,b);
+    vttWegZeigen();
   }
   b.hidden=false;
 }
+/* Zähler im Steuerkreuz: Entfernung vom Startpunkt (diagonal = 1 Feld). Vor und zurück zählt nicht doppelt.
+   Abgezogen wird erst mit dem Knopf, „Neue Runde“ setzt den Zähler auf 0. */
+let vttWeg={x:0,y:0};
+const vttWegN=()=>Math.max(Math.abs(vttWeg.x),Math.abs(vttWeg.y));
+function vttWegZeigen(){const n=vttWegN(),z=document.getElementById("vttwegn"),b=document.getElementById("vttwegab");
+  if(z)z.textContent=n;if(b){b.disabled=!n;b.textContent=n?`${n} AP abziehen`:"AP abziehen";}}
+setTimeout(vttWegZeigen,0);
 async function vttSchritt(dx,dy){const v=vttInfo();if(!v)return false;
   let r,j=null;
   try{r=await fetch(VTT_FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aktion:"schritt",sitzung:v.sitzung,dx,dy})});j=await r.json().catch(()=>null);}
@@ -2383,7 +2402,7 @@ function kampfDo(b){
     case "round":
       if(num(cur.kampf.defRes)>0&&b.dataset.sure!=="1"){confirmRound();return;}
       $("#roll").innerHTML="";
-      cur.kampf.ap=apMax();cur.kampf.att=0;cur.kampf.defc=0;cur.kampf.defRes=0;cur.kampf.fertig=false;def=null;
+      cur.kampf.ap=apMax();cur.kampf.att=0;cur.kampf.defc=0;cur.kampf.defRes=0;cur.kampf.fertig=false;def=null;vttWeg={x:0,y:0};vttWegZeigen();
       {if(zAkt().some(e=>e.drain))snap("Neue Runde");const gone=zRoundTick();rerender();const ms=[...zTick,...(gone.length?[`Abgelaufen: ${gone.join(", ")}`]:[])];if(ms.length)showMsg(ms.join(". "));}return;
     case "reserve":
       if(!w){showMsg("Leg zuerst eine Waffe an.");return;}
