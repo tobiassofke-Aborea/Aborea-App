@@ -1900,10 +1900,18 @@ async function vttAnfrage(daten){const v=vttInfo();if(!v)return null;
   catch(e){return false;}}
 async function vttHochladen(c){const v=vttInfo();if(!v||!c)return;
   const daten=JSON.parse(JSON.stringify(c));
+  if(c===cur){try{daten.vtt=vttKampfwerte();}catch(e){}}   // berechnete Werte für den Kampftracker
   if(JSON.stringify(daten).length>900000)return;   // sehr große Charaktere (z. B. mit Bildern) nicht hochladen
   const ok=await vttAnfrage({aktion:"schreiben",tabelle:"boegen",zeile:{id:v.id+":"+c.id,discord_id:v.id,char_id:c.id,name:c.name||"",daten,aktualisiert:new Date().toISOString()}});
   if(ok){vttOffen.delete(c.id);const w=vttInfo();if(w){w.zuletzt=Date.now();try{localStorage.setItem(VTT_LS,JSON.stringify(w))}catch(e){}}}
   else if(ok===false)vttOffen.add(c.id);}
+/* Kampfwerte so, wie die App sie anzeigt (aktive Waffe, Rüstung inkl. Schild/Zauber) */
+function vttWuerfel(g){if(!g)return "";const teile=g.groups.filter(x=>x.n>0).map(x=>(x.neg?"-":"+")+x.n+"W"+x.s);
+  const f=num(g.flat);if(f)teile.push((f<0?"-":"+")+Math.abs(f));return teile.join("").replace(/^\+/,"");}
+function vttKampfwerte(){const z={ruestung:armorTotal(),apMax:apMax(),tz:tzText(),iniBasis:iniBase()};
+  const k=kritWeapon();
+  if(k){z.waffe=k.w.name||"";z.krit=kritVal(k.w);z.treffen=vttWuerfel(hitGroups(k.w));z.schaden=vttWuerfel(dmgGroups(k.w));}
+  return z;}
 async function vttLoeschen(c){const v=vttInfo();if(!v||!c)return;await vttAnfrage({aktion:"loeschen",tabelle:"boegen",id:v.id+":"+c.id});}
 addEventListener("online",()=>{for(const id of [...vttOffen]){const c=chars.find(x=>x.id===id);if(c)vttHochladen(c);}});
 /* Steuerkreuz: eigene Figur im VTT bewegen (z. B. wenn man nur über den Fernseher zuschaut) */
