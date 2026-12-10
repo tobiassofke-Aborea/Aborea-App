@@ -1971,6 +1971,9 @@ function vttZauberSync(){if(!vttInfo())return;const a=zArm;
     vttZLetzt={sig,nr:Date.now().toString(36)};vttZSenden({zustand:"auswahl",...f});return;}
   if(!vttZLetzt)return;
   vttZSenden(a&&a.phase==="done"?{zustand:"gewirkt",nr:vttZLetzt.nr}:{zustand:"weg"});vttZLetzt=null;}
+/* Aktion abgeschlossen (Schaden gewürfelt, Zauber gewirkt): kurze Aura an der Figur im VTT */
+function vttAktion(){const v=vttInfo();if(!v)return;
+  fetch(VTT_FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aktion:"ereignis",sitzung:v.sitzung,art:"aktion"})}).catch(()=>{});}
 function renderEmpty(){
   return `<div class="empty"><h1>Noch kein Charakter</h1><p class="hint">Leg einen neuen Charakter an oder schau dir zuerst den Beispielcharakter an.</p>
     <div class="row-actions" style="justify-content:center;margin-top:16px"><button class="btn pri" id="new1">Neuer Charakter</button><button class="btn" id="ex1">Beispiel laden</button></div></div>`;
@@ -2409,7 +2412,7 @@ function kampfDo(b){
       if(!w||atk.phase!=="hit")return;
       const spU=spById(atk.spUsed),ds=dmgGroups(w);if(spU)ds.flat=num(ds.flat)+spDmg(spU);
       rollPool(`${w.name||"Waffe"}: Schaden${spU?" ("+spU.n+")":""}`,ds,total=>{
-        atk.dmg=total;atk.mult=(atk.zone==="kopf"?2:1)*(spU&&spU.fx&&spU.fx.mult||1);atk.phase="done";
+        atk.dmg=total;atk.mult=(atk.zone==="kopf"?2:1)*(spU&&spU.fx&&spU.fx.mult||1);atk.phase="done";vttAktion();
         zAkt().forEach(e=>{if(e.wb&&e.wb.auto&&!e.wb.off)e.wb.off=true;});queueSave(cur);
         return {tag:atk.mult>1?`×${atk.mult} = ${total*atk.mult} Schaden`:`${total} Schaden`};
       });return;}
@@ -3467,6 +3470,7 @@ function zExec(sp,cs,listName,z){
     try{zLastCast(sp,z,calc,cs,A0,note,before);}catch(e){}}
   else if(/K\*/.test(sp.details||"")){const L=zAkt(),old=zKonz();if(old){L.splice(L.indexOf(old),1);note=`Konzentration auf ${old.n} beendet. `;}L.push({k:Math.random().toString(36).slice(2,8),n:sp.name,st:cs,r:null,t:"",konz:true});}
   queueSave(cur);
+  vttAktion();
   const pay=zArm&&zArm.pay,pres=zArm&&zArm.pres;zArm={id:sp.id,cs,xmp,phase:"done",cost,ap,note,pay,pres,show:true,name:sp.name,elems:zArm&&zArm.elems,req:zArm&&zArm.req,gz:zArm&&zArm.gz,aimed:zArm&&zArm.aimed,done:zArm&&zArm.done,res:zArm&&zArm.res};
   zMagicHold=true;try{zMagic(zElemKind(zArm)||zKind(z,listName));}catch(e){}
   buzz([25,50,70]);
