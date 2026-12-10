@@ -1940,20 +1940,24 @@ function vttPadAktualisieren(){
       +`<div class="weg"><button type="button" class="ab" id="vttwegab">AP abziehen</button><button type="button" class="null" id="vttweg0" title="Zähler auf 0" aria-label="Zähler auf 0">↺</button></div>`;
     b.onclick=()=>{p.hidden=!p.hidden;};
     p.onclick=async e=>{
-      if(e.target.closest("#vttweg0")){vttWeg={x:0,y:0};vttWegZeigen();return;}
-      if(e.target.closest("#vttwegab")){const n=vttWegN();if(n&&spendAp(n)){vttWeg={x:0,y:0};vttWegZeigen();queueSave(cur);renderAll();}return;}
+      if(e.target.closest("#vttweg0")){vttWeg=[[0,0]];vttWegZeigen();return;}
+      if(e.target.closest("#vttwegab")){const n=vttWegN();if(n&&spendAp(n)){vttWeg=[[0,0]];vttWegZeigen();queueSave(cur);renderAll();}return;}
       const t=e.target.closest("button[data-dx]");if(!t||t.disabled)return;t.disabled=true;
-      if(await vttSchritt(+t.dataset.dx,+t.dataset.dy)){vttWeg.x+=+t.dataset.dx;vttWeg.y+=+t.dataset.dy;vttWegZeigen();}
+      if(await vttSchritt(+t.dataset.dx,+t.dataset.dy)){vttWegSchritt(+t.dataset.dx,+t.dataset.dy);vttWegZeigen();}
       t.disabled=false;};
     document.body.append(p,b);
     vttWegZeigen();
   }
   b.hidden=false;
 }
-/* Zähler im Steuerkreuz: Entfernung vom Startpunkt (diagonal = 1 Feld). Vor und zurück zählt nicht doppelt.
-   Abgezogen wird erst mit dem Knopf, „Neue Runde“ setzt den Zähler auf 0. */
-let vttWeg={x:0,y:0};
-const vttWegN=()=>Math.max(Math.abs(vttWeg.x),Math.abs(vttWeg.y));
+/* Zähler im Steuerkreuz: der gelaufene Weg (diagonal = 1 Feld), Umwege zählen mit.
+   Kommt die Figur auf ein Feld zurück, auf dem sie schon war, fällt das Stück dazwischen weg –
+   vor und zurück zählt also nicht doppelt. Abgezogen wird erst mit dem Knopf, „Neue Runde“ setzt auf 0. */
+let vttWeg=[[0,0]];
+const vttWegN=()=>vttWeg.length-1;
+function vttWegSchritt(dx,dy){const l=vttWeg[vttWeg.length-1],x=l[0]+dx,y=l[1]+dy;
+  const i=vttWeg.findIndex(p=>p[0]===x&&p[1]===y);
+  if(i>=0)vttWeg.length=i+1;else vttWeg.push([x,y]);}
 function vttWegZeigen(){const n=vttWegN(),z=document.getElementById("vttwegn"),b=document.getElementById("vttwegab");
   if(z)z.textContent=n;if(b){b.disabled=!n;b.textContent=n?`${n} AP abziehen`:"AP abziehen";}}
 setTimeout(vttWegZeigen,0);
@@ -2402,7 +2406,7 @@ function kampfDo(b){
     case "round":
       if(num(cur.kampf.defRes)>0&&b.dataset.sure!=="1"){confirmRound();return;}
       $("#roll").innerHTML="";
-      cur.kampf.ap=apMax();cur.kampf.att=0;cur.kampf.defc=0;cur.kampf.defRes=0;cur.kampf.fertig=false;def=null;vttWeg={x:0,y:0};vttWegZeigen();
+      cur.kampf.ap=apMax();cur.kampf.att=0;cur.kampf.defc=0;cur.kampf.defRes=0;cur.kampf.fertig=false;def=null;vttWeg=[[0,0]];vttWegZeigen();
       {if(zAkt().some(e=>e.drain))snap("Neue Runde");const gone=zRoundTick();rerender();const ms=[...zTick,...(gone.length?[`Abgelaufen: ${gone.join(", ")}`]:[])];if(ms.length)showMsg(ms.join(". "));}return;
     case "reserve":
       if(!w){showMsg("Leg zuerst eine Waffe an.");return;}
