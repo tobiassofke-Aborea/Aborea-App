@@ -1704,6 +1704,7 @@ function renderBogen(){
   <h2>Darstellung</h2><div class="card">${bgCard()}</div>
   <h2>Würfeln</h2><div class="card">${rollModeCard()}</div>
   <h2>Bildnachweis</h2><div class="card"><p class="hint" style="margin:0">Symbole für Items und Waffen: <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a>, CC BY 3.0.</p></div>
+  <h2>VTT</h2><div class="card">${vttCard()}</div>
   <h2>Sichern</h2><div class="card">
     <div class="row-actions"><button class="btn small" id="expfile">Als Datei senden, z. B. per E-Mail</button><button class="btn small" id="exp">Charakter als Text kopieren</button><button class="btn small" id="imp">Charakter einfügen</button></div>
     <div id="impbox" hidden style="margin-top:10px"><label class="btn small" style="display:inline-flex;align-items:center;margin-bottom:8px;cursor:pointer">Sicherungsdatei öffnen<input type="file" id="impfile" accept=".txt,.json,text/plain,application/json" hidden></label><textarea id="imptext" placeholder="… oder kopierten Charakter hier einfügen"></textarea><div class="row-actions" style="margin-top:8px"><button class="btn small pri" id="impgo">Als neuen Charakter anlegen</button></div></div>
@@ -1873,6 +1874,20 @@ document.addEventListener("click",e=>{const t=e.target;const b=t.closest&&t.clos
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){const el=$("#rhist");if(el&&!el.hidden){e.stopPropagation();rhClose();}}},true);
 window.addEventListener("popstate",()=>{const el=$("#rhist");if(el&&!el.hidden){el.hidden=true;rhHist=false;}});
 
+/* ---------- VTT (Discord): App mit einem Code aus dem VTT verbinden ---------- */
+const VTT_FN="https://ryhlmebteibaotgyarpe.supabase.co/functions/v1/discord-token",VTT_LS="aborea-vtt";
+function vttInfo(){try{return JSON.parse(localStorage.getItem(VTT_LS)||"null")}catch(e){return null}}
+function vttCard(){const v=vttInfo();
+  if(v)return `<p class="hint" style="margin:0 0 8px">Verbunden mit dem VTT als <b>${esc(v.name||v.id||"")}</b>.</p><div class="row-actions"><button class="btn small" id="vttoff">Trennen</button></div>`;
+  return `<p class="hint" style="margin:0 0 8px">Im VTT in Discord oben auf das Handy-Symbol tippen und den Code hier eingeben.</p><div class="row-actions"><input id="vttcode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="7" placeholder="z. B. K7M-42Q" style="flex:1;min-width:0;text-transform:uppercase;letter-spacing:.08em"><button class="btn small pri" id="vttgo">Verbinden</button></div>`;}
+async function vttVerbinden(){const el=$("#vttcode"),code=(el&&el.value||"").trim();
+  if(!code){showMsg("Bitte den Code aus dem VTT eingeben.");return;}
+  let r,j=null;
+  try{r=await fetch(VTT_FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aktion:"koppeln",code})});j=await r.json().catch(()=>null);}
+  catch(e){showMsg("Keine Verbindung zum VTT. Bist du online?");return;}
+  if(!r.ok||!j||!j.sitzung){showMsg(j&&j.error?String(j.error):"Verbinden hat nicht geklappt.");return;}
+  try{localStorage.setItem(VTT_LS,JSON.stringify({sitzung:j.sitzung,id:j.id,name:j.name||""}))}catch(e){}
+  showMsg("Mit dem VTT verbunden.");renderAll();}
 function renderEmpty(){
   return `<div class="empty"><h1>Noch kein Charakter</h1><p class="hint">Leg einen neuen Charakter an oder schau dir zuerst den Beispielcharakter an.</p>
     <div class="row-actions" style="justify-content:center;margin-top:16px"><button class="btn pri" id="new1">Neuer Charakter</button><button class="btn" id="ex1">Beispiel laden</button></div></div>`;
@@ -4566,6 +4581,7 @@ document.addEventListener("click",e=>{
   if(b.id==="skillgear"||b.id==="skilldone"){skillEdit=b.id==="skillgear"?!skillEdit:false;renderAll();return;}
   if(b.dataset.mv!=null){moveSkill(+b.dataset.mv,+b.dataset.mv+(+b.dataset.d));return;}
   if(b.dataset.sdel!=null){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Wirklich?";return;}deleteSkill(+b.dataset.sdel);return;}
+  if(b.id==="vttgo"){vttVerbinden();return;}if(b.id==="vttoff"){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Wirklich trennen?";return;}try{localStorage.removeItem(VTT_LS)}catch(x){}showMsg("Vom VTT getrennt.");renderAll();return;}
   if(b.id==="exp"){const txt=JSON.stringify(cur);
     const ok=()=>showMsg("Charakter kopiert. Füge ihn irgendwo zur Sicherung ein.");
     try{navigator.clipboard.writeText(txt).then(ok,()=>fallbackCopy(txt))}catch(x){fallbackCopy(txt)}return;}
