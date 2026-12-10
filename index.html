@@ -1938,6 +1938,9 @@ async function vttSchritt(dx,dy){const v=vttInfo();if(!v)return false;
   if(!r.ok){showMsg(j&&j.error?String(j.error):"Bewegen hat nicht geklappt.");return false;}
   return true;}
 setTimeout(vttPadAktualisieren,0);
+function vttWurf(titel,wert,r){const v=vttInfo();if(!v)return;
+  const tag=r&&typeof r.tag==="string"?r.tag:"";
+  fetch(VTT_FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aktion:"ereignis",sitzung:v.sitzung,titel:String(titel||"").replace(/<[^>]*>/g,""),wert,krit:/^Krit!/.test(tag)})}).catch(()=>{});}
 function renderEmpty(){
   return `<div class="empty"><h1>Noch kein Charakter</h1><p class="hint">Leg einen neuen Charakter an oder schau dir zuerst den Beispielcharakter an.</p>
     <div class="row-actions" style="justify-content:center;margin-top:16px"><button class="btn pri" id="new1">Neuer Charakter</button><button class="btn" id="ex1">Beispiel laden</button></div></div>`;
@@ -2241,7 +2244,13 @@ function poolChips(g){
 function unequip(i){if(cur.kampf.main===i)cur.kampf.main=null;if(cur.kampf.off===i)cur.kampf.off=null;}
 
 /* pool roll: all dice roll in together, bounce off the right edge and settle */
+/* VTT: jeder Wurf erscheint auch über der eigenen Figur im VTT (Krit mit Effekt) */
 function rollPool(title,spec,onDone,pre){
+  if(onDone&&onDone.vtt)return rollPoolEcht(title,spec,onDone,pre);
+  const fertig=function(total,...rest){const r=onDone?onDone(total,...rest):undefined;try{vttWurf(title,total,r)}catch(e){}return r;};
+  fertig.vtt=true;
+  return rollPoolEcht(title,spec,fertig,pre);}
+function rollPoolEcht(title,spec,onDone,pre){
   if(!pre&&useTable()){const its=[];spec.groups.filter(g=>g.n>0).forEach(g=>{for(let i=0;i<g.n;i++)its.push({s:g.s,neg:!!g.neg});});
     if(its.length){tRequest(title,its,v=>rollPool(title,spec,onDone,v||"quick"));return;}}
   const pv=Array.isArray(pre)?pre:null;let pi=0;
