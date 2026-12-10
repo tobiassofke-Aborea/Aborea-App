@@ -1889,13 +1889,13 @@ async function vttVerbinden(){const el=$("#vttcode"),code=(el&&el.value||"").tri
   catch(e){showMsg("Keine Verbindung zum VTT. Bist du online?");return;}
   if(!r.ok||!j||!j.sitzung){showMsg(j&&j.error?String(j.error):"Verbinden hat nicht geklappt.");return;}
   try{localStorage.setItem(VTT_LS,JSON.stringify({sitzung:j.sitzung,id:j.id,name:j.name||""}))}catch(e){}
-  showMsg("Mit dem VTT verbunden.");if(cur)vttHochladen(cur);renderAll();}
+  showMsg("Mit dem VTT verbunden.");if(cur)vttHochladen(cur);renderAll();vttPadAktualisieren();}
 /* Charakter ans VTT schicken: kurz nach jeder Änderung; ohne Netz später nachholen */
 const vttTimer={},vttOffen=new Set();
 function vttMerken(c){if(!c||!vttInfo())return;clearTimeout(vttTimer[c.id]);vttTimer[c.id]=setTimeout(()=>vttHochladen(c),1500);}
 async function vttAnfrage(daten){const v=vttInfo();if(!v)return null;
   try{const r=await fetch(VTT_FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sitzung:v.sitzung,...daten})});
-    if(r.status===401){try{localStorage.removeItem(VTT_LS)}catch(e){}showMsg("Die Verbindung zum VTT ist abgelaufen. Bitte neu verbinden.");return null;}
+    if(r.status===401){try{localStorage.removeItem(VTT_LS)}catch(e){}showMsg("Die Verbindung zum VTT ist abgelaufen. Bitte neu verbinden.");vttPadAktualisieren();return null;}
     return r.ok;}
   catch(e){return false;}}
 async function vttHochladen(c){const v=vttInfo();if(!v||!c)return;
@@ -1906,6 +1906,38 @@ async function vttHochladen(c){const v=vttInfo();if(!v||!c)return;
   else if(ok===false)vttOffen.add(c.id);}
 async function vttLoeschen(c){const v=vttInfo();if(!v||!c)return;await vttAnfrage({aktion:"loeschen",tabelle:"boegen",id:v.id+":"+c.id});}
 addEventListener("online",()=>{for(const id of [...vttOffen]){const c=chars.find(x=>x.id===id);if(c)vttHochladen(c);}});
+/* Steuerkreuz: eigene Figur im VTT bewegen (z. B. wenn man nur über den Fernseher zuschaut) */
+function vttPadAktualisieren(){
+  let b=document.getElementById("vttpadbtn");const p0=document.getElementById("vttpad");
+  if(!vttInfo()){if(b)b.hidden=true;if(p0)p0.hidden=true;return;}
+  if(!b){
+    const st=document.createElement("style");
+    st.textContent=`#vttpadbtn{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);z-index:60;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--accent);font-size:22px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+#vttpadbtn[hidden],#vttpad[hidden]{display:none}
+#vttpad{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 142px);z-index:60;display:grid;grid-template-columns:repeat(3,48px);gap:6px;padding:10px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#vttpad button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;touch-action:manipulation}
+#vttpad button:active{background:var(--accent);color:var(--bg)}
+#vttpad button:disabled{opacity:.5}
+#vttpad .mitte{display:grid;place-items:center;font-size:11px;color:var(--muted)}`;
+    document.head.appendChild(st);
+    b=document.createElement("button");b.id="vttpadbtn";b.type="button";b.title="Figur im VTT bewegen";b.setAttribute("aria-label","Figur im VTT bewegen");b.textContent="✥";
+    const p=document.createElement("div");p.id="vttpad";p.hidden=true;
+    const pfeile=[[-1,-1,"↖"],[0,-1,"↑"],[1,-1,"↗"],[-1,0,"←"],null,[1,0,"→"],[-1,1,"↙"],[0,1,"↓"],[1,1,"↘"]];
+    p.innerHTML=pfeile.map(x=>x?`<button type="button" data-dx="${x[0]}" data-dy="${x[1]}" aria-label="Ein Feld ${x[2]}">${x[2]}</button>`:`<span class="mitte">1 m</span>`).join("");
+    b.onclick=()=>{p.hidden=!p.hidden;};
+    p.onclick=async e=>{const t=e.target.closest("button[data-dx]");if(!t||t.disabled)return;t.disabled=true;await vttSchritt(+t.dataset.dx,+t.dataset.dy);t.disabled=false;};
+    document.body.append(p,b);
+  }
+  b.hidden=false;
+}
+async function vttSchritt(dx,dy){const v=vttInfo();if(!v)return false;
+  let r,j=null;
+  try{r=await fetch(VTT_FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aktion:"schritt",sitzung:v.sitzung,dx,dy})});j=await r.json().catch(()=>null);}
+  catch(e){showMsg("Keine Verbindung zum VTT.");return false;}
+  if(r.status===401){try{localStorage.removeItem(VTT_LS)}catch(e){}showMsg("Die Verbindung zum VTT ist abgelaufen. Bitte neu verbinden.");vttPadAktualisieren();return false;}
+  if(!r.ok){showMsg(j&&j.error?String(j.error):"Bewegen hat nicht geklappt.");return false;}
+  return true;}
+setTimeout(vttPadAktualisieren,0);
 function renderEmpty(){
   return `<div class="empty"><h1>Noch kein Charakter</h1><p class="hint">Leg einen neuen Charakter an oder schau dir zuerst den Beispielcharakter an.</p>
     <div class="row-actions" style="justify-content:center;margin-top:16px"><button class="btn pri" id="new1">Neuer Charakter</button><button class="btn" id="ex1">Beispiel laden</button></div></div>`;
@@ -4599,7 +4631,7 @@ document.addEventListener("click",e=>{
   if(b.id==="skillgear"||b.id==="skilldone"){skillEdit=b.id==="skillgear"?!skillEdit:false;renderAll();return;}
   if(b.dataset.mv!=null){moveSkill(+b.dataset.mv,+b.dataset.mv+(+b.dataset.d));return;}
   if(b.dataset.sdel!=null){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Wirklich?";return;}deleteSkill(+b.dataset.sdel);return;}
-  if(b.id==="vttgo"){vttVerbinden();return;}if(b.id==="vttoff"){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Wirklich trennen?";return;}try{localStorage.removeItem(VTT_LS)}catch(x){}showMsg("Vom VTT getrennt.");renderAll();return;}
+  if(b.id==="vttgo"){vttVerbinden();return;}if(b.id==="vttoff"){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Wirklich trennen?";return;}try{localStorage.removeItem(VTT_LS)}catch(x){}showMsg("Vom VTT getrennt.");renderAll();vttPadAktualisieren();return;}
   if(b.id==="exp"){const txt=JSON.stringify(cur);
     const ok=()=>showMsg("Charakter kopiert. Füge ihn irgendwo zur Sicherung ein.");
     try{navigator.clipboard.writeText(txt).then(ok,()=>fallbackCopy(txt))}catch(x){fallbackCopy(txt)}return;}
