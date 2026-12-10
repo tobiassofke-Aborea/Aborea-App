@@ -2004,10 +2004,10 @@ function vttZauberSync(){if(!vttInfo())return;const a=zArm;
   vttZSenden(a&&a.phase==="done"?{zustand:"gewirkt",nr:vttZLetzt.nr}:{zustand:"weg"});vttZLetzt=null;}
 /* Offen oder verdeckt würfeln (nur wenn mit dem VTT verbunden). Offen: Würfel rollen im VTT, nicht in der App. */
 const vttWurfOffen=()=>!!vttInfo()&&settings.vttWurf!=="verdeckt";
-function vttSichtHtml(){return vttInfo()?`<button class="chip vttsicht${vttWurfOffen()?" on":""}" data-vttsicht title="${vttWurfOffen()?"Würfe rollen offen im VTT":"Würfe bleiben in der App"}">${vttWurfOffen()?"VTT: offen":"VTT: verdeckt"}</button>`:"";}
+function vttSichtHtml(){return vttInfo()?`<button class="chip vttsicht${vttWurfOffen()?" on":""}" data-vttsicht title="${vttWurfOffen()?"Offen: die Würfel rollen für alle sichtbar am Spieltisch":"Verdeckt: der Wurf bleibt hier in der App"}">${vttWurfOffen()?"Offen":"Verdeckt"}</button>`:"";}
 function vttSichtUmschalten(){settings.vttWurf=vttWurfOffen()?"verdeckt":"offen";saveSettings();
   document.querySelectorAll("[data-vttsicht]").forEach(b=>{b.outerHTML=vttSichtHtml();});
-  showMsg(vttWurfOffen()?"Ab jetzt würfelst du offen: die Würfel rollen im VTT.":"Ab jetzt würfelst du verdeckt: nur hier in der App.");}
+  showMsg(vttWurfOffen()?"Ab jetzt würfelst du offen: die Würfel rollen für alle am Spieltisch.":"Ab jetzt würfelst du verdeckt: der Wurf bleibt hier in der App.");}
 document.addEventListener("click",e=>{if(e.target.closest("[data-vttsicht]")){e.preventDefault();e.stopPropagation();vttSichtUmschalten();}},true);
 function vttWuerfelSenden(titel,its,mod,summe,r){const v=vttInfo();if(!v)return;
   const tag=r&&typeof r.tag==="string"?r.tag:"";
@@ -4913,7 +4913,7 @@ function tBuild(){
     if(tmode==="4218"&&g42.phase==="choose"){
       const r=tb.field.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
       const i=tb.dice.findIndex(d=>Math.hypot(d.x-x,d.y-y)<tb.R*1.3);
-      if(i>=0){g42.sel.has(i)?g42.sel.delete(i):g42.sel.add(i);clack(.2,1.3);tDraw();tModeUI();}
+      if(i>=0){g42.sel.has(i)?g42.sel.delete(i):g42.sel.add(i);clack(.2,1.3);tDraw();tModeUI();vtt42Senden(false);}
       else tFlash("Tipp die Würfel an, die du rauslegen willst.");
       return;}
     tGrab(e);});
@@ -4926,7 +4926,7 @@ window.addEventListener("popstate",()=>{if(!ovHist)return;ovHist=false;
   if(cw)cwClose();
   {const ln=$("#learn");if(ln&&!ln.hidden)lnClose();}
   if(sbView&&!sbView.hidden)sbClose();if(ms&&!ms.el.hidden)mClose();if(tb&&!tb.el.hidden)tClose();if(mapv&&!mapv.hidden)mapClose();if(ivV&&!ivV.hidden)ivClose();});
-function tOpen(){histOpen();try{$("#tvtt").innerHTML=vttSichtHtml();}catch(e){}
+function tOpen(){histOpen();
   if(!tb)tBuild();
   tb.el.querySelector(".ovsub").textContent=cur&&cur.name?cur.name:"Aborea";
   tb.el.hidden=false;document.documentElement.style.overflow="hidden";
@@ -5014,7 +5014,7 @@ function tCupUI(){
   $("#tmodv").textContent=tmod>0?"+"+tmod:tmod;
   tModeUI();
 }
-function tModeUI(){
+function tModeUI(){try{const tv=$("#tvtt");if(tv)tv.innerHTML=vttSichtHtml();}catch(e){}
   if(tb.req){tReqUI();return;}
   tb.el.classList.remove("req");$("#ttitle").textContent="Würfeltisch";$("#tquick").hidden=true;tb.el.querySelector(".tmoderow .chips").hidden=false;$("#tclear").hidden=false;
   const m4=tmode==="4218";
@@ -5061,6 +5061,7 @@ function g42Keep(){
     clack(.4,1.4);buzz(25);}
   else g42.phase="throw";
   tDraw();tModeUI();
+  try{vtt42Senden(g42.phase==="done");}catch(e){}
 }
 function g42New(){g42.kept=[];g42.sel=new Set();g42.phase="throw";tb.dice=[];tModeUI();tRowLay();}
 
@@ -5205,8 +5206,23 @@ function tBubRelease(vx,vy){
   $("#tdet").textContent="Rollt …";tb.shown=false;tLoop();
 }
 /* Werfen-Knopf: die Würfel springen von ihrem Platz aus los */
+/* Würfel so hinlegen, dass oben der Wert v liegt (für offene Würfe ohne Animation) */
+function dieZeige(d,v){const P=SOL[d.s],i=P.val.indexOf(v);if(i<0)return;const n=P.N[i];
+  let ax=V3.cross(n,[0,0,1]),ang=Math.acos(Math.max(-1,Math.min(1,n[2])));if(Math.hypot(ax[0],ax[1],ax[2])<1e-6)ax=[1,0,0];
+  d.q=Q3.norm(Q3.mul(Q3.axis([0,0,1],Math.random()*Math.PI*2),Q3.axis(ax,ang)));dieSnap(d);d.face=dieFace(d);d.done=true;d.w=[0,0,0];}
+/* 42/18 offen: der Zug läuft am gemeinsamen Spieltisch mit */
+let vtt42T=0;
+function vtt42Senden(wertung){if(!vttWurfOffen())return;const v=vttInfo();
+  const zug={name:(cur&&cur.name)||"",kept:g42.kept.slice(),wurf:g42.phase==="choose"?tb.dice.map(d=>d.face):[],wahl:[...g42.sel],phase:g42.phase==="done"?"done":g42.phase==="choose"?"choose":"throw"};
+  const los=()=>fetch(VTT_FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aktion:"spiel",sitzung:v.sitzung,zug,wertung:!!wertung})}).catch(()=>{});
+  clearTimeout(vtt42T);if(wertung)los();else vtt42T=setTimeout(los,150);}
 function tThrowNow(){
   if(!tCanThrow())return;
+  if(vttWurfOffen()&&!tb.req&&tmode==="4218"){tEnsureDice();if(!tb.dice.length)return;
+    const its=tb.dice.map(()=>({s:6,v:d(6)}));
+    tRowLay();tb.dice.forEach((x,i)=>dieZeige(x,its[i].v));tb.idle=false;$("#fhint").hidden=true;tDraw();
+    vttWuerfelSenden("42/18",its,0,its.reduce((a,x)=>a+x.v,0),null);
+    g42Landed();if(g42.phase==="choose")vtt42Senden(false);return;}
   if(vttWurfOffen()&&!tb.req&&tmode!=="4218"){const set=throwSet();if(!set.length)return;
     const its=set.map(s=>({s,v:d(s)})),total=its.reduce((a,x)=>a+x.v,0)+tmod,by={};its.forEach(x=>(by[x.s]=by[x.s]||[]).push(x.v));
     const parts=T_TYPES.filter(s=>by[s]).map(s=>`${by[s].length}W${s}: ${by[s].join(" + ")}`);if(tmod)parts.push("Mod "+sgn(tmod));
