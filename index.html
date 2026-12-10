@@ -2022,15 +2022,17 @@ function vttZauberSync(){if(!vttInfo())return;const a=zArm;
   vttZSenden(a&&a.phase==="done"?{zustand:"gewirkt",nr:vttZLetzt.nr}:{zustand:"weg"});vttZLetzt=null;}
 /* Offen oder verdeckt würfeln (nur wenn mit dem VTT verbunden). Offen: Würfel rollen im VTT, nicht in der App. */
 const vttWurfOffen=()=>!!vttInfo()&&settings.vttWurf!=="verdeckt";
-function vttSichtHtml(){return vttInfo()?`<button class="chip vttsicht${vttWurfOffen()?" on":""}" data-vttsicht title="${vttWurfOffen()?"Offen: die Würfel rollen für alle sichtbar am Spieltisch":"Verdeckt: der Wurf bleibt hier in der App"}">${vttWurfOffen()?"Offen":"Verdeckt"}</button>`:"";}
-function vttSichtUmschalten(){settings.vttWurf=vttWurfOffen()?"verdeckt":"offen";saveSettings();
-  document.querySelectorAll("[data-vttsicht]").forEach(b=>{b.outerHTML=vttSichtHtml();});
-  showMsg(vttWurfOffen()?"Ab jetzt würfelst du offen: die Würfel rollen für alle am Spieltisch.":"Ab jetzt würfelst du verdeckt: der Wurf bleibt hier in der App.");}
-document.addEventListener("click",e=>{if(e.target.closest("[data-vttsicht]")){e.preventDefault();e.stopPropagation();vttSichtUmschalten();}},true);
+function vttSichtHtml(){return "";}   /* Umschalter steht nur in den Einstellungen (Würfeln) */
 function vttWuerfelSenden(titel,its,mod,summe,r){const v=vttInfo();if(!v)return;
   const tag=r&&typeof r.tag==="string"?r.tag:"";
   fetch(VTT_FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aktion:"ereignis",sitzung:v.sitzung,art:"wuerfel",
     titel:String(titel||"").replace(/<[^>]*>/g,""),wuerfel:its.map(x=>({s:x.s,v:x.v,neg:x.neg})),mod,summe,krit:/^Krit!/.test(tag),name:(cur&&cur.name)||""})}).catch(()=>{});}
+/* Offene Würfe: Die App zeigt das Ergebnis nicht selbst. Sie wartet, bis die Würfel am Spieltisch liegen,
+   und rechnet dann still weiter (Ergebnis steht danach im Verlauf). */
+const VTT_ROLLZEIT=2800;
+function vttWarten(f){$("#roll").innerHTML=`<div class="box" role="status"><div class="info">🎲 Rollt am Spieltisch …</div></div>`;clearTimeout(rollTimer);setTimeout(f,VTT_ROLLZEIT);}
+function vttStill(){const zu=()=>{if(!(curRoll&&curRoll.waiting)){$("#roll").innerHTML="";clearTimeout(rollTimer);}};zu();setTimeout(zu,80);}
+function vttGruppeVon(spec,i){let k=0;for(const g of spec.groups.filter(g=>g.n>0)){if(i<k+g.n)return g;k+=g.n;}return {};}
 /* Aktion abgeschlossen (Schaden gewürfelt, Zauber gewirkt): kurze Aura an der Figur im VTT */
 function vttAktion(){const v=vttInfo();if(!v)return;
   fetch(VTT_FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aktion:"ereignis",sitzung:v.sitzung,art:"aktion"})}).catch(()=>{});}
@@ -2077,7 +2079,8 @@ function refreshComputed(){
 /* ---------- dice ---------- */
 let rollTimer;
 function d(n){return 1+Math.floor(Math.random()*n)}
-function doRoll(what,base,key){if(vttWurfOffen()){vttNaechster=true;animateRoll(what,[d(10)],10,base,0,"",key,true);return;}if(useTable()){tRequest(what,[{s:10}],v=>animateRoll(what,[v?v[0]:d(10)],10,base,0,"",key,!!v));return;}animateRoll(what,[d(10)],10,base,0,"",key);}
+function doRoll(what,base,key){if(vttWurfOffen()){const v=d(10);try{vttWuerfelSenden(what,[{s:10,v}],base,v+base,null);}catch(e){}
+  vttWarten(()=>{vttNaechster=true;animateRoll(what,[v],10,base,0,"",key,true);});return;}if(useTable()){tRequest(what,[{s:10}],v=>animateRoll(what,[v?v[0]:d(10)],10,base,0,"",key,!!v));return;}animateRoll(what,[d(10)],10,base,0,"",key);}
 function markAgain(){
   document.querySelectorAll(".again").forEach(e=>e.classList.remove("again"));
   const R=curRoll;if(!R||!R.waiting)return;
@@ -2139,7 +2142,6 @@ let vttNaechster=false;   // nächster Fertigkeitswurf rollt offen im VTT
 function afterLand(R){
   if(R.run!==runId)return;
   const total=sum(R.dice)+R.base+R.mod;
-  if(R.vtt){try{const n=R.dice.length;vttWuerfelSenden(R.what+(n>1?" (nochmal)":""),[{s:R.sides,v:R.dice[n-1]}],n>1?0:R.base+R.mod,total,null);}catch(e){}}
   const r=$("#rres");if(!r)return;
   r.textContent=total;r.classList.remove("wait","pop");void r.offsetWidth;r.classList.add("pop");
   const parts=[`W${R.sides}: ${R.dice.join(" + ")}`];
@@ -2159,6 +2161,7 @@ function afterLand(R){
   markAgain();
   if(canAgain)return; // wait for the player to tap "Nochmal würfeln"
   R.done=true;logRoll(R.what,total,parts.join(" · "),tag);
+  if(R.vtt)vttStill();
   if(tab==="kampf"&&!document.activeElement.matches("input,textarea"))renderAll();
   rollTimer=setTimeout(()=>{if(!(curRoll&&curRoll.waiting))$("#roll").innerHTML=""},4000);
 }
@@ -2168,7 +2171,8 @@ function rollAgain(){
   const tr=$("#track");if(tr)tr.classList.remove("waiting");
   const tg=$("#rtag");if(tg)tg.hidden=true;
   $("#rres").classList.add("wait");
-  if(R.vtt){rollIn(R,d(10),true);return;}
+  if(R.vtt){const v=d(10);try{vttWuerfelSenden(R.what+" (nochmal)",[{s:10,v}],0,sum(R.dice)+v+R.base+R.mod,null);}catch(e){}
+    $("#rres").textContent="…";setTimeout(()=>rollIn(R,v,true),VTT_ROLLZEIT);return;}
   if(useTable()){tRequest(R.what+": nochmal",[{s:10}],v=>rollIn(R,v?v[0]:d(10),!!v));return;}
   rollIn(R,d(10));
 }
@@ -2348,9 +2352,13 @@ function rollPool(title,spec,onDone,pre){
     const its=[];spec.groups.filter(g=>g.n>0).forEach(g=>{for(let i=0;i<g.n;i++)its.push({s:g.s,v:d(g.s),neg:!!g.neg});});
     if(its.length){
       const offen=function(total,...rest){const r=onDone?onDone(total,...rest):undefined;
-        try{vttWuerfelSenden(title,its,num(spec.flat),total,r);}catch(e){}return r;};
+        try{if(r&&typeof r.tag==="string"&&/^Krit!/.test(r.tag))vttWurf(title,total,r);}catch(e){}return r;};   // Krit-Aura, wenn die Würfel liegen
       offen.vtt=true;
-      return rollPoolEcht(title,spec,offen,its.map(x=>x.v));}}
+      let summe=its.reduce((a,x)=>a+(x.neg?-x.v:x.v),0)+num(spec.flat);
+      if(spec.d100){const tn=its.find((x,i)=>vttGruppeVon(spec,i).tens),on=its.find((x,i)=>vttGruppeVon(spec,i).ones);if(tn&&on)summe=((tn.v%10)*10+(on.v%10))||100;}
+      try{vttWuerfelSenden(title,its,num(spec.flat),summe,null);}catch(e){}
+      vttWarten(()=>{rollPoolEcht(title,spec,offen,its.map(x=>x.v));vttStill();});
+      return;}}
   const fertig=function(total,...rest){const r=onDone?onDone(total,...rest):undefined;try{vttWurf(title,total,r)}catch(e){}return r;};
   fertig.vtt=true;
   return rollPoolEcht(title,spec,fertig,pre);}
@@ -2755,6 +2763,8 @@ function bgSet(data){try{data?localStorage.setItem(BG_KEY,data):localStorage.rem
 function bgReset(){try{[BG_KEY,BG_OP,BG_MAT,BG_ON,"aborea-cardop"].forEach(k=>localStorage.removeItem(k));}catch(e){}bgSure=false;bgApply();renderAll();showMsg("Bild gelöscht.");}
 function rollModeCard(){const m=useTable();
   return `<div class="seg" role="group" aria-label="Würfeln"><button class="${m?"":"on"}" data-rollmode="schnell" aria-pressed="${!m}">Schnell</button><button class="${m?"on":""}" data-rollmode="tisch" aria-pressed="${m}">Am Würfeltisch</button></div>
+  ${vttInfo()?`<div class="seg" role="group" aria-label="Am Spieltisch" style="margin-top:10px"><button class="${vttWurfOffen()?"on":""}" data-vttwurf="offen" aria-pressed="${vttWurfOffen()}">Offen</button><button class="${vttWurfOffen()?"":"on"}" data-vttwurf="verdeckt" aria-pressed="${!vttWurfOffen()}">Verdeckt</button></div>
+  <p class="hint" style="margin:6px 0 0">${vttWurfOffen()?"Offen: Deine Würfe rollen für alle am Spieltisch. Das Ergebnis siehst du dort und danach im Verlauf.":"Verdeckt: Deine Würfe bleiben hier in der App."}</p>`:""}
   <p class="hint" style="margin:10px 0 0">${m?"Jeder Wurf im Spiel, also Fertigkeiten, Attribute, Initiative, Kampf und Zauber, öffnet den Würfeltisch mit genau den passenden Würfeln. Handy schütteln oder aufs Feld drücken, schütteln und loslassen. Es zählt, was oben liegt, die App rechnet danach wie gewohnt weiter. Mit „Ohne Tisch“ geht ein Wurf auch mal schnell.":"Ein Tipp aufs Würfel-Symbol würfelt sofort, die Würfel rollen unten im Ergebnisfeld. Mit „Am Würfeltisch“ würfelst du jeden Wurf selbst durch Schütteln."}</p>`;}
 function bgCard(){const img=bgGet(),src=bgShow(),op=Math.round(bgOp()*100),mat=bgMat();
   const own=img?`<button class="${src?"on":""}" id="bgon" aria-pressed="${!!src}">Eigenes Bild</button>`:`<label aria-pressed="false">Eigenes Bild<input type="file" id="bgfile" accept="image/*" hidden></label>`;
@@ -2781,6 +2791,8 @@ function bgLoad(f){
   img.src=url;}
 document.addEventListener("change",e=>{const t=e.target;if(t&&/^bgfile\d?$/.test(t.id)){bgSure=false;bgLoad(t.files&&t.files[0]);t.value="";}});
 document.addEventListener("input",e=>{const t=e.target;if(t&&t.id==="bgop"){const v=num(t.value)/100;try{localStorage.setItem(BG_OP,String(v));}catch(x){}const el=document.getElementById("bgimg");if(el)el.style.opacity=v;document.body.style.setProperty("--bgop",v);const o=document.getElementById("bgopv");if(o)o.textContent=Math.round(v*100)+" %";}});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-vttwurf]");if(!b)return;
+  settings.vttWurf=b.dataset.vttwurf==="verdeckt"?"verdeckt":"offen";saveSettings();renderAll();});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-rollmode]");if(!b)return;
   settings.rollMode=b.dataset.rollmode==="tisch"?"tisch":"schnell";saveSettings();renderAll();});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#bgorig,#bgon,#bgdel,[data-bgmat]");if(!b)return;
@@ -5238,16 +5250,17 @@ function tThrowNow(){
   if(!tCanThrow())return;
   if(vttWurfOffen()&&!tb.req&&tmode==="4218"){tEnsureDice();if(!tb.dice.length)return;
     const its=tb.dice.map(()=>({s:6,v:d(6)}));
-    tRowLay();tb.dice.forEach((x,i)=>dieZeige(x,its[i].v));tb.idle=false;$("#fhint").hidden=true;tDraw();
     vttWuerfelSenden("42/18",its,0,its.reduce((a,x)=>a+x.v,0),null);
-    g42Landed();if(g42.phase==="choose")vtt42Senden(false);return;}
+    tb.dice=[];tDraw();$("#fhint").hidden=true;$("#tdet").textContent="Rollt am Spieltisch …";$("#tthrow").disabled=true;
+    setTimeout(()=>{$("#tthrow").disabled=false;
+      tRowLay();tb.dice.forEach((x,i)=>dieZeige(x,its[i].v));tb.idle=false;$("#fhint").hidden=true;tDraw();
+      g42Landed();if(g42.phase==="choose")vtt42Senden(false);},VTT_ROLLZEIT);return;}
   if(vttWurfOffen()&&!tb.req&&tmode!=="4218"){const set=throwSet();if(!set.length)return;
     const its=set.map(s=>({s,v:d(s)})),total=its.reduce((a,x)=>a+x.v,0)+tmod,by={};its.forEach(x=>(by[x.s]=by[x.s]||[]).push(x.v));
     const parts=T_TYPES.filter(s=>by[s]).map(s=>`${by[s].length}W${s}: ${by[s].join(" + ")}`);if(tmod)parts.push("Mod "+sgn(tmod));
-    const sumEl=$("#tsum");sumEl.textContent=total;sumEl.classList.remove("pop");void sumEl.offsetWidth;sumEl.classList.add("pop");
-    $("#tdet").textContent=parts.join(" · ")+" · rollt im VTT";
-    logRoll("Würfeltisch: "+T_TYPES.filter(s=>by[s]).map(s=>`${by[s].length}W${s}`).join("+"),total,parts.join(" · "));
-    vttWuerfelSenden("Würfeltisch",its,tmod,total,null);return;}tEnsureDice();if(!tb.dice.length)return;
+    $("#tsum").textContent="–";$("#tdet").textContent="Rollt am Spieltisch … Das Ergebnis steht danach im Verlauf.";
+    vttWuerfelSenden("Würfeltisch",its,tmod,total,null);
+    setTimeout(()=>logRoll("Würfeltisch: "+T_TYPES.filter(s=>by[s]).map(s=>`${by[s].length}W${s}`).join("+"),total,parts.join(" · ")),VTT_ROLLZEIT);return;}tEnsureDice();if(!tb.dice.length)return;
   tb.bub=null;tb.idle=false;
   tb.dice.forEach(d=>{const a=Math.random()*Math.PI*2,v=800+Math.random()*700;
     d.vx=Math.cos(a)*v+(tb.W/2-d.x)*1.5;d.vy=Math.sin(a)*v+(tb.H/2-d.y)*1.5;d.vz=300+Math.random()*350;d.z=Math.max(d.z,d.sz+5);
