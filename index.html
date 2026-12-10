@@ -1993,7 +1993,7 @@ function renderAll(){
       <div class="pips" aria-hidden="true">${Array.from({length:Math.max(max,left)},(_,i)=>`<i class="${i<left?"on":""}${i>=apb?" tmp":""}"></i>`).join("")}</div></div>
       <div class="cnt"><span class="lab">Angriffe</span><b>${na}</b><small>nächster ${atkCost(2)} AP</small></div>
       <div class="cnt${num(cur.kampf.defRes)?" on":""}"><span class="lab">Vert. bereit</span><b>${num(cur.kampf.defRes)}</b><small>nächste ${defCost()} AP</small></div></div>
-      <div class="btnrow"><button class="btn small" data-act="move">Bewegen −1</button><button class="btn small" data-act="bonus">Bonus −2</button><span id="apundow">${undoBtnHtml()}</span><button class="btn small pri" data-act="round">Neue Runde</button></div></div>`;}
+      <div class="btnrow"><button class="btn small" data-act="move">Bewegen −1</button><button class="btn small" data-act="bonus">Bonus −2</button><span id="apundow">${undoBtnHtml()}</span>${cur.kampf.fertig?`<button class="btn small pri" data-act="round">Neue Runde</button>`:`<button class="btn small pri" data-act="zugfertig" title="Zug beenden. Verteidigungen und Reaktionen bleiben bereit.">Fertig</button>`}</div></div>`;}
   if(!cur){app.innerHTML=renderEmpty();return;}
   app.innerHTML=tab==="attr"?renderAttr():tab==="bogen"?renderBogen():tab==="kampf"?renderKampf():tab==="regeln"?renderRegeln():renderSkills();
   markAgain();
@@ -2379,10 +2379,11 @@ function kampfDo(b){
   const w=curWeapon();
   const rerender=()=>{queueSave(cur);renderAll();};
   switch(a){
+    case "zugfertig":cur.kampf.fertig=true;return rerender();   // Zug beendet; Verteidigungen und Reaktionen bleiben, „Neue Runde“ erst beim nächsten Klick
     case "round":
       if(num(cur.kampf.defRes)>0&&b.dataset.sure!=="1"){confirmRound();return;}
       $("#roll").innerHTML="";
-      cur.kampf.ap=apMax();cur.kampf.att=0;cur.kampf.defc=0;cur.kampf.defRes=0;def=null;
+      cur.kampf.ap=apMax();cur.kampf.att=0;cur.kampf.defc=0;cur.kampf.defRes=0;cur.kampf.fertig=false;def=null;
       {if(zAkt().some(e=>e.drain))snap("Neue Runde");const gone=zRoundTick();rerender();const ms=[...zTick,...(gone.length?[`Abgelaufen: ${gone.join(", ")}`]:[])];if(ms.length)showMsg(ms.join(". "));}return;
     case "reserve":
       if(!w){showMsg("Leg zuerst eine Waffe an.");return;}
