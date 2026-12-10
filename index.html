@@ -1445,11 +1445,13 @@ async function persist(c){
     try{await col().doc(c.id).set(JSON.parse(JSON.stringify(c)))}
     catch(e){if(e&&e.code==="quota_exceeded")showMsg("Speicher voll: bitte alte Charaktere löschen.");else{mode="local";lsSave();renderAll();}}
   } else lsSave();
+  vttMerken(c);
 }
 function queueSave(c){clearTimeout(timers[c.id]);timers[c.id]=setTimeout(()=>persist(c),600);}
 async function removeChar(c){
   chars=chars.filter(x=>x.id!==c.id);
   if(mode==="db"){try{await col().doc(c.id).delete()}catch(e){}} else lsSave();
+  vttLoeschen(c);
 }
 
 async function init(){
@@ -1878,7 +1880,7 @@ window.addEventListener("popstate",()=>{const el=$("#rhist");if(el&&!el.hidden){
 const VTT_FN="https://ryhlmebteibaotgyarpe.supabase.co/functions/v1/discord-token",VTT_LS="aborea-vtt";
 function vttInfo(){try{return JSON.parse(localStorage.getItem(VTT_LS)||"null")}catch(e){return null}}
 function vttCard(){const v=vttInfo();
-  if(v)return `<p class="hint" style="margin:0 0 8px">Verbunden mit dem VTT als <b>${esc(v.name||v.id||"")}</b>.</p><div class="row-actions"><button class="btn small" id="vttoff">Trennen</button></div>`;
+  if(v)return `<p class="hint" style="margin:0 0 8px">Verbunden mit dem VTT als <b>${esc(v.name||v.id||"")}</b>. Deine Charaktere werden nach jeder Änderung übertragen${v.zuletzt?`, zuletzt um ${new Date(v.zuletzt).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}`:""}.</p><div class="row-actions"><button class="btn small" id="vttoff">Trennen</button></div>`;
   return `<p class="hint" style="margin:0 0 8px">Im VTT in Discord oben auf das Handy-Symbol tippen und den Code hier eingeben.</p><div class="row-actions"><input id="vttcode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="7" placeholder="z. B. K7M-42Q" style="flex:1;min-width:0;text-transform:uppercase;letter-spacing:.08em"><button class="btn small pri" id="vttgo">Verbinden</button></div>`;}
 async function vttVerbinden(){const el=$("#vttcode"),code=(el&&el.value||"").trim();
   if(!code){showMsg("Bitte den Code aus dem VTT eingeben.");return;}
@@ -1887,7 +1889,23 @@ async function vttVerbinden(){const el=$("#vttcode"),code=(el&&el.value||"").tri
   catch(e){showMsg("Keine Verbindung zum VTT. Bist du online?");return;}
   if(!r.ok||!j||!j.sitzung){showMsg(j&&j.error?String(j.error):"Verbinden hat nicht geklappt.");return;}
   try{localStorage.setItem(VTT_LS,JSON.stringify({sitzung:j.sitzung,id:j.id,name:j.name||""}))}catch(e){}
-  showMsg("Mit dem VTT verbunden.");renderAll();}
+  showMsg("Mit dem VTT verbunden.");if(cur)vttHochladen(cur);renderAll();}
+/* Charakter ans VTT schicken: kurz nach jeder Änderung; ohne Netz später nachholen */
+const vttTimer={},vttOffen=new Set();
+function vttMerken(c){if(!c||!vttInfo())return;clearTimeout(vttTimer[c.id]);vttTimer[c.id]=setTimeout(()=>vttHochladen(c),1500);}
+async function vttAnfrage(daten){const v=vttInfo();if(!v)return null;
+  try{const r=await fetch(VTT_FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sitzung:v.sitzung,...daten})});
+    if(r.status===401){try{localStorage.removeItem(VTT_LS)}catch(e){}showMsg("Die Verbindung zum VTT ist abgelaufen. Bitte neu verbinden.");return null;}
+    return r.ok;}
+  catch(e){return false;}}
+async function vttHochladen(c){const v=vttInfo();if(!v||!c)return;
+  const daten=JSON.parse(JSON.stringify(c));
+  if(JSON.stringify(daten).length>900000)return;   // sehr große Charaktere (z. B. mit Bildern) nicht hochladen
+  const ok=await vttAnfrage({aktion:"schreiben",tabelle:"boegen",zeile:{id:v.id+":"+c.id,discord_id:v.id,char_id:c.id,name:c.name||"",daten,aktualisiert:new Date().toISOString()}});
+  if(ok){vttOffen.delete(c.id);const w=vttInfo();if(w){w.zuletzt=Date.now();try{localStorage.setItem(VTT_LS,JSON.stringify(w))}catch(e){}}}
+  else if(ok===false)vttOffen.add(c.id);}
+async function vttLoeschen(c){const v=vttInfo();if(!v||!c)return;await vttAnfrage({aktion:"loeschen",tabelle:"boegen",id:v.id+":"+c.id});}
+addEventListener("online",()=>{for(const id of [...vttOffen]){const c=chars.find(x=>x.id===id);if(c)vttHochladen(c);}});
 function renderEmpty(){
   return `<div class="empty"><h1>Noch kein Charakter</h1><p class="hint">Leg einen neuen Charakter an oder schau dir zuerst den Beispielcharakter an.</p>
     <div class="row-actions" style="justify-content:center;margin-top:16px"><button class="btn pri" id="new1">Neuer Charakter</button><button class="btn" id="ex1">Beispiel laden</button></div></div>`;
