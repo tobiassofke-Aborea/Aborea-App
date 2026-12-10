@@ -1949,28 +1949,6 @@ setTimeout(vttPadAktualisieren,0);
 function vttWurf(titel,wert,r){const v=vttInfo();if(!v)return;
   const tag=r&&typeof r.tag==="string"?r.tag:"";
   fetch(VTT_FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aktion:"ereignis",sitzung:v.sitzung,titel:String(titel||"").replace(/<[^>]*>/g,""),wert,krit:/^Krit!/.test(tag)})}).catch(()=>{});}
-/* Zauber mit Fläche ausgewählt (noch nicht gewirkt): Fläche im VTT an der eigenen Figur zeigen.
-   Stufe/Steigerung ändern passt die Größe an; Abbrechen nimmt sie weg; Wirken lässt sie liegen. */
-let vttZLetzt=null;
-function vttZFormen(a){const {db,ch}=sbParse();const sp=db&&(db.spells||[]).find(x=>x.id===a.id);if(!sp)return null;
-  const ln=((db.spellLists||[]).find(l=>l.id===sp.listId)||{}).name||"",z=zbFor(sp,ln);if(!z)return null;
-  const calc=zbCalc(z,a.cs,zbChoice(sp,ch),num(a.xmp)),km=u=>String(u||"").toLowerCase()==="km"?1000:1,out=[];
-  calc.fx.filter(f=>f.sh&&!zBauKind(z,f)&&!(f.sh.t==="rect"&&f.sh.c!=null)).forEach(f=>{const h=f.sh;let x=null;
-    if(h.t==="circle")x={typ:"kreis",a:h.v*km(h.u),kreisArt:/durch/i.test(h.w||"")?"durchmesser":"radius"};
-    else if(h.t==="cone")x={typ:"kegel",a:h.a*km(h.u),b:h.b*km(h.u)};
-    else if(h.t==="rect")x={typ:"rechteck",a:h.a*km(h.u),b:h.b*km(h.u)};
-    else if(h.t==="sq"){const q=Math.sqrt(h.v);x={typ:"rechteck",a:q,b:q};}
-    if(x&&!out.some(y=>JSON.stringify(y)===JSON.stringify(x)))out.push(x);});
-  return {name:sp.name,formen:out.slice(0,4),aus:!!z.o};}
-function vttZSenden(d){const v=vttInfo();if(!v)return;
-  fetch(VTT_FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aktion:"zauber",sitzung:v.sitzung,...d})}).catch(()=>{});}
-function vttZauberSync(){if(!vttInfo())return;const a=zArm;
-  if(a&&a.phase==="armed"){let f=null;try{f=vttZFormen(a);}catch(e){}
-    if(!f||!f.formen.length){if(vttZLetzt){vttZSenden({zustand:"weg"});vttZLetzt=null;}return;}
-    const sig=JSON.stringify(f);if(vttZLetzt&&vttZLetzt.sig===sig)return;
-    vttZLetzt={sig,nr:Date.now().toString(36)};vttZSenden({zustand:"auswahl",...f});return;}
-  if(!vttZLetzt)return;
-  vttZSenden(a&&a.phase==="done"?{zustand:"gewirkt",nr:vttZLetzt.nr}:{zustand:"weg"});vttZLetzt=null;}
 function renderEmpty(){
   return `<div class="empty"><h1>Noch kein Charakter</h1><p class="hint">Leg einen neuen Charakter an oder schau dir zuerst den Beispielcharakter an.</p>
     <div class="row-actions" style="justify-content:center;margin-top:16px"><button class="btn pri" id="new1">Neuer Charakter</button><button class="btn" id="ex1">Beispiel laden</button></div></div>`;
@@ -3531,7 +3509,6 @@ function zAmbient(kind,host){
 }
 function zAmbStop(){if(zAmb){zAmb.stop();zAmb=null;}}
 function zDlgRender(){
-  try{vttZauberSync();}catch(e){}
   let el=document.getElementById("zdlg");
   const a=zArm;
   if(!a||!a.show||tab!=="kampf"||kpage!=="magie"){if(el)el.remove();zAmbStop();document.body.classList.remove("zdlgon");return;}
