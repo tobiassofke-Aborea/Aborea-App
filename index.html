@@ -2064,7 +2064,7 @@ function refreshComputed(){
 /* ---------- dice ---------- */
 let rollTimer;
 function d(n){return 1+Math.floor(Math.random()*n)}
-function doRoll(what,base,key){if(useTable()){tRequest(what,[{s:10}],v=>animateRoll(what,[v?v[0]:d(10)],10,base,0,"",key,!!v));return;}animateRoll(what,[d(10)],10,base,0,"",key);}
+function doRoll(what,base,key){if(vttWurfOffen()){vttNaechster=true;animateRoll(what,[d(10)],10,base,0,"",key,true);return;}if(useTable()){tRequest(what,[{s:10}],v=>animateRoll(what,[v?v[0]:d(10)],10,base,0,"",key,!!v));return;}animateRoll(what,[d(10)],10,base,0,"",key);}
 function markAgain(){
   document.querySelectorAll(".again").forEach(e=>e.classList.remove("again"));
   const R=curRoll;if(!R||!R.waiting)return;
@@ -2084,7 +2084,7 @@ let anim=[],runId=0,curRoll=null;
 const calmMotion=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 function animateRoll(what,dice,sides,base,mod,tag,key,instant){
   anim.forEach(clearInterval);anim=[];clearTimeout(rollTimer);
-  const R={what,dice:[],sides,base,mod,tag,key,run:++runId,targets:[],done:false,waiting:false};
+  const R={what,dice:[],sides,base,mod,tag,key,run:++runId,targets:[],done:false,waiting:false,vtt:vttNaechster};vttNaechster=false;
   curRoll=R;markAgain();
   $("#roll").innerHTML=`<div class="box rb" role="status">
     <div class="track" id="track"></div>
@@ -2122,9 +2122,11 @@ function rollIn(R,v,instant){
   }
   requestAnimationFrame(frame);
 }
+let vttNaechster=false;   // nächster Fertigkeitswurf rollt offen im VTT
 function afterLand(R){
   if(R.run!==runId)return;
   const total=sum(R.dice)+R.base+R.mod;
+  if(R.vtt){try{const n=R.dice.length;vttWuerfelSenden(R.what+(n>1?" (nochmal)":""),[{s:R.sides,v:R.dice[n-1]}],n>1?0:R.base+R.mod,total,null);}catch(e){}}
   const r=$("#rres");if(!r)return;
   r.textContent=total;r.classList.remove("wait","pop");void r.offsetWidth;r.classList.add("pop");
   const parts=[`W${R.sides}: ${R.dice.join(" + ")}`];
@@ -2153,6 +2155,7 @@ function rollAgain(){
   const tr=$("#track");if(tr)tr.classList.remove("waiting");
   const tg=$("#rtag");if(tg)tg.hidden=true;
   $("#rres").classList.add("wait");
+  if(R.vtt){rollIn(R,d(10),true);return;}
   if(useTable()){tRequest(R.what+": nochmal",[{s:10}],v=>rollIn(R,v?v[0]:d(10),!!v));return;}
   rollIn(R,d(10));
 }
