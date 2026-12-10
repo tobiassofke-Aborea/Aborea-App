@@ -276,6 +276,19 @@ nav button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--acc
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 55%,transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--ok) 0%,transparent)}}
 @media (prefers-reduced-motion:reduce){.die.again,.btn.again{animation:none}}
 #roll .track.waiting{cursor:pointer}
+/* Würfelfenster oben (über dem Kopf), weil alles zum Tippen unten liegt; kompakt: Titel und Ergebnis in einer Zeile */
+#roll,body.kampf #roll{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;z-index:35}
+#roll .box{margin:0 auto}
+#roll .box.rb{gap:6px;padding:10px 12px}
+#roll .rb .track{height:44px}
+#roll .rb .brow{display:grid;grid-template-columns:1fr auto auto auto auto;align-items:center;column-gap:6px;row-gap:2px}
+#roll .rb .info{display:contents}
+#roll .rb .what{grid-column:1;grid-row:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#roll .rb .res{grid-row:1/3;font-size:2rem;min-width:44px}
+#roll .rb .calc{grid-column:1;grid-row:2;font-size:.8rem;line-height:1.3}
+#roll .rb .tag{grid-column:1/-1;grid-row:3;justify-self:start}
+#roll .rb .x,#roll .rb .vttsicht{grid-row:1/3}
+#roll .rb .x{min-width:30px}
 #roll .x{background:none;border:0;color:var(--bg);opacity:.7;font-size:1.4rem;cursor:pointer;min-width:36px;min-height:36px}
 /* sheet (char list) */
 .clist{display:grid;gap:6px;margin:10px 0 14px}
@@ -2129,7 +2142,7 @@ function afterLand(R){
   if(canAgain)return; // wait for the player to tap "Nochmal würfeln"
   R.done=true;logRoll(R.what,total,parts.join(" · "),tag);
   if(tab==="kampf"&&!document.activeElement.matches("input,textarea"))renderAll();
-  rollTimer=setTimeout(()=>{if(!(curRoll&&curRoll.waiting))$("#roll").innerHTML=""},9000);
+  rollTimer=setTimeout(()=>{if(!(curRoll&&curRoll.waiting))$("#roll").innerHTML=""},4000);
 }
 function rollAgain(){
   const R=curRoll;if(!R||!R.waiting||R.run!==runId)return;
@@ -2388,7 +2401,7 @@ function rollPoolEcht(title,spec,onDone,pre){
     if(zStepKey&&zArm){(zArm.res||(zArm.res={}))[zStepKey]={t:total,g:res&&res.tag||""};zStepKey=null;zDlgRender();}
     if(zAfterRoll){const f=zAfterRoll;zAfterRoll=null;setTimeout(f,60);}
     if(tab==="kampf"&&!document.activeElement.matches("input,textarea,select"))renderAll();
-    rollTimer=setTimeout(()=>{$("#roll").innerHTML=""},12000);
+    rollTimer=setTimeout(()=>{$("#roll").innerHTML=""},7000);
   }
 }
 
@@ -2465,7 +2478,7 @@ function kampfDo(b){
         return {tag:atk.krit?`Krit! ${total} ≤ ${kv}: doppelter Schaden`:`Kein Krit: ${total} > ${kv}`};
       });return;}
     case "reset":{atk.phase="ready";atk.hit=null;atk.zone="";atk.dmg=null;atk.krit=false;atk.kritRoll=null;atk.spUsed=null;atk.arrow=null;renderAll();
-      const ch=$("#kpchips"),hd=ch&&ch.previousElementSibling,top=document.querySelector("header");
+      const ch=$("#kpchips"),ab=document.querySelector('[data-act="attack"]'),hd=(ab&&(ab.closest(".stepbox")||ab))||(ch&&ch.previousElementSibling),top=document.querySelector("header");
       if(hd){const y=hd.getBoundingClientRect().top+window.scrollY-(top?top.offsetHeight:0)-8;window.scrollTo({top:Math.max(0,y),behavior:calmMotion()?"auto":"smooth"});}
       return;}
     case "defend":{
