@@ -1959,7 +1959,8 @@ body.hasbg #vttpadbtn::after{display:none}
     p=document.createElement("div");p.id="vttpad";p.hidden=true;
     const pfeile=[[-1,-1,"↖"],[0,-1,"↑"],[1,-1,"↗"],[-1,0,"←"],null,[1,0,"→"],[-1,1,"↙"],[0,1,"↓"],[1,1,"↘"]];
     p.innerHTML=pfeile.map(x=>x?`<button type="button" data-dx="${x[0]}" data-dy="${x[1]}" aria-label="Ein Feld ${x[2]}">${x[2]}</button>`:`<span class="mitte"><b id="vttwegn">0</b>Felder</span>`).join("")
-      +`<div class="weg"><button type="button" class="ab" id="vttwegab">AP abziehen</button><button type="button" class="null" id="vttweg0" title="Zähler auf 0" aria-label="Zähler auf 0">↺</button></div>`;
+      +`<div class="weg"><button type="button" class="ab" id="vttwegab">AP abziehen</button><button type="button" class="null" id="vttweg0" title="Zähler auf 0" aria-label="Zähler auf 0">↺</button></div>`
+      +`<div class="weg"><button type="button" data-ivtisch="aufheben" style="flex:1">Aufheben</button></div>`;
     p.onclick=async e=>{
       if(e.target.closest("#vttweg0")){vttWeg=[[0,0]];vttWegZeigen();return;}
       if(e.target.closest("#vttwegab")){const n=vttWegN();if(n&&spendAp(n)){vttWeg=[[0,0]];vttWegZeigen();queueSave(cur);renderAll();}return;}
@@ -2036,6 +2037,60 @@ const VTT_ROLLZEIT=2800;
 function vttWarten(f){$("#roll").innerHTML=`<div class="box" role="status"><div class="info">🎲 Rollt am Spieltisch …</div></div>`;clearTimeout(rollTimer);setTimeout(f,VTT_ROLLZEIT);}
 function vttStill(){const zu=()=>{if(!(curRoll&&curRoll.waiting)){$("#roll").innerHTML="";clearTimeout(rollTimer);}};zu();setTimeout(zu,80);}
 function vttGruppeVon(spec,i){let k=0;for(const g of spec.groups.filter(g=>g.n>0)){if(i<k+g.n)return g;k+=g.n;}return {};}
+/* ---------- Items am Spieltisch: geben, annehmen, zeigen, aufheben ----------
+   Items reisen als Item-Code (wie bei WhatsApp/QR). Der Posteingang liegt beim VTT; die App schaut regelmäßig nach. */
+async function vttFn(aktion,daten){const v=vttInfo();if(!v)return null;
+  try{const r=await fetch(VTT_FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aktion,sitzung:v.sitzung,...daten})});return await r.json();}catch(e){return null;}}
+async function vttGebenZeigen(){const el=$("#ivsheet");if(!el)return;
+  const box=document.createElement("div");box.className="ivtisch";box.innerHTML=`<p class="hint" style="margin:0 0 6px">Am Spieltisch geben an …</p><div class="row-actions">lädt …</div>`;
+  const kopf=el.querySelector(".zdh");kopf.after(box);
+  const r=await vttFn("mitspieler",{});const L=(r&&r.spieler)||[];const ra=box.querySelector(".row-actions");if(!ra)return;
+  ra.innerHTML=L.length?L.map(m=>`<button class="btn small pri" data-ivtisch="geben" data-an="${esc(m.id)}" data-name="${esc(m.name)}">${esc(m.name)}</button>`).join(""):`<span class="hint">Gerade sitzt niemand sonst mit am Tisch.</span>`;}
+let vttPostAktiv=null;
+async function vttPostPruefen(){
+  if(vttPostAktiv&&!$("#ivsheet"))vttPostAktiv=null;
+  if(!vttInfo()||document.hidden||$("#ivsheet")||vttPostAktiv)return;
+  const r=await vttFn("postHolen",{});const e=r&&r.ok&&Array.isArray(r.post)&&r.post[0];if(!e||$("#ivsheet"))return;
+  if(!(await ivReceive(e.code)))return;vttPostAktiv=e;const el=$("#ivsheet");if(!el)return;
+  const h=el.querySelector("h3");if(h)h.textContent=(e.art==="zurueck"?`Zurück von ${e.von} · `:`Von ${e.von} · `)+h.textContent;
+  const ab=el.querySelector('.row-actions [data-iv="shx"]');if(ab){ab.removeAttribute("data-iv");ab.dataset.ivpost="nein";ab.textContent=e.art==="zurueck"?"Wegwerfen":"Ablehnen";}
+  const ja=el.querySelector('[data-iv="take"]');if(ja)ja.textContent="Annehmen";}
+setInterval(()=>{vttPostPruefen();},20000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(vttPostPruefen,800);});
+setTimeout(vttPostPruefen,3000);
+async function vttAufheben(){
+  const r=await vttFn("beuteNahe",{});
+  if(!r||!r.ok){showMsg(r&&r.grund==="keine Figur"?"Deine Figur steht gerade auf keinem Brett.":"Der Spieltisch ist gerade nicht erreichbar.");return;}
+  const B=r.beute||[];if(!B.length){showMsg("Hier liegt nichts zum Aufheben. Stell dich direkt neben den Beutel.");return;}
+  if(B.length===1)return vttNimm(B[0]);
+  vttBeuteListe=B;
+  ivSheet(`<div class="zdh"><h3>Hier liegt …</h3><button class="ivx" data-iv="shx" aria-label="Schließen">${IV_X}</button></div>
+  <div class="ivbig">${B.map((b,i)=>`<button class="btn" data-ivtisch="nimm" data-i="${i}">${esc(b.titel||"Item")}</button>`).join("")}</div>`);}
+let vttBeuteListe=[];
+async function vttNimm(b){
+  const r=await vttFn("aufheben",{fid:b.fid,n:b.n,code:b.code,name:(cur&&cur.name)||""});
+  if(!r||!r.ok){showMsg("Zu spät – das hat schon jemand aufgehoben.");ivSheetClose();return;}
+  if(await ivReceive(r.code))ivTake();}
+document.addEventListener("click",async e=>{
+  const b=e.target.closest&&e.target.closest("[data-ivtisch],[data-ivpost]");if(!b)return;
+  e.preventDefault();e.stopPropagation();
+  if(b.dataset.ivpost==="nein"){const p=vttPostAktiv;vttPostAktiv=null;ivSheetClose();ivRecv=null;if(!p)return;
+    vttFn("postAntwort",{id:p.id,annehmen:false,name:(cur&&cur.name)||""});
+    showMsg(p.art==="geben"?`Abgelehnt. Es geht zurück an ${p.von}.`:p.art==="zurueck"?"Weggeworfen.":"Abgelehnt.");return;}
+  const a=b.dataset.ivtisch;
+  if(a==="aufheben"){vttAufheben();return;}
+  if(a==="nimm"){const x=vttBeuteListe[+b.dataset.i];if(x)vttNimm(x);return;}
+  if(a==="zeigen"){const id=b.closest("[data-ivid]")&&b.closest("[data-ivid]").dataset.ivid,it=(cur.inv||[]).find(x=>x.id===id);if(!it)return;
+    const img=ivImg(it),u=img&&img.pre?ivMaskURL(img.pre):pxMaskURL(img),cat=ivCat(it.k);
+    vttFn("ereignis",{art:"item",name:(cur&&cur.name)||"",item:{n:ivName(it),kat:cat.n,fx:it.fx||"",d:it.d||"",farbe:cat.c[0],bild:/^data:image\/(png|svg\+xml);/.test(u||"")?u:"",menge:ivAmtTxt(it)}});
+    showMsg(`${ivName(it)} wird am Spieltisch gezeigt.`);return;}
+  if(a==="geben"){const G=ivGive;if(!G)return;b.disabled=true;
+    const code=await ivEncode({i:[Object.assign({},G.it,{q:G.n})]});
+    const r=await vttFn("postSenden",{an:b.dataset.an,code,titel:(G.n>1?G.n+" × ":"")+ivName(G.it),vonName:(cur&&cur.name)||""});
+    if(!r||!r.ok){b.disabled=false;showMsg("Konnte nicht geschickt werden.");return;}
+    const x=G.it;x.q=ivQ(x)-G.n;if(x.q<=0)ivRemove(x);queueSave(cur);ivSheetClose();ivGive=null;if(ivDlgId)ivDlgRender();ivRender();
+    showMsg(`${G.n} × ${ivName(x)} an ${b.dataset.name} geschickt. Lehnt ${b.dataset.name} ab, kommt es zurück.`);return;}
+},true);
 /* Aktion abgeschlossen (Schaden gewürfelt, Zauber gewirkt): kurze Aura an der Figur im VTT */
 function vttAktion(){const v=vttInfo();if(!v)return;
   fetch(VTT_FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aktion:"ereignis",sitzung:v.sitzung,art:"aktion"})}).catch(()=>{});}
@@ -7141,7 +7196,7 @@ function ivActs(it){
   if(me||ivQ(it)>1)A.push(`<button class="btn small" data-iv="cut">Teilen</button>`);
   if(ivMates(it).length)A.push(`<button class="btn small" data-iv="merge">Zusammenlegen</button>`);
   return `<div class="ivacts" data-ivid="${it.id}"><div class="ivrow">${A.join("")}${me?"":`<div class="ivstep" aria-label="Anzahl"><button data-iv="q-" aria-label="eins weniger">−</button><b>${ivQ(it)}</b><button data-iv="q+" aria-label="eins mehr">+</button></div>`}</div>
-  <div class="ivrow sub"><button class="btn small" data-iv="give">Weitergeben</button><button class="btn small" data-iv="edit">Bearbeiten</button><button class="btn small danger" data-iv="del">${ivDelSure===it.id?"Wirklich löschen?":"Löschen"}</button></div>${st?`<p class="hint ivst">${esc(st)}</p>`:""}</div>`;}
+  <div class="ivrow sub">${vttInfo()?`<button class="btn small" data-ivtisch="zeigen">Am Tisch zeigen</button>`:""}<button class="btn small" data-iv="give">Weitergeben</button><button class="btn small" data-iv="edit">Bearbeiten</button><button class="btn small danger" data-iv="del">${ivDelSure===it.id?"Wirklich löschen?":"Löschen"}</button></div>${st?`<p class="hint ivst">${esc(st)}</p>`:""}</div>`;}
 
 /* Teilen und Zusammenlegen: Seil abschneiden, Mehl abwiegen, Pfeile aufteilen. Tränke bleiben ganz. */
 function ivKindKey(x){const o=ivClean(x);delete o.q;if(o.me){delete o.me.v;delete o.pr;}return JSON.stringify(o);}
@@ -7207,7 +7262,7 @@ function ivAddOpen(){
   <label class="fld"><span class="lab">Nachricht oder Code von der Spielleitung</span><textarea id="ivpaste" rows="3" placeholder="Hier die ganze WhatsApp-Nachricht einfügen"></textarea></label>
   <div class="row-actions"><button class="btn small" data-iv="clip">Aus der Zwischenablage</button><button class="btn small pri" data-iv="paste">Einfügen</button></div>
   <div class="ivor"><span>oder</span></div>
-  <div class="ivbig"><button class="btn" data-iv="scan">QR-Code scannen</button><label class="btn">Foto von einem QR-Code<input type="file" accept="image/*" data-ivfile="qr" hidden></label><button class="btn" data-iv="kat">Aus dem Katalog wählen</button><button class="btn" data-iv="new">Selbst ein Item anlegen</button></div>`);}
+  <div class="ivbig"><button class="btn" data-iv="scan">QR-Code scannen</button><label class="btn">Foto von einem QR-Code<input type="file" accept="image/*" data-ivfile="qr" hidden></label>${vttInfo()?`<button class="btn" data-ivtisch="aufheben">Vom Spieltisch aufheben</button>`:""}<button class="btn" data-iv="kat">Aus dem Katalog wählen</button><button class="btn" data-iv="new">Selbst ein Item anlegen</button></div>`);}
 async function ivReceive(text){
   const P=await ivDecodeAll(text);
   if(P.some(p=>p.err==="alt")&&!P.some(p=>p.i)){showMsg("Dieses Handy kann den Code nicht entpacken (Browser zu alt).");return false;}
@@ -7221,7 +7276,8 @@ async function ivReceive(text){
   buzz(15);try{clink(1.6,.12);}catch(e){}return true;}
 let ivRecv=null;
 function ivTake(){
-  if(!ivRecv)return;cur.inv=cur.inv||[];const {items,g}=ivRecv;ivRecv=null;
+  if(!ivRecv)return;
+  const post=vttPostAktiv;vttPostAktiv=null;if(post)vttFn("postAntwort",{id:post.id,annehmen:true,name:(cur&&cur.name)||""});cur.inv=cur.inv||[];const {items,g}=ivRecv;ivRecv=null;
   items.forEach(it=>{const o=JSON.parse(JSON.stringify(it));o.id=ivId();o.q=o.q==null?1:ivQ(o);cur.inv.push(o);});
   let gold="";if(COINS.some(c=>g[c.k]>0)){const p=purse();COINS.forEach(c=>{p[c.k]+=num(g[c.k]);});gold=" Die Münzen liegen im Geldsack.";}
   queueSave(cur);ivSheetClose();ivCatF="";if(items.length)ivFocus=cur.inv[cur.inv.length-1].id;
@@ -7239,7 +7295,8 @@ async function ivShareOpen(it){
   <textarea id="ivmsg" rows="3" readonly></textarea>
   <div class="row-actions"><button class="btn small" data-iv="copy">Text kopieren</button><button class="btn small" data-iv="sharetxt">Teilen …</button></div>
   <button class="btn small danger" data-iv="gone">Weitergegeben: aus meinem Inventar nehmen</button>`,"wide");
-  ivGive={it,n,max:n0,draw:async d=>{n=Math.max(1,Math.min(n0,n+d));ivGive.n=n;await draw();}};await draw();}
+  ivGive={it,n,max:n0,draw:async d=>{n=Math.max(1,Math.min(n0,n+d));ivGive.n=n;await draw();}};await draw();
+  if(vttInfo())vttGebenZeigen();}
 let ivGive=null;
 async function ivCopy(txt,ta){
   try{await navigator.clipboard.writeText(txt);return true;}catch(e){}
