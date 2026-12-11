@@ -2085,7 +2085,8 @@ function vttHdZeigen(){
   const h=vttHd;if(!h)return;const el0=$("#ivsheet");if(el0&&!el0.dataset.handel)return;
   const p=purse(),inv=(cur.inv||[]);
   const waren=(h.h.waren||[]).map(w=>`<div class="hdz"><b>${esc(w.n)}${w.q>1?" ×"+w.q:""}</b>${w.preis?`<span class="hdp">${esc(w.preis)}</span>`:""}${w.fx?`<div class="hint" style="margin:0">${esc(w.fx)}</div>`:""}</div>`).join("")||`<p class="hint" style="margin:0">Der Händler hat noch nichts hineingelegt.</p>`;
-  const meine=vttHdAng.items.map((x,i)=>`<div class="hdz"><b>${esc(x.n)}${x.q>1?" ×"+x.q:""}</b><button class="ivx" data-hd="raus" data-i="${i}" aria-label="Wieder rausnehmen">×</button></div>`).join("");
+  const bew=h.bewertung||{};
+  const meine=vttHdAng.items.map((x,i)=>`<div class="hdz"><b>${esc(x.n)}${x.q>1?" ×"+x.q:""}</b>${bew[x.inv]&&bew[x.inv].text?`<span class="hdp" title="Wert, den der Händler dafür ansetzt">Händler: ${esc(bew[x.inv].text)}</span>`:""}<button class="ivx" data-hd="raus" data-i="${i}" aria-label="Wieder rausnehmen">×</button></div>`).join("");
   const frei=inv.filter(it=>{const drin=vttHdAng.items.filter(x=>x.inv===it.id).reduce((a,x)=>a+x.q,0);return ivMe(it)?drin===0:drin<ivQ(it);});
   const wahl=vttHdWahl?`<div class="hdwahl">${frei.map(it=>`<button class="btn small" data-hd="rein" data-id="${esc(it.id)}">${esc(ivName(it))}${ivAmtTxt(it)?" "+esc(ivAmtTxt(it)):""}</button>`).join("")||`<p class="hint">Nichts mehr übrig.</p>`}</div>`:"";
   const coins=COINS.map(c=>`<div class="hdm"><span>${c.name}</span><div class="ivstep"><button data-hd="m-" data-k="${c.k}" aria-label="weniger">−</button><b>${vttHdAng.muenzen[c.k]||0}</b><button data-hd="m+" data-k="${c.k}" aria-label="mehr">+</button></div><span class="hint">hast ${p[c.k]}</span></div>`).join("");
@@ -2093,7 +2094,7 @@ function vttHdZeigen(){
   <div class="hdbox${h.okH?" ok":""}"><div class="hdt"><span>${esc(h.laden)} gibt dir</span>${h.okH?"<b>✓ einverstanden</b>":""}</div>${waren}</div>
   <div class="hdbox${h.okS?" ok":""}"><div class="hdt"><span>Du gibst</span>${h.okS?"<b>✓ einverstanden</b>":""}</div>${meine||`<p class="hint" style="margin:0">Noch nichts.</p>`}
     <button class="btn small" data-hd="wahl">${vttHdWahl?"Fertig mit Auswählen":"Item hineinlegen"}</button>${wahl}<div class="hdms">${coins}</div></div>
-  <p class="hint" style="margin:0">Ändert eine Seite etwas, muss die andere neu zustimmen. Werte sieht nur der Händler.</p>
+  <p class="hint" style="margin:0">Ändert eine Seite etwas, muss die andere neu zustimmen. Preise und Werte nennt der Händler, wenn er so weit ist.</p>
   <div class="row-actions"><button class="btn small" data-hd="abbrechen">Abbrechen</button><button class="btn small pri" data-hd="ok">${h.okS?"Doch nicht":"Einverstanden"}</button></div>`;
   let el=$("#ivsheet");
   if(!el){el=ivSheet(html,"wide");el.dataset.handel="1";}else{const sc=el.querySelector(".ivsbox").scrollTop;el.querySelector(".ivsbox").innerHTML=html;el.querySelector(".ivsbox").scrollTop=sc;}}
