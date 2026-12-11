@@ -1991,7 +1991,10 @@ function vttZFormen(a){const {db,ch}=sbParse();const sp=db&&(db.spells||[]).find
     else if(h.t==="cone")x={typ:"kegel",a:h.a*km(h.u),b:h.b*km(h.u)};
     else if(h.t==="rect")x={typ:"rechteck",a:h.a*km(h.u),b:h.b*km(h.u)};
     else if(h.t==="sq"){const q=Math.sqrt(h.v);x={typ:"rechteck",a:q,b:q};}
-    if(x&&!out.some(y=>JSON.stringify(y)===JSON.stringify(x)))out.push(x);});
+    if(!x)return;const r=zDurRn(f.du);   /* Wirkungsdauer in Runden (für den Rundentimer am Spieltisch) */
+    const gleich=out.find(y=>y.typ===x.typ&&y.a===x.a&&y.b===x.b&&y.kreisArt===x.kreisArt);
+    if(gleich){if(r&&(!gleich.runden||r>gleich.runden))gleich.runden=r;return;}
+    if(r)x.runden=r;out.push(x);});
   return {name:sp.name,formen:out.slice(0,4),aus:!!z.o};}
 function vttZSenden(d){const v=vttInfo();if(!v)return;
   fetch(VTT_FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aktion:"zauber",sitzung:v.sitzung,...d})}).catch(()=>{});}
