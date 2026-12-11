@@ -1031,6 +1031,13 @@ body.invon #roll{z-index:46}
 .ivacts{display:grid;gap:8px}
 .ivrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
 .ivrow .btn{flex:0 1 auto}
+.hdbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px}
+.hdbox.ok{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.hdt{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)}.hdt b{color:var(--ok)}
+.hdz{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px dashed var(--line);padding:3px 0}.hdz b{flex:1}
+.hdz .ivx{width:28px;height:28px}.hdp{font-size:.85rem;color:var(--accent);font-weight:600}
+.hdwahl{display:flex;flex-wrap:wrap;gap:6px;max-height:180px;overflow-y:auto}
+.hdms{display:grid;gap:4px;margin-top:4px}.hdm{display:grid;grid-template-columns:1fr auto 64px;gap:8px;align-items:center}.hdm .hint{margin:0;text-align:right}
 .ivstep{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--card);overflow:hidden}
 .ivstep button{border:0;background:none;width:38px;height:36px;font-size:1.2rem;cursor:pointer;color:inherit}
 .ivstep b{min-width:30px;text-align:center;font-variant-numeric:tabular-nums}
@@ -2055,9 +2062,73 @@ async function vttPostPruefen(){
   const h=el.querySelector("h3");if(h)h.textContent=(e.art==="zurueck"?`Zurück von ${e.von} · `:`Von ${e.von} · `)+h.textContent;
   const ab=el.querySelector('.row-actions [data-iv="shx"]');if(ab){ab.removeAttribute("data-iv");ab.dataset.ivpost="nein";ab.textContent=e.art==="zurueck"?"Wegwerfen":"Ablehnen";}
   const ja=el.querySelector('[data-iv="take"]');if(ja)ja.textContent="Annehmen";}
-setInterval(()=>{vttPostPruefen();},20000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(vttPostPruefen,800);});
-setTimeout(vttPostPruefen,3000);
+setInterval(()=>{vttPostPruefen();vttHandelPruefen();},20000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){setTimeout(vttPostPruefen,800);setTimeout(vttHandelPruefen,1200);}});
+setTimeout(vttPostPruefen,3000);setTimeout(()=>vttHandelPruefen(),4500);
+/* ---------- Handel mit einem Händler am Spieltisch ----------
+   Der Händler (Spielleitung) legt Waren hinein, du legst Items und Münzen hinein. Beide müssen einverstanden sein.
+   Werte aus dem System zeigt die App hier nicht – handeln musst du selbst. */
+let vttHd=null,vttHdT=0,vttHdAng={items:[],muenzen:{gf:0,tt:0,kl:0,mu:0}},vttHdSende=0,vttHdWahl=false;
+async function vttHandelPruefen(){
+  if(!vttInfo()||document.hidden)return;
+  if(!vttHd&&$("#ivsheet"))return;   // anderes Blatt offen: später
+  const r=await vttFn("handel",{art:"holen"});const h=r&&r.ok?r.handel:null;
+  if(!h){if(vttHd)vttHdZu();return;}
+  const fertigKey="vtt-handel-fertig:"+h.id;
+  if(h.status==="fertig"&&!localStorage.getItem(fertigKey)){vttHandelAusfuehren(h);return;}
+  if(h.status!=="offen"){if(vttHd&&vttHd.id===h.id){vttHdZu();showMsg(h.status==="abgebrochen"?"Der Handel wurde abgebrochen.":"Handel beendet.");}return;}
+  const neu=!vttHd||vttHd.id!==h.id;vttHd=h;
+  if(neu){const s=h.s||{};vttHdAng={items:(s.items||[]).slice(),muenzen:Object.assign({gf:0,tt:0,kl:0,mu:0},s.muenzen||{})};vttHdWahl=false;}
+  vttHdZeigen();clearTimeout(vttHdT);vttHdT=setTimeout(vttHandelPruefen,2000);}
+function vttHdZu(){vttHd=null;clearTimeout(vttHdT);const el=$("#ivsheet");if(el&&el.dataset.handel)ivSheetClose();}
+function vttHdZeigen(){
+  const h=vttHd;if(!h)return;const el0=$("#ivsheet");if(el0&&!el0.dataset.handel)return;
+  const p=purse(),inv=(cur.inv||[]);
+  const waren=(h.h.waren||[]).map(w=>`<div class="hdz"><b>${esc(w.n)}${w.q>1?" ×"+w.q:""}</b>${w.preis?`<span class="hdp">${esc(w.preis)}</span>`:""}${w.fx?`<div class="hint" style="margin:0">${esc(w.fx)}</div>`:""}</div>`).join("")||`<p class="hint" style="margin:0">Der Händler hat noch nichts hineingelegt.</p>`;
+  const meine=vttHdAng.items.map((x,i)=>`<div class="hdz"><b>${esc(x.n)}${x.q>1?" ×"+x.q:""}</b><button class="ivx" data-hd="raus" data-i="${i}" aria-label="Wieder rausnehmen">×</button></div>`).join("");
+  const frei=inv.filter(it=>{const drin=vttHdAng.items.filter(x=>x.inv===it.id).reduce((a,x)=>a+x.q,0);return ivMe(it)?drin===0:drin<ivQ(it);});
+  const wahl=vttHdWahl?`<div class="hdwahl">${frei.map(it=>`<button class="btn small" data-hd="rein" data-id="${esc(it.id)}">${esc(ivName(it))}${ivAmtTxt(it)?" "+esc(ivAmtTxt(it)):""}</button>`).join("")||`<p class="hint">Nichts mehr übrig.</p>`}</div>`:"";
+  const coins=COINS.map(c=>`<div class="hdm"><span>${c.name}</span><div class="ivstep"><button data-hd="m-" data-k="${c.k}" aria-label="weniger">−</button><b>${vttHdAng.muenzen[c.k]||0}</b><button data-hd="m+" data-k="${c.k}" aria-label="mehr">+</button></div><span class="hint">hast ${p[c.k]}</span></div>`).join("");
+  const html=`<div class="zdh"><h3>Handel: ${esc(h.laden)}</h3><button class="ivx" data-hd="abbrechen" aria-label="Handel abbrechen">${IV_X}</button></div>
+  <div class="hdbox${h.okH?" ok":""}"><div class="hdt"><span>${esc(h.laden)} gibt dir</span>${h.okH?"<b>✓ einverstanden</b>":""}</div>${waren}</div>
+  <div class="hdbox${h.okS?" ok":""}"><div class="hdt"><span>Du gibst</span>${h.okS?"<b>✓ einverstanden</b>":""}</div>${meine||`<p class="hint" style="margin:0">Noch nichts.</p>`}
+    <button class="btn small" data-hd="wahl">${vttHdWahl?"Fertig mit Auswählen":"Item hineinlegen"}</button>${wahl}<div class="hdms">${coins}</div></div>
+  <p class="hint" style="margin:0">Ändert eine Seite etwas, muss die andere neu zustimmen. Werte sieht nur der Händler.</p>
+  <div class="row-actions"><button class="btn small" data-hd="abbrechen">Abbrechen</button><button class="btn small pri" data-hd="ok">${h.okS?"Doch nicht":"Einverstanden"}</button></div>`;
+  let el=$("#ivsheet");
+  if(!el){el=ivSheet(html,"wide");el.dataset.handel="1";}else{const sc=el.querySelector(".ivsbox").scrollTop;el.querySelector(".ivsbox").innerHTML=html;el.querySelector(".ivsbox").scrollTop=sc;}}
+function vttHdSenden(ok){clearTimeout(vttHdSende);
+  const los=async()=>{
+    for(const x of vttHdAng.items){const it=(cur.inv||[]).find(i=>i.id===x.inv);if(!it)continue;
+      x.pr=Math.round((num(it.pr)||0)*(ivMe(it)?1:x.q));   /* Wert der ganzen Menge (nur der Händler sieht ihn) */
+      if(!x.code)x.code=await ivEncode({i:[Object.assign({},it,ivMe(it)?{}:{q:x.q})]});}
+    const r=await vttFn("handel",Object.assign({art:"spieler",angebot:vttHdAng},typeof ok==="boolean"?{ok}:{}));if(r&&r.handel&&vttHd){vttHd=r.handel;vttHdZeigen();}};
+  if(typeof ok==="boolean")los();else vttHdSende=setTimeout(los,350);}
+async function vttHandelAusfuehren(h){
+  const fertigKey="vtt-handel-fertig:"+h.id;localStorage.setItem(fertigKey,"1");
+  // was ich gebe: Items abziehen, Münzen aus dem Geldsack
+  for(const x of (h.s.items||[])){const it=(cur.inv||[]).find(i=>i.id===x.inv);if(!it)continue;if(ivMe(it)||ivQ(it)<=x.q)ivRemove(it);else it.q=ivQ(it)-x.q;}
+  const p=purse();COINS.forEach(c=>{p[c.k]=Math.max(0,p[c.k]-num((h.s.muenzen||{})[c.k]));});
+  // was ich bekomme
+  const P=await ivDecodeAll((h.h.waren||[]).map(w=>w.code).join(" "));
+  const items=P.flatMap(o=>o.i||[]);items.forEach(it=>{const o=JSON.parse(JSON.stringify(it));o.id=ivId();o.q=o.q==null?1:ivQ(o);cur.inv.push(o);});
+  queueSave(cur);vttHdZu();ivRender&&ivRender();renderAll();
+  vttFn("handel",{art:"erledigt"});
+  showMsg(`Handel abgeschlossen.${items.length?" Neu im Inventar: "+items.map(ivName).join(", ")+".":""}`);}
+document.addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest("[data-hd]");if(!b||!vttHd)return;e.preventDefault();e.stopPropagation();
+  const a=b.dataset.hd;
+  if(a==="abbrechen"){vttFn("handel",{art:"abbrechen"});vttHdZu();showMsg("Handel abgebrochen.");return;}
+  if(a==="ok"){vttHdSenden(!vttHd.okS);return;}
+  if(a==="wahl"){vttHdWahl=!vttHdWahl;vttHdZeigen();return;}
+  if(a==="raus"){vttHdAng.items.splice(+b.dataset.i,1);vttHdZeigen();vttHdSenden();return;}
+  if(a==="rein"){const it=(cur.inv||[]).find(i=>i.id===b.dataset.id);if(!it)return;
+    const da=vttHdAng.items.find(x=>x.inv===it.id);
+    if(da&&!ivMe(it)){da.q++;da.code="";}
+    else vttHdAng.items.push({inv:it.id,n:ivName(it),k:it.k,q:ivMe(it)?1:1,fx:it.fx||"",pr:num(it.pr)||0,code:""});
+    vttHdZeigen();vttHdSenden();return;}
+  if(a==="m+"||a==="m-"){const k=b.dataset.k,p=purse();const v=(vttHdAng.muenzen[k]||0)+(a==="m+"?1:-1);vttHdAng.muenzen[k]=Math.max(0,Math.min(p[k],v));vttHdZeigen();vttHdSenden();return;}
+},true);
 async function vttAufheben(){
   const r=await vttFn("beuteNahe",{});
   if(!r||!r.ok){showMsg(r&&r.grund==="keine Figur"?"Deine Figur steht gerade auf keinem Brett.":"Der Spieltisch ist gerade nicht erreichbar.");return;}
