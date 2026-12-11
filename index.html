@@ -2057,79 +2057,41 @@ let vttPostAktiv=null;
 async function vttPostPruefen(){
   if(vttPostAktiv&&!$("#ivsheet"))vttPostAktiv=null;
   if(!vttInfo()||document.hidden||$("#ivsheet")||vttPostAktiv)return;
-  const r=await vttFn("postHolen",{});const e=r&&r.ok&&Array.isArray(r.post)&&r.post[0];if(!e||$("#ivsheet"))return;
+  const r=await vttFn("postHolen",{});const L=(r&&r.ok&&Array.isArray(r.post))?r.post:[];
+  // vom Tresen (gekauft oder zurück): kommt ohne Nachfrage an
+  for(const t of L.filter(x=>x.art==="tresen")){const P=await ivDecodeAll(t.code);
+    cur.inv=cur.inv||[];const items=P.flatMap(o=>o.i||[]);items.forEach(it=>{const o=JSON.parse(JSON.stringify(it));o.id=ivId();o.q=o.q==null?1:ivQ(o);cur.inv.push(o);});
+    const g={};P.forEach(o=>{if(o.g)COINS.forEach(c=>{g[c.k]=(g[c.k]||0)+num(o.g[c.k]);});});
+    if(COINS.some(c=>g[c.k]>0)){const p=purse();COINS.forEach(c=>{p[c.k]+=num(g[c.k]);});}
+    queueSave(cur);await vttFn("postAntwort",{id:t.id,annehmen:true,name:(cur&&cur.name)||""});
+    showMsg(`${items.length?items.map(ivName).join(", "):COINS.filter(c=>g[c.k]>0).map(c=>g[c.k]+" "+c.short).join(" ")} ${items.length===1||!items.length?"ist":"sind"} jetzt bei dir.`);renderAll();}
+  const e=L.find(x=>x.art!=="tresen");if(!e||$("#ivsheet"))return;
   if(!(await ivReceive(e.code)))return;vttPostAktiv=e;const el=$("#ivsheet");if(!el)return;
   const h=el.querySelector("h3");if(h)h.textContent=(e.art==="zurueck"?`Zurück von ${e.von} · `:`Von ${e.von} · `)+h.textContent;
   const ab=el.querySelector('.row-actions [data-iv="shx"]');if(ab){ab.removeAttribute("data-iv");ab.dataset.ivpost="nein";ab.textContent=e.art==="zurueck"?"Wegwerfen":"Ablehnen";}
   const ja=el.querySelector('[data-iv="take"]');if(ja)ja.textContent="Annehmen";}
-setInterval(()=>{vttPostPruefen();vttHandelPruefen();},20000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){setTimeout(vttPostPruefen,800);setTimeout(vttHandelPruefen,1200);}});
-setTimeout(vttPostPruefen,3000);setTimeout(()=>vttHandelPruefen(),4500);
-/* ---------- Handel mit einem Händler am Spieltisch ----------
-   Der Händler (Spielleitung) legt Waren hinein, du legst Items und Münzen hinein. Beide müssen einverstanden sein.
-   Werte aus dem System zeigt die App hier nicht – handeln musst du selbst. */
-let vttHd=null,vttHdT=0,vttHdAng={items:[],muenzen:{gf:0,tt:0,kl:0,mu:0}},vttHdSende=0,vttHdWahl=false;
-async function vttHandelPruefen(){
-  if(!vttInfo()||document.hidden)return;
-  if(!vttHd&&$("#ivsheet"))return;   // anderes Blatt offen: später
-  const r=await vttFn("handel",{art:"holen"});const h=r&&r.ok?r.handel:null;
-  if(!h){if(vttHd)vttHdZu();return;}
-  const fertigKey="vtt-handel-fertig:"+h.id;
-  if(h.status==="fertig"&&!localStorage.getItem(fertigKey)){vttHandelAusfuehren(h);return;}
-  if(h.status!=="offen"){if(vttHd&&vttHd.id===h.id){vttHdZu();showMsg(h.status==="abgebrochen"?"Der Handel wurde abgebrochen.":"Handel beendet.");}return;}
-  const neu=!vttHd||vttHd.id!==h.id;vttHd=h;
-  if(neu){const s=h.s||{};vttHdAng={items:(s.items||[]).slice(),muenzen:Object.assign({gf:0,tt:0,kl:0,mu:0},s.muenzen||{})};vttHdWahl=false;}
-  vttHdZeigen();clearTimeout(vttHdT);vttHdT=setTimeout(vttHandelPruefen,2000);}
-function vttHdZu(){vttHd=null;clearTimeout(vttHdT);const el=$("#ivsheet");if(el&&el.dataset.handel)ivSheetClose();}
-function vttHdZeigen(){
-  const h=vttHd;if(!h)return;const el0=$("#ivsheet");if(el0&&!el0.dataset.handel)return;
-  const p=purse(),inv=(cur.inv||[]);
-  const waren=(h.h.waren||[]).map(w=>`<div class="hdz"><b>${esc(w.n)}${w.q>1?" ×"+w.q:""}</b>${w.preis?`<span class="hdp">${esc(w.preis)}</span>`:""}${w.fx?`<div class="hint" style="margin:0">${esc(w.fx)}</div>`:""}</div>`).join("")||`<p class="hint" style="margin:0">Der Händler hat noch nichts hineingelegt.</p>`;
-  const bew=h.bewertung||{};
-  const meine=vttHdAng.items.map((x,i)=>`<div class="hdz"><b>${esc(x.n)}${x.q>1?" ×"+x.q:""}</b>${bew[x.inv]&&bew[x.inv].text?`<span class="hdp" title="Wert, den der Händler dafür ansetzt">Händler: ${esc(bew[x.inv].text)}</span>`:""}<button class="ivx" data-hd="raus" data-i="${i}" aria-label="Wieder rausnehmen">×</button></div>`).join("");
-  const frei=inv.filter(it=>{const drin=vttHdAng.items.filter(x=>x.inv===it.id).reduce((a,x)=>a+x.q,0);return ivMe(it)?drin===0:drin<ivQ(it);});
-  const wahl=vttHdWahl?`<div class="hdwahl">${frei.map(it=>`<button class="btn small" data-hd="rein" data-id="${esc(it.id)}">${esc(ivName(it))}${ivAmtTxt(it)?" "+esc(ivAmtTxt(it)):""}</button>`).join("")||`<p class="hint">Nichts mehr übrig.</p>`}</div>`:"";
-  const coins=COINS.map(c=>`<div class="hdm"><span>${c.name}</span><div class="ivstep"><button data-hd="m-" data-k="${c.k}" aria-label="weniger">−</button><b>${vttHdAng.muenzen[c.k]||0}</b><button data-hd="m+" data-k="${c.k}" aria-label="mehr">+</button></div><span class="hint">hast ${p[c.k]}</span></div>`).join("");
-  const html=`<div class="zdh"><h3>Handel: ${esc(h.laden)}</h3><button class="ivx" data-hd="abbrechen" aria-label="Handel abbrechen">${IV_X}</button></div>
-  <div class="hdbox${h.okH?" ok":""}"><div class="hdt"><span>${esc(h.laden)} gibt dir</span>${h.okH?"<b>✓ einverstanden</b>":""}</div>${waren}</div>
-  <div class="hdbox${h.okS?" ok":""}"><div class="hdt"><span>Du gibst</span>${h.okS?"<b>✓ einverstanden</b>":""}</div>${meine||`<p class="hint" style="margin:0">Noch nichts.</p>`}
-    <button class="btn small" data-hd="wahl">${vttHdWahl?"Fertig mit Auswählen":"Item hineinlegen"}</button>${wahl}<div class="hdms">${coins}</div></div>
-  <p class="hint" style="margin:0">Ändert eine Seite etwas, muss die andere neu zustimmen. Preise und Werte nennt der Händler, wenn er so weit ist.</p>
-  <div class="row-actions"><button class="btn small" data-hd="abbrechen">Abbrechen</button><button class="btn small pri" data-hd="ok">${h.okS?"Doch nicht":"Einverstanden"}</button></div>`;
-  let el=$("#ivsheet");
-  if(!el){el=ivSheet(html,"wide");el.dataset.handel="1";}else{const sc=el.querySelector(".ivsbox").scrollTop;el.querySelector(".ivsbox").innerHTML=html;el.querySelector(".ivsbox").scrollTop=sc;}}
-function vttHdSenden(ok){clearTimeout(vttHdSende);
-  const los=async()=>{
-    for(const x of vttHdAng.items){const it=(cur.inv||[]).find(i=>i.id===x.inv);if(!it)continue;
-      x.pr=Math.round((num(it.pr)||0)*(ivMe(it)?1:x.q));   /* Wert der ganzen Menge (nur der Händler sieht ihn) */
-      if(!x.code)x.code=await ivEncode({i:[Object.assign({},it,ivMe(it)?{}:{q:x.q})]});}
-    const r=await vttFn("handel",Object.assign({art:"spieler",angebot:vttHdAng},typeof ok==="boolean"?{ok}:{}));if(r&&r.handel&&vttHd){vttHd=r.handel;vttHdZeigen();}};
-  if(typeof ok==="boolean")los();else vttHdSende=setTimeout(los,350);}
-async function vttHandelAusfuehren(h){
-  const fertigKey="vtt-handel-fertig:"+h.id;localStorage.setItem(fertigKey,"1");
-  // was ich gebe: Items abziehen, Münzen aus dem Geldsack
-  for(const x of (h.s.items||[])){const it=(cur.inv||[]).find(i=>i.id===x.inv);if(!it)continue;if(ivMe(it)||ivQ(it)<=x.q)ivRemove(it);else it.q=ivQ(it)-x.q;}
-  const p=purse();COINS.forEach(c=>{p[c.k]=Math.max(0,p[c.k]-num((h.s.muenzen||{})[c.k]));});
-  // was ich bekomme
-  const P=await ivDecodeAll((h.h.waren||[]).map(w=>w.code).join(" "));
-  const items=P.flatMap(o=>o.i||[]);items.forEach(it=>{const o=JSON.parse(JSON.stringify(it));o.id=ivId();o.q=o.q==null?1:ivQ(o);cur.inv.push(o);});
-  queueSave(cur);vttHdZu();ivRender&&ivRender();renderAll();
-  vttFn("handel",{art:"erledigt"});
-  showMsg(`Handel abgeschlossen.${items.length?" Neu im Inventar: "+items.map(ivName).join(", ")+".":""}`);}
-document.addEventListener("click",e=>{
-  const b=e.target.closest&&e.target.closest("[data-hd]");if(!b||!vttHd)return;e.preventDefault();e.stopPropagation();
-  const a=b.dataset.hd;
-  if(a==="abbrechen"){vttFn("handel",{art:"abbrechen"});vttHdZu();showMsg("Handel abgebrochen.");return;}
-  if(a==="ok"){vttHdSenden(!vttHd.okS);return;}
-  if(a==="wahl"){vttHdWahl=!vttHdWahl;vttHdZeigen();return;}
-  if(a==="raus"){vttHdAng.items.splice(+b.dataset.i,1);vttHdZeigen();vttHdSenden();return;}
-  if(a==="rein"){const it=(cur.inv||[]).find(i=>i.id===b.dataset.id);if(!it)return;
-    const da=vttHdAng.items.find(x=>x.inv===it.id);
-    if(da&&!ivMe(it)){da.q++;da.code="";}
-    else vttHdAng.items.push({inv:it.id,n:ivName(it),k:it.k,q:ivMe(it)?1:1,fx:it.fx||"",pr:num(it.pr)||0,code:""});
-    vttHdZeigen();vttHdSenden();return;}
-  if(a==="m+"||a==="m-"){const k=b.dataset.k,p=purse();const v=(vttHdAng.muenzen[k]||0)+(a==="m+"?1:-1);vttHdAng.muenzen[k]=Math.max(0,Math.min(p[k],v));vttHdZeigen();vttHdSenden();return;}
-},true);
+setInterval(()=>{vttPostPruefen();vttTresenPruefen();},20000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){setTimeout(vttPostPruefen,800);setTimeout(vttTresenPruefen,1200);}});
+setTimeout(vttPostPruefen,3000);setTimeout(()=>vttTresenPruefen(),4500);
+/* ---------- Tresen: gemeinsamer Handel der Gruppe im VTT ----------
+   Ist im VTT der Markt offen, gibt es bei Items und im Geldsack „Zum Handeln“: Das Item bzw. die Münzen gehen aus
+   dem Inventar auf den Tresen. Alles Weitere passiert im VTT (zurücknehmen, nach dem Handschlag Waren nehmen);
+   was zurückkommt oder gekauft wurde, landet von selbst wieder im Inventar. */
+let vttTresenOffen=false,vttTresenT=0;
+async function vttTresenPruefen(){
+  if(!vttInfo()){vttTresenOffen=false;return;}
+  const r=await vttFn("tresen",{art:"holen"});const vorher=vttTresenOffen;vttTresenOffen=!!(r&&r.ok&&r.tresen&&r.tresen.offen);
+  if(vorher!==vttTresenOffen){if(ivDlgId)ivDlgRender();try{const b=$("#mtresen");if(b)b.hidden=!vttTresenOffen;}catch(e){}}
+  clearTimeout(vttTresenT);if(vttTresenOffen)vttTresenT=setTimeout(()=>{vttPostPruefen();vttTresenPruefen();},5000);}
+async function vttZumTresen(it,n){
+  const code=await ivEncode({i:[Object.assign({},it,ivMe(it)?{}:{q:n})]});
+  const pr=Math.round((num(it.pr)||0)*(ivMe(it)?1:n));
+  const r=await vttFn("tresen",{art:"geben",code,n:ivName(it),k:it.k,q:ivMe(it)?1:n,pr,name:(cur&&cur.name)||""});
+  if(!r||!r.ok){showMsg(r&&r.grund==="zu"?"Der Markt ist gerade zu.":"Ging nicht auf den Tresen.");return;}
+  if(ivMe(it)||ivQ(it)<=n)ivRemove(it);else it.q=ivQ(it)-n;
+  queueSave(cur);ivSheetClose();ivDlgClose&&ivDlgClose();ivRender();
+  showMsg(`${n>1?n+" × ":""}${ivName(it)} liegt auf dem Tresen.`);}
+let vttTresenGabe=null;
 async function vttAufheben(){
   const r=await vttFn("beuteNahe",{});
   if(!r||!r.ok){showMsg(r&&r.grund==="keine Figur"?"Deine Figur steht gerade auf keinem Brett.":"Der Spieltisch ist gerade nicht erreichbar.");return;}
@@ -2151,6 +2113,14 @@ document.addEventListener("click",async e=>{
     showMsg(p.art==="geben"?`Abgelehnt. Es geht zurück an ${p.von}.`:p.art==="zurueck"?"Weggeworfen.":"Abgelehnt.");return;}
   const a=b.dataset.ivtisch;
   if(a==="aufheben"){vttAufheben();return;}
+  if(a==="tresen"){const id=b.closest("[data-ivid]")&&b.closest("[data-ivid]").dataset.ivid,it=(cur.inv||[]).find(x=>x.id===id);if(!it)return;
+    if(ivMe(it)||ivQ(it)<=1){vttZumTresen(it,1);return;}
+    vttTresenGabe={it,n:ivQ(it)};const zeig=()=>{const el=$("#ivsheet .ivgn");if(el)el.textContent=vttTresenGabe.n;};
+    ivSheet(`<div class="zdh"><h3>${esc(ivName(it))} zum Handeln</h3><button class="ivx" data-iv="shx" aria-label="Schließen">${IV_X}</button></div>
+    <div class="ivgive"><span>Wie viele?</span><div class="ivstep"><button data-ivtisch="tn" data-d="-1" aria-label="weniger">−</button><b class="ivgn">${ivQ(it)}</b><button data-ivtisch="tn" data-d="1" aria-label="mehr">+</button></div></div>
+    <div class="row-actions"><button class="btn small" data-iv="shx">Abbrechen</button><button class="btn small pri" data-ivtisch="tgo">Auf den Tresen</button></div>`);return;}
+  if(a==="tn"&&vttTresenGabe){vttTresenGabe.n=Math.max(1,Math.min(ivQ(vttTresenGabe.it),vttTresenGabe.n+(+b.dataset.d)));const el=$("#ivsheet .ivgn");if(el)el.textContent=vttTresenGabe.n;return;}
+  if(a==="tgo"&&vttTresenGabe){const g=vttTresenGabe;vttTresenGabe=null;vttZumTresen(g.it,g.n);return;}
   if(a==="nimm"){const x=vttBeuteListe[+b.dataset.i];if(x)vttNimm(x);return;}
   if(a==="zeigen"){const id=b.closest("[data-ivid]")&&b.closest("[data-ivid]").dataset.ivid,it=(cur.inv||[]).find(x=>x.id===id);if(!it)return;
     const img=ivImg(it),u=img&&img.pre?ivMaskURL(img.pre):pxMaskURL(img),cat=ivCat(it.k);
@@ -6283,7 +6253,7 @@ function mBuild(){
     <div class="msum"><div class="mcounts" id="mcounts"></div><div class="mtotal" id="mtotal"></div></div>
     <details class="mpanel"><summary>Betrag auf einmal</summary>
       <div class="mamt">${COINS.map(c=>`<label class="fld"><span class="lab">${c.name}</span><input type="number" inputmode="numeric" min="0" id="ma-${c.k}" placeholder="0"></label>`).join("")}</div>
-      <div class="row-actions"><button class="btn small pri" id="mpayin">Einzahlen</button><button class="btn small" id="mpayout">Bezahlen</button><button class="btn small" id="mtidy">Zusammenlegen</button></div>
+      <div class="row-actions"><button class="btn small pri" id="mpayin">Einzahlen</button><button class="btn small" id="mpayout">Bezahlen</button><button class="btn small" id="mtidy">Zusammenlegen</button><button class="btn small pri" id="mtresen" hidden>Zum Handeln</button></div>
       <p class="note">Bezahlen nimmt genau die eingetragenen Münzen, gewechselt wird nicht automatisch. Zusammenlegen tauscht Kleingeld in größere Münzen.</p></details>
     <details class="mpanel"><summary>Wechselkurse</summary>
       <div class="mrates">1 Goldfalke = <input type="number" inputmode="numeric" id="mr-0"> Trionthaler<br>1 Trionthaler = <input type="number" inputmode="numeric" id="mr-1"> Kupferlinge<br>1 Kupferling = <input type="number" inputmode="numeric" id="mr-2"> Muena</div>
@@ -6298,6 +6268,7 @@ function mOpen(){histOpen();
   if(!ms)mBuild();
   ms.el.querySelector(".ovsub").textContent=cur&&cur.name?cur.name:"Aborea";
   purse();ms.el.hidden=false;document.documentElement.style.overflow="hidden";
+  {const b=ms.el.querySelector("#mtresen");if(b){b.hidden=!vttTresenOffen;if(vttTresenOffen){const d=b.closest("details");if(d)d.open=true;}}}
   mUndo=[];mResize();mUI();mLoop();
 }
 function mClose(){if(!ms)return;histClose();ms.el.hidden=true;document.documentElement.style.overflow="";cancelAnimationFrame(ms.raf);ms.raf=0;if(ms.drag){clearTimeout(ms.drag.hold);ms.drag=null;}ms.flo=[];renderAll();}
@@ -6521,6 +6492,12 @@ document.addEventListener("click",e=>{
     clear();return;}
   if(b.id==="mpayout"){if(!amts.some(Boolean)){mToast("Erst oben einen Betrag eintragen.");return;}if(payCoins(amts))clear();return;}
   if(b.id==="mtidy"){tidy();mDraw();return;}
+  if(b.id==="mtresen"){if(!amts.some(Boolean)){mToast("Erst oben einen Betrag eintragen.");return;}
+    const p=purse(),miss=COINS.filter((c,i)=>amts[i]>p[c.k]);if(miss.length){mToast(`Nicht genug ${miss.map(c=>COIN_PL[c.k]).join(" und ")} im Sack.`);return;}
+    const m={};COINS.forEach((c,i)=>m[c.k]=amts[i]);
+    vttFn("tresen",{art:"geben",muenzen:m,name:(cur&&cur.name)||""}).then(r=>{
+      if(!r||!r.ok){mToast(r&&r.grund==="zu"?"Der Markt ist gerade zu.":"Ging nicht auf den Tresen.");return;}
+      if(payCoins(amts)){clear();mToast("Die Münzen liegen auf dem Tresen.");}});return;}
 });
 document.addEventListener("input",e=>{
   if(!ms||ms.el.hidden||!/^mr-\d$/.test(e.target.id))return;
@@ -7268,7 +7245,7 @@ function ivActs(it){
   if(me||ivQ(it)>1)A.push(`<button class="btn small" data-iv="cut">Teilen</button>`);
   if(ivMates(it).length)A.push(`<button class="btn small" data-iv="merge">Zusammenlegen</button>`);
   return `<div class="ivacts" data-ivid="${it.id}"><div class="ivrow">${A.join("")}${me?"":`<div class="ivstep" aria-label="Anzahl"><button data-iv="q-" aria-label="eins weniger">−</button><b>${ivQ(it)}</b><button data-iv="q+" aria-label="eins mehr">+</button></div>`}</div>
-  <div class="ivrow sub">${vttInfo()?`<button class="btn small" data-ivtisch="zeigen">Am Tisch zeigen</button>`:""}<button class="btn small" data-iv="give">Weitergeben</button><button class="btn small" data-iv="edit">Bearbeiten</button><button class="btn small danger" data-iv="del">${ivDelSure===it.id?"Wirklich löschen?":"Löschen"}</button></div>${st?`<p class="hint ivst">${esc(st)}</p>`:""}</div>`;}
+  <div class="ivrow sub">${vttTresenOffen?`<button class="btn small pri" data-ivtisch="tresen">Zum Handeln</button>`:""}${vttInfo()?`<button class="btn small" data-ivtisch="zeigen">Am Tisch zeigen</button>`:""}<button class="btn small" data-iv="give">Weitergeben</button><button class="btn small" data-iv="edit">Bearbeiten</button><button class="btn small danger" data-iv="del">${ivDelSure===it.id?"Wirklich löschen?":"Löschen"}</button></div>${st?`<p class="hint ivst">${esc(st)}</p>`:""}</div>`;}
 
 /* Teilen und Zusammenlegen: Seil abschneiden, Mehl abwiegen, Pfeile aufteilen. Tränke bleiben ganz. */
 function ivKindKey(x){const o=ivClean(x);delete o.q;if(o.me){delete o.me.v;delete o.pr;}return JSON.stringify(o);}
