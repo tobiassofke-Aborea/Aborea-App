@@ -1075,8 +1075,14 @@ async function rmLoad(id, file) {
     commit(); renderPins(); renderSheet(); toast('Regionalkarte gespeichert');
   } catch (e) { toast('Das Bild konnte nicht geladen werden.', 4000); }
 }
-/* Betrachter: ganzes Fenster, ziehen, zoomen (Mausrad, zwei Finger, Doppeltippen) */
-let rmv = null;
+/* Betrachter: ganzes Fenster, ziehen, zoomen (Mausrad, zwei Finger, Doppeltippen).
+   Öffnet sich als Kreis von der angetippten Stelle aus und schließt sich wieder dorthin.
+   Über den Rand hinaus gibt das Bild gedämpft nach und federt beim Loslassen zurück. */
+let rmv = null, rmPt = null;
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.addEventListener('pointerdown', e => { rmPt = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true);
+const rmCircle = (p, r) => `circle(${r}px at ${p.x}px ${p.y}px)`;
+const rmFar = p => Math.hypot(Math.max(p.x, innerWidth - p.x), Math.max(p.y, innerHeight - p.y));
 async function rmOpen(it) {
   const u = await rmUrl(it.rmap.k).catch(() => null);
   if (!u) { toast('Das Bild ist auf diesem Gerät nicht vorhanden. Lade es neu.', 5000); return; }
@@ -1086,25 +1092,42 @@ async function rmOpen(it) {
   const img = el.querySelector('img'), stage = el.querySelector('.rmstage');
   rmv = { el, img, stage, s: 1, x: 0, y: 0, min: 1, w: it.rmap.w, h: it.rmap.h, ptr: new Map(), last: 0 };
   img.onload = () => { rmv.w = img.naturalWidth; rmv.h = img.naturalHeight; rmFit(); };
-  img.src = u; el.classList.add('open');
-  el.querySelector('[data-rmx]').onclick = rmClose;
+  img.src = u; el.classList.add('open'); el._tok = (el._tok || 0) + 1;
+  rmv.o = rmPt && Date.now() - rmPt.t < 1500 ? { x: rmPt.x, y: rmPt.y } : { x: innerWidth / 2, y: innerHeight / 2 };
+  if (!calm() && el.animate) el.animate({ clipPath: [rmCircle(rmv.o, 0), rmCircle(rmv.o, rmFar(rmv.o))] }, { duration: 430, easing: 'cubic-bezier(.3,.6,.2,1)' });
+  el.querySelector('[data-rmx]').onclick = () => rmClose(true);
   el.querySelector('[data-rmed]').onclick = () => { rmClose(); select(it.id, 'mid'); };
-  stage.onwheel = e => { e.preventDefault(); const r = stage.getBoundingClientRect(); rmZoom(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.0015)); };
-  stage.onpointerdown = e => { stage.setPointerCapture(e.pointerId); rmv.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    const now = Date.now(); if (rmv.ptr.size === 1 && now - rmv.last < 300) { const r = stage.getBoundingClientRect(); rmToggle(e.clientX - r.left, e.clientY - r.top); } rmv.last = now; };
+  stage.onwheel = e => { e.preventDefault(); rmStill(); const r = stage.getBoundingClientRect(); rmZoom(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.0015)); clearTimeout(rmv.wt); rmv.wt = setTimeout(rmSettle, 220); };
+  stage.onpointerdown = e => { stage.setPointerCapture(e.pointerId); rmv.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); rmStill();
+    const now = Date.now(); if (rmv.ptr.size === 1 && now - rmv.last < 300) { const r = stage.getBoundingClientRect(); rmAnim(() => rmToggle(e.clientX - r.left, e.clientY - r.top)); } rmv.last = now; rmv.rx = rmv.x; rmv.ry = rmv.y; };
   stage.onpointermove = e => { const p = rmv.ptr.get(e.pointerId); if (!p) return; const r = stage.getBoundingClientRect();
-    if (rmv.ptr.size === 1) { rmv.x += e.clientX - p.x; rmv.y += e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; rmApply(); return; }
+    if (rmv.ptr.size === 1) { rmv.rx += e.clientX - p.x; rmv.ry += e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+      const b = rmBounds(); rmv.x = rmRub(rmv.rx, b.x, r.width); rmv.y = rmRub(rmv.ry, b.y, r.height); rmApply(); return; }
     const [a, b] = [...rmv.ptr.values()], d0 = Math.hypot(a.x - b.x, a.y - b.y); p.x = e.clientX; p.y = e.clientY;
     const [c, d] = [...rmv.ptr.values()], d1 = Math.hypot(c.x - d.x, c.y - d.y);
     if (d0 > 0) rmZoom((c.x + d.x) / 2 - r.left, (c.y + d.y) / 2 - r.top, d1 / d0); };
-  stage.onpointerup = stage.onpointercancel = e => rmv.ptr.delete(e.pointerId);
+  stage.onpointerup = stage.onpointercancel = e => { rmv.ptr.delete(e.pointerId); rmv.rx = rmv.x; rmv.ry = rmv.y; if (!rmv.ptr.size) rmSettle(); };
 }
+/* Erlaubter Bereich: größer als das Fenster = bis an die Kante schieben, kleiner = mittig */
+function rmBounds() { const r = rmv.stage.getBoundingClientRect(), iw = rmv.w * rmv.s, ih = rmv.h * rmv.s;
+  return { x: iw > r.width ? [r.width - iw, 0] : [(r.width - iw) / 2, (r.width - iw) / 2], y: ih > r.height ? [r.height - ih, 0] : [(r.height - ih) / 2, (r.height - ih) / 2] }; }
+const rmBand = (d, dim) => (1 - 1 / (d * 0.55 / dim + 1)) * dim;
+const rmRub = (v, [lo, hi], dim) => v < lo ? lo - rmBand(lo - v, dim) : v > hi ? hi + rmBand(v - hi, dim) : v;
+function rmAnim(fn) { if (calm()) { fn(); return; } rmv.img.style.transition = 'transform .4s cubic-bezier(.2,.9,.3,1)'; fn(); clearTimeout(rmv.at); rmv.at = setTimeout(() => { if (rmv) rmv.img.style.transition = ''; }, 420); }
+function rmStill() { if (!rmv) return; clearTimeout(rmv.at); clearTimeout(rmv.wt); rmv.img.style.transition = ''; }
+function rmSettle() { if (!rmv || rmv.ptr.size) return; if (rmv.s < rmv.min) { rmAnim(rmFit); return; }
+  const b = rmBounds(), x = clamp(rmv.x, b.x[0], b.x[1]), y = clamp(rmv.y, b.y[0], b.y[1]);
+  if (Math.abs(x - rmv.x) < 0.5 && Math.abs(y - rmv.y) < 0.5) return; rmAnim(() => { rmv.x = rmv.rx = x; rmv.y = rmv.ry = y; rmApply(); }); }
 function rmFit() { const r = rmv.stage.getBoundingClientRect(); rmv.min = Math.min(r.width / rmv.w, r.height / rmv.h); rmv.s = rmv.min; rmv.x = (r.width - rmv.w * rmv.s) / 2; rmv.y = (r.height - rmv.h * rmv.s) / 2; rmApply(); }
 function rmZoom(px, py, f) { const s = clamp(rmv.s * f, rmv.min * 0.8, Math.max(rmv.min * 12, 3)); rmv.x = px - (px - rmv.x) * s / rmv.s; rmv.y = py - (py - rmv.y) * s / rmv.s; rmv.s = s; rmApply(); }
 function rmToggle(px, py) { if (rmv.s > rmv.min * 1.3) rmFit(); else rmZoom(px, py, Math.max(2.5, 1 / rmv.min) * rmv.min / rmv.s); }
 function rmApply() { rmv.img.style.width = rmv.w + 'px'; rmv.img.style.height = rmv.h + 'px'; rmv.img.style.transform = `translate(${rmv.x}px,${rmv.y}px) scale(${rmv.s})`; }
-function rmClose() { const el = $('#rmview'); if (el) { el.classList.remove('open'); el.innerHTML = ''; } rmv = null; }
-window.addEventListener('keydown', e => { if (rmv && e.key === 'Escape') { e.stopPropagation(); rmClose(); } }, true);
+function rmClose(anim) { const el = $('#rmview'), o = rmv && rmv.o; rmStill(); rmv = null; if (!el) return;
+  const end = () => { el.classList.remove('open'); el.innerHTML = ''; };
+  if (!anim || !o || calm() || !el.animate) { end(); return; }
+  const tok = el._tok, an = el.animate({ clipPath: [rmCircle(o, rmFar(o)), rmCircle(o, 0)] }, { duration: 320, easing: 'cubic-bezier(.5,0,.75,.4)', fill: 'forwards' });
+  an.onfinish = () => { if (el._tok === tok) end(); an.cancel(); }; }
+window.addEventListener('keydown', e => { if (rmv && e.key === 'Escape') { e.stopPropagation(); rmClose(true); } }, true);
 window.addEventListener('resize', () => { if (rmv) rmFit(); });
 /* Bilder, auf die kein Ort mehr zeigt, nach einer Weile aufräumen (Widerrufen bleibt bis dahin möglich) */
 setTimeout(async () => { try { const used = new Set(state.items.filter(i => i.rmap).map(i => i.rmap.k)); const d = lsGet(LS_DRAFT); if (d && d.data) d.data.items.forEach(i => i.rmap && used.add(i.rmap.k)); embedded.items.forEach(i => i.rmap && used.add(i.rmap.k));

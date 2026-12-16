@@ -661,9 +661,9 @@ body.kampf .wrap{padding-bottom:250px}
 .mini .lpmp button{min-width:44px;height:100%;padding:0 8px;font-size:.92rem;line-height:1;display:grid;place-items:center;font-variant-numeric:tabular-nums}
 .mini .a.sw{height:48px;min-width:68px;align-content:center}
 .mini .a.sw svg{width:22px;height:22px}
-#ovmenu{position:fixed;z-index:12;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:6px;display:grid;gap:2px;min-width:210px;animation:menuin .14s ease-out}
-@keyframes menuin{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){#ovmenu{animation:none}}
+#ovmenu{position:fixed;z-index:12;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:6px;display:grid;gap:2px;min-width:210px;transform-origin:var(--mo,top right);animation:menuin .2s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes menuin{from{transform:scale(.86);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#ovmenu,#ovmenu button{animation:none!important}}
 #ovmenu button{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border:0;border-radius:8px;background:none;cursor:pointer;font-weight:700;font-size:1rem;color:var(--ink);text-align:left}
 #ovmenu button svg{color:var(--accent);flex:none}
 #ovmenu button.on{background:color-mix(in srgb,var(--accent) 12%,transparent)}
@@ -1078,7 +1078,7 @@ body.invon #roll{z-index:46}
 .ivx{border:0;background:none;color:inherit;width:36px;height:36px;display:grid;place-items:center;cursor:pointer;border-radius:8px}
 .ivdlgbox{position:relative;display:grid;gap:14px;justify-items:center;max-height:100%;overflow-y:auto;padding:6px 4px}
 .ivdlgbox>.ivx{position:absolute;right:0;top:0;z-index:2;background:rgba(0,0,0,.35);color:#fff;border-radius:50%}
-.ivdlgbox .ivacts{width:min(420px,92vw);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.ivdlgbox .ivacts{width:min(420px,92vw);max-width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
 .ivsbox,.ivedbox,.ivpxbox{width:100%;max-width:440px;max-height:100%;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .ivmodal.wide .ivsbox{max-width:560px}
 .ivsbox .zdh,.ivedbox .zdh,.ivpxbox .zdh{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -1367,6 +1367,58 @@ body.hasbg:is([data-mat="milch"],[data-mat="glas"]) .ivswnav span{-webkit-backdr
 .ivpick.on .ivchk{background:var(--accent);border-color:var(--accent);color:#fff}
 .ivpcard{flex:none}
 /* ==INV-CSS-END== */
+/* ==UX-CSS-START== */
+/* Feinschliff Bewegung und Bedienung (Pill gleitet, Halten zum Löschen, Bestätigungs-Puls, Gerüst beim Laden …).
+   Alles legt sich nur über die bestehende Gestaltung. Bei „Bewegung reduzieren“ fällt die Bewegung weg. */
+/* Umschalter: die Markierung gleitet zum gewählten Feld */
+.seg{position:relative}
+.seg>*{position:relative;z-index:1}
+.uxpill{position:absolute;z-index:0;pointer-events:none;border-radius:8px}
+.seg.uxglide>.on{background:transparent!important;box-shadow:none!important}
+/* Reiter oben: der Strich unter dem aktiven Reiter gleitet mit */
+nav .in{position:relative}
+.uxnavi{position:absolute;left:0;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--accent);pointer-events:none;transition:transform .36s cubic-bezier(.3,1.2,.45,1),width .36s cubic-bezier(.3,1.2,.45,1),opacity .2s}
+nav .in.uxni>button[aria-selected=true]{border-bottom-color:transparent}
+/* Menü: Einträge kommen kurz nacheinander */
+#ovmenu button{animation:uxitem .22s cubic-bezier(.2,.8,.2,1) both}
+#ovmenu button:nth-child(2){animation-delay:.025s}#ovmenu button:nth-child(3){animation-delay:.05s}#ovmenu button:nth-child(4){animation-delay:.075s}
+#ovmenu button:nth-child(5){animation-delay:.1s}#ovmenu button:nth-child(6){animation-delay:.125s}#ovmenu button:nth-child(n+7){animation-delay:.15s}
+@keyframes uxitem{from{opacity:0;transform:translateY(-5px)}}
+/* Halten zum Löschen */
+:is([data-iv="del"],[data-wd="del"],[data-kd="del"],[data-fg="del"],#delc){position:relative;overflow:hidden;isolation:isolate;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+.uxfill{position:absolute;inset:0;z-index:-1;background:rgba(0,0,0,.3);transform:scaleX(0);transform-origin:left center;pointer-events:none}
+.uxtip{position:fixed;z-index:95;transform:translate(-50%,-100%);background:var(--ink);color:var(--bg);font-size:.86rem;font-weight:600;line-height:1.2;padding:7px 11px;border-radius:9px;pointer-events:none;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.25);animation:uxtip 1.7s ease-out both}
+.uxtip.below{transform:translate(-50%,0);animation-name:uxtipb}
+@keyframes uxtip{0%{opacity:0;transform:translate(-50%,-70%)}12%,78%{opacity:1;transform:translate(-50%,-100%)}100%{opacity:0;transform:translate(-50%,-100%)}}
+@keyframes uxtipb{0%{opacity:0;transform:translate(-50%,-30%)}12%,78%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
+/* Bestätigen: Puls, Wackeln der Zahl, Aufleuchten, Symbolwechsel mit Unschärfe */
+@keyframes uxpulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}100%{box-shadow:0 0 0 11px color-mix(in srgb,var(--accent) 0%,transparent)}}
+.uxpulse{animation:uxpulse .6s ease-out}
+@keyframes uxbump{35%{transform:scale(1.22)}}
+.uxbump{animation:uxbump .3s ease-out}
+@keyframes uxflash{0%{background:color-mix(in srgb,var(--accent) 24%,transparent)}100%{background:transparent}}
+.uxflash{animation:uxflash 1s ease-out;border-radius:6px}
+@keyframes uxswap{from{opacity:0;filter:blur(5px);transform:scale(.5)}to{opacity:1;filter:none;transform:none}}
+.uxswap{display:inline-block;animation:uxswap .28s cubic-bezier(.2,.9,.3,1.25)}
+/* Sofortige Rückmeldung beim Drücken, ohne Doppeltipp-Verzögerung */
+button,label.btn{touch-action:manipulation}
+:is(.chip,.seg>button,.dslot,.ivpick,.ivkrow,.ivstep button){transition:transform .12s ease-out}
+:is(.chip,.seg>button,.dslot,.ivpick,.ivkrow):active{transform:scale(.96)}
+.ivstep button:active{transform:scale(.88)}
+/* Trefferflächen mindestens 44 px */
+.ivx{width:44px;height:44px}
+.ivstep button{width:44px;height:44px}
+#roll .x{min-width:44px;min-height:44px}
+:where(.btn.small){position:relative}
+:where(.btn.small)::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
+/* Gerüst, solange Karte oder Spruchbuch laden */
+.uxskel{position:absolute;left:0;right:0;bottom:0;top:0;z-index:3;display:grid;align-content:start;gap:12px;padding:16px;background:var(--bg-solid,var(--bg));pointer-events:none;opacity:0;transition:opacity .25s ease}
+.uxskel.on{opacity:1}
+.uxskel i{display:block;height:var(--h,18px);width:var(--w,100%);border-radius:12px;background:linear-gradient(100deg,color-mix(in srgb,var(--ink) 6%,transparent) 30%,color-mix(in srgb,var(--ink) 13%,transparent) 50%,color-mix(in srgb,var(--ink) 6%,transparent) 70%) 0 0/300% 100%;animation:uxshim 1.3s linear infinite}
+.uxskel.map{align-content:stretch;grid-template-rows:1fr;padding:0}.uxskel.map i{height:auto;border-radius:0}
+@keyframes uxshim{from{background-position:100% 0}to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.uxnavi{transition:none}.uxpulse,.uxbump,.uxflash,.uxswap,#ovmenu button,.uxskel i{animation:none}:is(.chip,.seg>button,.dslot,.ivpick,.ivkrow,.ivstep button):active{transform:none}}
+/* ==UX-CSS-END== */
 </style>
 
 <header><div class="hbar">
@@ -6582,7 +6634,7 @@ document.addEventListener("pointerup",e=>{
 });
 let hbSwiped=0,lastHbTap=0;
 /* Version der Karten-Dateien, setzt tools/build.py; neue Version = neue Adresse, kein alter Zwischenspeicher */
-const MAP_V="d681cfd9";
+const MAP_V="58775e6e";
 /* ---------- Weltkarte (karte/index.html eingebettet) ----------
    Kopfzeile wie auf der Hauptseite, darunter die Karte. Die Karte wird erst beim ersten Öffnen geladen und bleibt
    danach geladen, damit Ausschnitt und Bearbeitung erhalten bleiben. Hell/dunkel folgt der App. */
@@ -6621,7 +6673,7 @@ html[data-mat="glas"] :is(#sheet,#banner,.pill,#hover-tip){text-shadow:0 0 1px v
 html[data-mat="glas"] :is(.btn.primary,.roundbtn.blue){text-shadow:none}`;
 function mapOpen(){
   if(!mapv)mapBuild();histOpen();
-  const f=$("#mapframe");if(!f.getAttribute("src"))f.setAttribute("src","karte/index.html?v="+MAP_V);
+  const f=$("#mapframe");if(!f.getAttribute("src")){uxSkel(f,"map");f.setAttribute("src","karte/index.html?v="+MAP_V);}
   $("#mapv .sbttl .s").textContent=cur&&cur.name?cur.name:"Aborea";
   mapv.hidden=false;document.documentElement.style.overflow="hidden";mapTheme();requestAnimationFrame(mapTheme);
 }
@@ -6745,7 +6797,7 @@ async function sbOpen(){
   if(sbCharId!==cur.id){
     sbCharId=cur.id;
     if(mode==="db"&&!spellDbStr)await loadSpellDb();
-    $("#sbframe").srcdoc=sbSource();
+    uxSkel($("#sbframe"),"list");$("#sbframe").srcdoc=sbSource();
   }
 }
 function sbClose(){if(!sbView)return;histClose();sbView.hidden=true;document.documentElement.style.overflow="";renderAll();}
@@ -7283,25 +7335,32 @@ function ivDlgOpen(id){ivDlgId=id;ivDelSure=null;ivDlgRender();}
 function ivDlgList(){const L=ivList().map(x=>x.id);return L.includes(ivDlgId)?L:[ivDlgId];}
 function ivDlgRender(dir){
   const it=(cur.inv||[]).find(x=>x.id===ivDlgId);if(!it){ivDlgClose();return;}
-  let el=$("#ivdlg");if(!el){el=document.createElement("div");el.id="ivdlg";el.className="ivmodal";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");document.body.appendChild(el);}
+  let el=$("#ivdlg");const fresh=!el;if(!el){el=document.createElement("div");el.id="ivdlg";el.className="ivmodal";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");document.body.appendChild(el);}
   el.setAttribute("aria-label",ivName(it));const L=ivDlgList(),n=L.length,i=L.indexOf(ivDlgId);
   el.innerHTML=`<div class="ivdlgbox"><button class="ivx" data-iv="dlgx" aria-label="Schließen">${IV_X}</button>
   <div class="ivsw" id="ivsw"><div class="ivswc${dir&&!calmMotion()?(dir>0?" inr":" inl"):""}">${ivCardHTML(it,"big")}</div></div>
   ${n>1?`<div class="ivswnav"><button class="btn small" data-iv="swprev" aria-label="Vorige Karte">‹</button><span>${i+1} von ${n}</span><button class="btn small" data-iv="swnext" aria-label="Nächste Karte">›</button></div>`:""}${ivActs(it)}</div>`;
-  if(n>1)ivSwBind();}
+  ivSwBind(n>1);if(fresh)uxDlgIn(el);}
 function ivSwGo(d){const L=ivDlgList();if(L.length<2)return;const i=L.indexOf(ivDlgId);ivDlgId=L[(i+d+L.length)%L.length];ivDelSure=null;ivDlgRender(d);buzz(6);}
-function ivSwBind(){
+/* Mehrere Karten: Wischen blättert, die Karte kippt mit dem Schwung des Fingers (nicht mit dem Weg).
+   Nur eine Karte: sie gibt gedämpft nach und federt zurück, damit klar ist, dass hier Schluss ist. */
+function ivSwBind(multi){
   const w=$("#ivsw"),c=w&&w.firstElementChild;if(!c)return;let g=null;
-  w.addEventListener("pointerdown",e=>{if(e.button>0||e.target.closest("button,a,input"))return;g={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),dx:0,on:false};});
-  w.addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;g.dx=e.clientX-g.x;const dy=e.clientY-g.y;
-    if(!g.on){if(Math.abs(g.dx)<8)return;if(Math.abs(dy)>Math.abs(g.dx)){g=null;return;}g.on=true;try{w.setPointerCapture(e.pointerId);}catch(x){}c.style.transition="none";}
-    e.preventDefault();c.style.transform=`translateX(${g.dx}px) rotate(${(g.dx*.04).toFixed(2)}deg)`;});
-  const up=e=>{if(!g||e.pointerId!==g.id)return;const G=g;g=null;if(!G.on)return;c.style.transition="";
+  const calm=calmMotion(),rub=d=>{const D=w.clientWidth||320;return Math.sign(d)*(1-1/(Math.abs(d)*.55/D+1))*D;};
+  const paint=()=>{if(!g||!g.on)return;if(performance.now()-g.lt>50)g.v*=.82;
+    const want=calm?0:Math.max(-12,Math.min(12,g.v*(multi?9:4)));g.r+=(want-g.r)*.3;
+    c.style.transform=`translateX(${g.vx.toFixed(1)}px) rotate(${g.r.toFixed(2)}deg)`;g.raf=requestAnimationFrame(paint);};
+  w.addEventListener("pointerdown",e=>{if(e.button>0||e.target.closest("button,a,input"))return;const now=performance.now();g={id:e.pointerId,x:e.clientX,y:e.clientY,t:now,lt:now,dx:0,vx:0,v:0,r:0,on:false};});
+  w.addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;const nx=e.clientX-g.x,dy=e.clientY-g.y;
+    if(!g.on){if(Math.abs(nx)<8)return;if(Math.abs(dy)>Math.abs(nx)){g=null;return;}g.on=true;try{w.setPointerCapture(e.pointerId);}catch(x){}
+      if(c.getAnimations)c.getAnimations().forEach(a=>a.cancel());c.style.transition="none";g.raf=requestAnimationFrame(paint);}
+    e.preventDefault();const now=performance.now(),dt=Math.max(8,now-g.lt);g.v=g.v*.5+((nx-g.dx)/dt)*.5;g.dx=nx;g.lt=now;g.vx=multi?nx:rub(nx);});
+  const up=e=>{if(!g||e.pointerId!==g.id)return;const G=g;g=null;cancelAnimationFrame(G.raf);if(!G.on)return;
     const v=Math.abs(G.dx)/Math.max(1,performance.now()-G.t);
-    if(e.type!=="pointercancel"&&(Math.abs(G.dx)>70||(v>.5&&Math.abs(G.dx)>30))){const d=G.dx<0?1:-1;c.style.transform=`translateX(${d>0?-120:120}%) rotate(${d>0?-12:12}deg)`;c.style.opacity="0";setTimeout(()=>ivSwGo(d),calmMotion()?0:170);}
-    else c.style.transform="";};
+    if(multi&&e.type!=="pointercancel"&&(Math.abs(G.dx)>70||(v>.5&&Math.abs(G.dx)>30))){const d=G.dx<0?1:-1;c.style.transition="";c.style.transform=`translateX(${d>0?-120:120}%) rotate(${calm?0:(d>0?-12:12)}deg)`;c.style.opacity="0";setTimeout(()=>ivSwGo(d),calm?0:170);}
+    else{c.style.transition=calm?"":"transform .5s cubic-bezier(.18,1.5,.4,1)";c.style.transform="";setTimeout(()=>{if(c.isConnected&&!g)c.style.transition="";},520);}};
   w.addEventListener("pointerup",up);w.addEventListener("pointercancel",up);}
-function ivDlgClose(){ivDlgId=null;const el=$("#ivdlg");if(el)el.remove();}
+function ivDlgClose(){const id=ivDlgId;ivDlgId=null;const el=$("#ivdlg");if(el)uxDlgOut(el,id);}
 
 /* Hinzufügen: Code einfügen, QR scannen, selbst anlegen */
 function ivSheet(html,cls){ivSheetClose();const el=document.createElement("div");el.id="ivsheet";el.className="ivmodal"+(cls?" "+cls:"");el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.innerHTML=`<div class="ivsbox">${html}</div>`;document.body.appendChild(el);return el;}
@@ -7869,6 +7928,143 @@ if(IV_SL)setTimeout(fgOpen,50);
 /* Kategorien: mit dem Daumen wischen; am PC scrollt das Mausrad die Reihe seitlich */
 document.addEventListener("wheel",e=>{const c=e.target.closest&&e.target.closest("#ivcats");if(!c||Math.abs(e.deltaX)>Math.abs(e.deltaY)||c.scrollWidth<=c.clientWidth)return;e.preventDefault();c.scrollLeft+=e.deltaY;},{passive:false});
 /* ==INV-END== */
+/* ==UX-START== */
+/* Feinschliff für Bewegung und Bedienung. Legt sich nur über die App: ändert keine Daten und keine Abläufe.
+   Bei „Bewegung reduzieren“ (calmMotion) bleibt alles ruhig. */
+let uxPt=null;
+window.addEventListener("pointerdown",e=>{uxPt={x:e.clientX,y:e.clientY,t:performance.now(),el:e.target};},true);
+const uxRecent=ms=>uxPt&&performance.now()-uxPt.t<ms;
+
+/* Umschalter (.seg): die Markierung gleitet vom alten zum neuen Feld, mit leichtem Strecken in Laufrichtung */
+const uxSegSig=s=>s.className.replace(/\buxglide\b/g,"").trim()+"|"+(s.getAttribute("aria-label")||"")+"|"+s.querySelectorAll(":scope>button").length;
+const uxSegs=sig=>[...document.querySelectorAll(".seg")].filter(x=>uxSegSig(x)===sig);
+window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".seg>button");if(!b||calmMotion())return;
+  const s=b.parentElement,on=s.querySelector(":scope>.on");if(!on||on===b)return;
+  const sig=uxSegSig(s),idx=uxSegs(sig).indexOf(s),bi=[...s.querySelectorAll(":scope>button")].indexOf(b);
+  const rs=s.getBoundingClientRect(),r=on.getBoundingClientRect(),cs=getComputedStyle(on);
+  const f={x:r.left-rs.left-s.clientLeft,y:r.top-rs.top-s.clientTop,w:r.width,h:r.height,bg:cs.backgroundColor,sh:cs.boxShadow,br:cs.borderRadius};
+  requestAnimationFrame(()=>uxGlide(s.isConnected?s:uxSegs(sig)[idx],bi,f));},true);
+function uxGlide(s,bi,f){if(!s)return;const on=s.querySelectorAll(":scope>button")[bi];if(!on||!on.classList.contains("on"))return;
+  const rs=s.getBoundingClientRect(),r=on.getBoundingClientRect(),t={x:r.left-rs.left-s.clientLeft,y:r.top-rs.top-s.clientTop,w:r.width,h:r.height};
+  if(Math.abs(t.x-f.x)<1&&Math.abs(t.y-f.y)<1)return;
+  s.querySelectorAll(":scope>.uxpill").forEach(p=>p.remove());
+  const p=document.createElement("span");p.className="uxpill";p.setAttribute("aria-hidden","true");
+  Object.assign(p.style,{background:f.bg,boxShadow:f.sh,borderRadius:f.br});s.prepend(p);s.classList.add("uxglide");
+  const L=(a,b,k)=>a+(b-a)*k,fw=t.x>=f.x,le=L(f.x,t.x,fw?.25:.7),ri=L(f.x+f.w,t.x+t.w,fw?.7:.25);
+  const a=p.animate([{left:f.x+"px",top:f.y+"px",width:f.w+"px",height:f.h+"px"},
+    {left:le+"px",top:L(f.y,t.y,.5)+"px",width:(ri-le)+"px",height:L(f.h,t.h,.5)+"px",offset:.45},
+    {left:t.x+"px",top:t.y+"px",width:t.w+"px",height:t.h+"px"}],{duration:340,easing:"cubic-bezier(.35,0,.25,1)",fill:"forwards"});
+  const done=()=>{p.remove();if(!s.querySelector(":scope>.uxpill"))s.classList.remove("uxglide");};
+  a.onfinish=done;a.oncancel=done;setTimeout(done,700);}
+
+/* Reiter oben (App und Spruchbuch): ein Strich gleitet unter den aktiven Reiter */
+function uxNav(){document.querySelectorAll("nav .in").forEach(n=>{
+  const on=n.querySelector(':scope>button[aria-selected="true"]');let i=n.querySelector(":scope>.uxnavi");
+  if(!on||!on.offsetWidth){if(i)i.style.opacity="0";return;}
+  const fresh=!i;if(fresh){i=document.createElement("i");i.className="uxnavi";i.setAttribute("aria-hidden","true");n.appendChild(i);}
+  if(fresh||i.style.opacity==="0")i.style.transition="none";
+  i.style.width=on.offsetWidth+"px";i.style.transform=`translateX(${on.offsetLeft}px)`;i.style.opacity="1";n.classList.add("uxni");
+  if(i.style.transition==="none"){void i.offsetWidth;i.style.transition="";}});}
+let uxNavT;window.addEventListener("resize",()=>{clearTimeout(uxNavT);uxNavT=setTimeout(()=>{document.querySelectorAll(".uxnavi").forEach(i=>i.style.transition="none");uxNav();},80);});
+
+/* Overlays (Würfel, Geld, Karte, Spruchbuch, Inventar, Schmiede) öffnen als Kreis von der Stelle, die man angetippt hat.
+   Wechsel innerhalb der Overlays (Würfel ↔ Geld) bleiben wie sie sind. Menü: wächst aus dem angetippten Knopf. */
+const UX_OV=["table","money","mapv","spells","inv","forge"],UX_OVSEL=UX_OV.map(x=>"#"+x).join(",")+",.ivmodal";
+function uxReveal(el){if(calmMotion()||!el.animate||!uxRecent(1200)||(uxPt.el.closest&&uxPt.el.closest(UX_OVSEL)))return;
+  const p=uxPt,W=innerWidth,H=innerHeight,R=Math.hypot(Math.max(p.x,W-p.x),Math.max(p.y,H-p.y));
+  el.animate({clipPath:[`circle(0px at ${p.x}px ${p.y}px)`,`circle(${R}px at ${p.x}px ${p.y}px)`]},{duration:430,easing:"cubic-bezier(.3,.6,.2,1)"});}
+function uxMenuOrigin(m){if(!uxRecent(800)){m.style.removeProperty("--mo");return;}const r=m.getBoundingClientRect();
+  m.style.setProperty("--mo",`${Math.round(uxPt.x-r.left)}px ${Math.round(uxPt.y-r.top)}px`);}
+new MutationObserver(R=>{let nav=false;for(const r of R){const el=r.target;
+  if(r.attributeName==="aria-selected"){if(el.closest&&el.closest("nav"))nav=true;continue;}
+  if(r.attributeName!=="hidden"||el.hidden||r.oldValue===null)continue;
+  if(el.id==="ovmenu")uxMenuOrigin(el);else if(UX_OV.includes(el.id)){uxReveal(el);nav=true;}}
+  if(nav)uxNav();}).observe(document.body,{subtree:true,attributes:true,attributeFilter:["hidden","aria-selected"],attributeOldValue:true});
+
+/* Item-Karte: zieht sich aus dem angetippten Feld auf, dann folgen Blätter-Leiste und Knöpfe; beim Schließen zurück ins Feld */
+let uxIvSrc=null;
+window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ivopen]");if(b)uxIvSrc={el:b,t:performance.now()};},true);
+const uxVis=el=>{if(!el||!el.isConnected)return null;const r=el.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth?r:null;};
+function uxFlip(from,to){const s=Math.max(.12,from.width/to.width),dx=from.left+from.width/2-(to.left+to.width/2),dy=from.top+from.height/2-(to.top+to.height/2);return `translate(${dx}px,${dy}px) scale(${s})`;}
+function uxDlgIn(el){if(calmMotion()||!el.animate)return;
+  const src=uxIvSrc&&performance.now()-uxIvSrc.t<1500?uxVis(uxIvSrc.el):null;uxIvSrc=null;
+  el.animate({opacity:[0,1]},{duration:180,easing:"ease-out"});
+  const card=el.querySelector(".ivswc"),to=card&&card.getBoundingClientRect();
+  if(card&&to.width)card.animate(src?[{transform:uxFlip(src,to),opacity:.5},{transform:"none",opacity:1}]:[{transform:"scale(.9)",opacity:0},{transform:"none",opacity:1}],{duration:340,easing:"cubic-bezier(.2,.9,.25,1.04)"});
+  [[".ivx",70],[".ivswnav",120],[".ivacts",170]].forEach(([q,d])=>{const x=el.querySelector(".ivdlgbox>"+q);
+    if(x)x.animate([{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}],{duration:240,delay:d,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"});});}
+function uxDlgOut(el,id){if(calmMotion()||!el.animate){el.remove();return;}
+  el.id="ivdlg-out";el.style.pointerEvents="none";el.removeAttribute("aria-modal");
+  const card=el.querySelector(".ivswc"),fr=card&&card.getBoundingClientRect(),dst=id?uxVis(document.querySelector(`#inv [data-ivopen="${CSS.escape(id)}"]`)):null;
+  el.querySelectorAll(".ivdlgbox>:not(#ivsw)").forEach(x=>x.animate({opacity:[1,0]},{duration:110,fill:"forwards"}));
+  const a=el.animate({opacity:[1,0]},{duration:dst?260:180,easing:dst?"cubic-bezier(.6,0,.8,.4)":"ease-in",fill:"forwards"});
+  if(card&&fr&&fr.width)card.animate(dst?[{transform:"none"},{transform:uxFlip(dst,fr)}]:[{transform:"none"},{transform:"scale(.92)"}],{duration:dst?260:180,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
+  a.onfinish=()=>el.remove();setTimeout(()=>el.remove(),500);}
+
+/* Katalog: Details klappen weich auf und zu */
+window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ivkopen]");if(!b||calmMotion())return;
+  const w=b.closest(".ivkat"),d=w&&w.querySelector(".ivkdet");if(!d||!d.animate)return;
+  const box=()=>{const c=getComputedStyle(d);return {pt:c.paddingTop,pb:c.paddingBottom};};
+  if(d.hidden){requestAnimationFrame(()=>{if(d.hidden)return;const h=d.offsetHeight,P=box();d.style.overflow="hidden";
+      d.animate([{height:"0px",paddingTop:"0px",paddingBottom:"0px",opacity:0},{height:h+"px",paddingTop:P.pt,paddingBottom:P.pb,opacity:1}],{duration:230,easing:"cubic-bezier(.2,.8,.2,1)"}).onfinish=()=>{d.style.overflow="";};});return;}
+  e.stopPropagation();const h=d.offsetHeight,P=box();d.style.overflow="hidden";
+  const a=d.animate([{height:h+"px",paddingTop:P.pt,paddingBottom:P.pb,opacity:1},{height:"0px",paddingTop:"0px",paddingBottom:"0px",opacity:0}],{duration:170,easing:"ease-in",fill:"forwards"});
+  a.onfinish=()=>{d.hidden=true;a.cancel();d.style.overflow="";b.setAttribute("aria-expanded","false");w.classList.remove("open");};},true);
+
+/* Bestätigen genau dort, wo sich etwas geändert hat: Puls, Zahl wippt, Statuszeile leuchtet, ✓ blendet weich über */
+function uxPulse(el,cls){if(!el||calmMotion())return;cls=cls||"uxpulse";el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);
+  el.addEventListener("animationend",()=>el.classList.remove(cls),{once:true});}
+function uxKatAdded(b){if(!b.isConnected)return;const calm=calmMotion();b.innerHTML=calm?"✓":'<span class="uxswap">✓</span>';uxPulse(b);
+  clearTimeout(b._uxT);b._uxT=setTimeout(()=>{if(b.isConnected)b.innerHTML=calm?"+":'<span class="uxswap">+</span>';},1100);}
+const uxIdSel=(q,id)=>document.querySelector(`.ivacts[data-ivid="${CSS.escape(id)}"] ${q}`);
+window.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;
+  const ka=t.closest(".ivkadd");if(ka){requestAnimationFrame(()=>uxKatAdded(ka));return;}
+  const pk=t.closest("[data-ivput]");if(pk){const id=pk.dataset.ivput;requestAnimationFrame(()=>{const n=document.querySelector(`[data-ivput="${CSS.escape(id)}"]`);if(!n)return;uxPulse(n);uxPulse(n.querySelector(".ivchk"),"uxswap");});return;}
+  const owner=t.closest(".ivacts[data-ivid]"),id=owner&&owner.dataset.ivid;if(!id)return;
+  if(t.closest('[data-iv="q+"],[data-iv="q-"]'))requestAnimationFrame(()=>uxPulse(uxIdSel(".ivstep b",id),"uxbump"));
+  else if(t.closest('[data-iv="eq"],[data-iv="uneq"],[data-iv="armon"],[data-iv="armoff"],[data-iv="fromweap"]'))requestAnimationFrame(()=>uxPulse(uxIdSel(".ivst",id),"uxflash"));},true);
+
+/* Löschen: gedrückt halten statt zweimal tippen. Ein kurzer Tipp zeigt nur den Hinweis.
+   Beim Loslassen nach dem Halten laufen die bestehenden zwei Klicks der App ab, die Löschlogik selbst bleibt unverändert.
+   Mit der Tastatur (Enter/Leertaste) bleibt die gewohnte Rückfrage „Wirklich löschen?“. */
+const UX_HOLD='[data-iv="del"],[data-wd="del"],[data-kd="del"],[data-fg="del"],#delc',UX_HOLD_MS=650;
+let uxH=null,uxEat=0,uxEatId=null;
+function uxTip(b,txt){document.querySelectorAll(".uxtip").forEach(x=>x.remove());const r=b.getBoundingClientRect(),el=document.createElement("div");
+  el.className="uxtip"+(r.top<60?" below":"");el.setAttribute("role","status");el.textContent=txt;
+  el.style.top=(r.top<60?r.bottom+8:r.top-8)+"px";document.body.appendChild(el);
+  const w=el.offsetWidth/2+8;el.style.left=Math.max(w,Math.min(innerWidth-w,r.left+r.width/2))+"px";setTimeout(()=>el.remove(),1800);}
+function uxHoldEnd(hint){if(!uxH)return;const H=uxH;uxH=null;clearTimeout(H.t);H.f.remove();if(hint&&H.b.isConnected)uxTip(H.b,"Zum Löschen gedrückt halten");}
+function uxHoldSel(b){if(b.id)return "#"+b.id;const k=["iv","wd","kd","fg"].find(x=>b.dataset[x]==="del"),r=b.parentElement&&b.parentElement.closest("[id]");return (r?"#"+r.id+" ":"")+`[data-${k}="del"]`;}
+const uxArmed=b=>/^\s*Wirklich/.test(b.textContent);
+function uxHoldFire(){if(!uxH)return;const b=uxH.b;uxEatId=uxH.id;uxEat=Infinity;uxHoldEnd(false);buzz(18);if(!b.isConnected)return;
+  const sel=uxHoldSel(b),armed=uxArmed(b);b.click();
+  if(!armed){const n=document.querySelector(sel);if(n&&uxArmed(n))n.click();}}
+window.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest(UX_HOLD);if(!b||e.button>0)return;uxHoldEnd(false);
+  const f=document.createElement("i");f.className="uxfill";f.setAttribute("aria-hidden","true");b.appendChild(f);
+  if(f.animate)f.animate([{transform:"scaleX(0)"},{transform:"scaleX(1)"}],{duration:UX_HOLD_MS,easing:"linear",fill:"forwards"});else f.style.transform="scaleX(1)";
+  uxH={b,f,id:e.pointerId,x:e.clientX,y:e.clientY,t:setTimeout(uxHoldFire,UX_HOLD_MS)};},true);
+/* Wegziehen bricht ab; der Klick, den das Loslassen woanders auslöst, wird geschluckt (sonst schließt z. B. das Fenster) */
+window.addEventListener("pointermove",e=>{if(uxH&&e.pointerId===uxH.id&&Math.hypot(e.clientX-uxH.x,e.clientY-uxH.y)>14){uxEatId=uxH.id;uxEat=Infinity;uxHoldEnd(false);}},true);
+const uxUp=e=>{if(e.pointerId===uxEatId){uxEat=performance.now();uxEatId=null;}if(uxH&&e.pointerId===uxH.id)uxHoldEnd(e.type==="pointerup");};
+window.addEventListener("pointerup",uxUp,true);window.addEventListener("pointercancel",uxUp,true);
+window.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest(UX_HOLD))e.preventDefault();},true);
+window.addEventListener("click",e=>{if(e.detail===0)return;   /* Tastatur und die Klicks nach dem Halten gehen durch */
+  if(performance.now()-uxEat<450){e.stopPropagation();e.preventDefault();return;}   /* der Klick, der beim Loslassen nach dem Halten entsteht */
+  if(e.target.closest&&e.target.closest(UX_HOLD)){e.stopPropagation();e.preventDefault();}},true);
+
+/* Gerüst, solange Weltkarte oder Spruchbuch laden: kurze Ladezeiten zeigen gar nichts, längere ein ruhiges Platzhalterbild */
+function uxSkel(frame,kind){if(!frame)return;const host=frame.parentElement;host.querySelectorAll(":scope>.uxskel").forEach(x=>x.remove());
+  const sk=document.createElement("div");sk.className="uxskel "+kind;sk.setAttribute("aria-hidden","true");
+  sk.innerHTML=kind==="map"?"<i></i>":'<i style="--w:55%;--h:22px"></i><i style="--w:35%;--h:14px"></i>'+'<i style="--h:86px"></i>'.repeat(5);
+  host.appendChild(sk);
+  const place=()=>{if(!sk.isConnected)return;const hd=host.querySelector(":scope>header");sk.style.top=Math.max(frame.offsetTop,hd?hd.offsetTop+hd.offsetHeight:0)+"px";};
+  requestAnimationFrame(place);setTimeout(place,60);
+  const on=setTimeout(()=>{place();sk.classList.add("on");},120);
+  const done=()=>{clearTimeout(on);sk.classList.remove("on");setTimeout(()=>sk.remove(),300);};
+  frame.addEventListener("load",done,{once:true});setTimeout(done,15000);}
+
+setTimeout(uxNav,0);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{document.querySelectorAll(".uxnavi").forEach(i=>i.style.transition="none");uxNav();});
+/* ==UX-END== */
 init();
 })();
 </script>
