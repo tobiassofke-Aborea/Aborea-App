@@ -1076,7 +1076,7 @@ body.invon #roll{z-index:46}
 #ivpx{z-index:44}
 #ivsheet{z-index:42}
 .ivx{border:0;background:none;color:inherit;width:36px;height:36px;display:grid;place-items:center;cursor:pointer;border-radius:8px}
-.ivdlgbox{position:relative;display:grid;gap:14px;justify-items:center;max-height:100%;overflow-y:auto;padding:6px 4px}
+.ivdlgbox{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;justify-items:center;max-height:100%;overflow-y:auto;padding:6px 4px}
 .ivdlgbox>.ivx{position:absolute;right:0;top:0;z-index:2;background:rgba(0,0,0,.35);color:#fff;border-radius:50%}
 .ivdlgbox .ivacts{width:min(420px,92vw);max-width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
 .ivsbox,.ivedbox,.ivpxbox{width:100%;max-width:440px;max-height:100%;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
@@ -1418,6 +1418,15 @@ button,label.btn{touch-action:manipulation}
 .uxskel.map{align-content:stretch;grid-template-rows:1fr;padding:0}.uxskel.map i{height:auto;border-radius:0}
 @keyframes uxshim{from{background-position:100% 0}to{background-position:0 0}}
 @media (prefers-reduced-motion:reduce){.uxnavi{transition:none}.uxpulse,.uxbump,.uxflash,.uxswap,#ovmenu button,.uxskel i{animation:none}:is(.chip,.seg>button,.dslot,.ivpick,.ivkrow,.ivstep button):active{transform:none}}
+/* Suchfeld mit Lupe und Kreuz */
+.uxsrch{position:relative;display:block}
+.uxsrch>svg{position:absolute;left:11px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.uxsrch>input{padding-left:36px!important;padding-right:42px!important}
+.uxsx{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;background:none;color:var(--muted);font-size:1.35rem;line-height:1;cursor:pointer;border-radius:50%}
+.uxsx:hover{color:var(--ink)}
+/* Rückgängig in der Meldung unten */
+#roll .uxundo{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--bg) 45%,transparent);background:none;color:var(--bg);font:inherit;font-weight:700;cursor:pointer}
+#roll .uxundo:active{background:color-mix(in srgb,var(--bg) 18%,transparent)}
 /* ==UX-CSS-END== */
 </style>
 
@@ -1922,7 +1931,7 @@ document.addEventListener("click",e=>{const t=e.target;
   const b=t.closest&&t.closest("[data-info]");if(b){e.preventDefault();e.stopPropagation();infoOpen(b.dataset.info);return;}
   const el=$("#infopop");if(el&&!el.hidden&&(t.id==="ipclose"||t===el)){e.stopPropagation();infoClose();}},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){const el=$("#infopop");if(el&&!el.hidden){e.stopPropagation();infoClose();}}},true);
-window.addEventListener("popstate",()=>{const el=$("#infopop");if(el&&!el.hidden){el.hidden=true;ipHist=false;}});
+window.addEventListener("popstate",()=>{const el=$("#infopop");if(el&&!el.hidden&&ipHist){el.hidden=true;ipHist=false;}});
 
 const ICON_HIST='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4"/><path d="M12 8v4.5l3 2"/></svg>';
 /* ---------- Würfel-Verlauf: die letzten Würfe pro Charakter ---------- */
@@ -1947,7 +1956,7 @@ document.addEventListener("click",e=>{const t=e.target;const b=t.closest&&t.clos
   if(t===el||(b&&b.id==="rhclose")){e.stopPropagation();rhClose();return;}
   if(b&&b.id==="rhclear"){e.stopPropagation();if(b.dataset.sure){rhList().length=0;if(cur)queueSave(cur);rhRender();}else{b.dataset.sure="1";b.textContent="Wirklich alles löschen? Nochmal tippen";}}},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){const el=$("#rhist");if(el&&!el.hidden){e.stopPropagation();rhClose();}}},true);
-window.addEventListener("popstate",()=>{const el=$("#rhist");if(el&&!el.hidden){el.hidden=true;rhHist=false;}});
+window.addEventListener("popstate",()=>{const el=$("#rhist");if(el&&!el.hidden&&rhHist){el.hidden=true;rhHist=false;}});
 
 /* ---------- VTT (Discord): App mit einem Code aus dem VTT verbinden ---------- */
 const VTT_FN="https://ryhlmebteibaotgyarpe.supabase.co/functions/v1/discord-token",VTT_LS="aborea-vtt";
@@ -5105,6 +5114,7 @@ let ovHist=false;
 function histOpen(){if(ovHist)return;try{history.pushState({aboreaOv:1},"");ovHist=true;}catch(e){}}
 function histClose(){if(!ovHist)return;ovHist=false;try{history.back();}catch(e){}}
 window.addEventListener("popstate",()=>{if(!ovHist)return;ovHist=false;
+  if(uxBackLayer())return;   /* Zurück schließt zuerst nur das oberste Fenster (Item-Karte, Menü, Rückfrage …) */
   if(cw)cwClose();
   {const ln=$("#learn");if(ln&&!ln.hidden)lnClose();}
   if(sbView&&!sbView.hidden)sbClose();if(ms&&!ms.el.hidden)mClose();if(tb&&!tb.el.hidden)tClose();if(mapv&&!mapv.hidden)mapClose();if(ivV&&!ivV.hidden)ivClose();});
@@ -7343,21 +7353,39 @@ function ivDlgRender(dir){
   ivSwBind(n>1);if(fresh)uxDlgIn(el);}
 function ivSwGo(d){const L=ivDlgList();if(L.length<2)return;const i=L.indexOf(ivDlgId);ivDlgId=L[(i+d+L.length)%L.length];ivDelSure=null;ivDlgRender(d);buzz(6);}
 /* Mehrere Karten: Wischen blättert, die Karte kippt mit dem Schwung des Fingers (nicht mit dem Weg).
-   Nur eine Karte: sie gibt gedämpft nach und federt zurück, damit klar ist, dass hier Schluss ist. */
+   Nur eine Karte: sie gibt gedämpft nach und federt zurück, damit klar ist, dass hier Schluss ist.
+   Nach unten wischen schließt die Karte, wie bei Fotos in anderen Apps (nur wenn das Fenster nicht selbst scrollt). */
 function ivSwBind(multi){
   const w=$("#ivsw"),c=w&&w.firstElementChild;if(!c)return;let g=null;
-  const calm=calmMotion(),rub=d=>{const D=w.clientWidth||320;return Math.sign(d)*(1-1/(Math.abs(d)*.55/D+1))*D;};
+  const box=w.closest(".ivdlgbox"),dlg=w.closest(".ivmodal"),scrolls=()=>box&&box.scrollHeight>box.clientHeight+1;
+  w.style.touchAction=scrolls()?"":"none";
+  const calm=calmMotion(),rub=(d,D)=>{D=D||w.clientWidth||320;return Math.sign(d)*(1-1/(Math.abs(d)*.55/D+1))*D;};
+  const rest=()=>box?[...box.children].filter(x=>x!==w&&!x.contains(w)):[];
   const paint=()=>{if(!g||!g.on)return;if(performance.now()-g.lt>50)g.v*=.82;
-    const want=calm?0:Math.max(-12,Math.min(12,g.v*(multi?9:4)));g.r+=(want-g.r)*.3;
-    c.style.transform=`translateX(${g.vx.toFixed(1)}px) rotate(${g.r.toFixed(2)}deg)`;g.raf=requestAnimationFrame(paint);};
-  w.addEventListener("pointerdown",e=>{if(e.button>0||e.target.closest("button,a,input"))return;const now=performance.now();g={id:e.pointerId,x:e.clientX,y:e.clientY,t:now,lt:now,dx:0,vx:0,v:0,r:0,on:false};});
-  w.addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;const nx=e.clientX-g.x,dy=e.clientY-g.y;
-    if(!g.on){if(Math.abs(nx)<8)return;if(Math.abs(dy)>Math.abs(nx)){g=null;return;}g.on=true;try{w.setPointerCapture(e.pointerId);}catch(x){}
+    if(g.ax==="y"){const p=Math.max(0,Math.min(1,g.vy/420));c.style.transform=`translateY(${g.vy.toFixed(1)}px) scale(${(1-p*.14).toFixed(3)})`;
+      rest().forEach(x=>x.style.opacity=String(Math.max(0,1-p*1.8)));if(dlg)dlg.style.backgroundColor=`color-mix(in srgb,${g.bg} ${Math.round((1-p)*100)}%,transparent)`;}
+    else{const want=calm?0:Math.max(-12,Math.min(12,g.v*(multi?9:4)));g.r+=(want-g.r)*.3;c.style.transform=`translateX(${g.vx.toFixed(1)}px) rotate(${g.r.toFixed(2)}deg)`;}
+    g.raf=requestAnimationFrame(paint);};
+  w.addEventListener("pointerdown",e=>{if(e.button>0||e.target.closest("button,a,input"))return;const now=performance.now();g={id:e.pointerId,x:e.clientX,y:e.clientY,t:now,lt:now,dx:0,dy:0,vx:0,vy:0,v:0,r:0,on:false,ax:""};});
+  w.addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;const nx=e.clientX-g.x,ny=e.clientY-g.y;
+    if(!g.on){if(Math.abs(nx)<8&&Math.abs(ny)<8)return;
+      if(Math.abs(ny)>Math.abs(nx)){if(ny<0||(box&&box.scrollTop>0)||(e.pointerType!=="mouse"&&scrolls())){g=null;return;}g.ax="y";g.bg=dlg?getComputedStyle(dlg).backgroundColor:"transparent";}
+      else g.ax="x";
+      g.on=true;try{w.setPointerCapture(e.pointerId);}catch(x){}
       if(c.getAnimations)c.getAnimations().forEach(a=>a.cancel());c.style.transition="none";g.raf=requestAnimationFrame(paint);}
-    e.preventDefault();const now=performance.now(),dt=Math.max(8,now-g.lt);g.v=g.v*.5+((nx-g.dx)/dt)*.5;g.dx=nx;g.lt=now;g.vx=multi?nx:rub(nx);});
+    e.preventDefault();const now=performance.now(),dt=Math.max(8,now-g.lt);
+    if(g.ax==="y"){g.v=g.v*.5+((ny-g.dy)/dt)*.5;g.dy=ny;g.vy=ny>0?ny:rub(ny,200);}
+    else{g.v=g.v*.5+((nx-g.dx)/dt)*.5;g.dx=nx;g.vx=multi?nx:rub(nx);}
+    g.lt=now;});
   const up=e=>{if(!g||e.pointerId!==g.id)return;const G=g;g=null;cancelAnimationFrame(G.raf);if(!G.on)return;
-    const v=Math.abs(G.dx)/Math.max(1,performance.now()-G.t);
-    if(multi&&e.type!=="pointercancel"&&(Math.abs(G.dx)>70||(v>.5&&Math.abs(G.dx)>30))){const d=G.dx<0?1:-1;c.style.transition="";c.style.transform=`translateX(${d>0?-120:120}%) rotate(${calm?0:(d>0?-12:12)}deg)`;c.style.opacity="0";setTimeout(()=>ivSwGo(d),calm?0:170);}
+    const ok=e.type!=="pointercancel",T=Math.max(1,performance.now()-G.t);
+    if(G.ax==="y"){
+      if(ok&&(G.dy>110||(G.v>.5&&G.dy>40))){ivDlgClose();return;}
+      const sp=calm?"":"transform .45s cubic-bezier(.18,1.4,.4,1)";c.style.transition=sp;c.style.transform="";
+      rest().forEach(x=>{x.style.transition=calm?"":"opacity .25s";x.style.opacity="";});if(dlg){dlg.style.transition=calm?"":"background-color .25s";dlg.style.backgroundColor="";}
+      setTimeout(()=>{if(c.isConnected&&!g)c.style.transition="";},480);return;}
+    const v=Math.abs(G.dx)/T;
+    if(multi&&ok&&(Math.abs(G.dx)>70||(v>.5&&Math.abs(G.dx)>30))){const d=G.dx<0?1:-1;c.style.transition="";c.style.transform=`translateX(${d>0?-120:120}%) rotate(${calm?0:(d>0?-12:12)}deg)`;c.style.opacity="0";setTimeout(()=>ivSwGo(d),calm?0:170);}
     else{c.style.transition=calm?"":"transform .5s cubic-bezier(.18,1.5,.4,1)";c.style.transform="";setTimeout(()=>{if(c.isConnected&&!g)c.style.transition="";},520);}};
   w.addEventListener("pointerup",up);w.addEventListener("pointercancel",up);}
 function ivDlgClose(){const id=ivDlgId;ivDlgId=null;const el=$("#ivdlg");if(el)uxDlgOut(el,id);}
@@ -7486,7 +7514,7 @@ function ivEdFields(){
   else if(k==="rolle"){const z=ivSpell(it),q=String(ivEd.spq||""),Q=zbKey(q);
     const hits=Q?zbAll().filter(s=>zbKey(s.n).includes(Q)||zbKey(s.l).includes(Q)).slice(0,8):[];
     cat=`<div class="fld full"><span class="lab">Zauber auf der Rolle</span>${z?`<div class="ivspell"><b>${esc(z.n)}</b><small>${esc(z.l)} · Stufe ${z.lv}</small><button class="btn small" data-iv="spclr">Ändern</button></div>`:
-    `<input data-ivsq="1" value="${esc(q)}" placeholder="Zauber suchen, z. B. Flammenpfeil" autocomplete="off"><div class="ivsphits">${hits.map(s=>`<button data-ivsp="${s.nr}"><b>${esc(s.n)}</b><small>${esc(s.l)} · Stufe ${s.lv}</small></button>`).join("")}${Q&&!hits.length?`<p class="hint">Nichts gefunden.</p>`:""}</div>`}</div>
+    `${uxSearch(`<input data-ivsq="1" value="${esc(q)}" placeholder="Zauber suchen, z. B. Flammenpfeil" autocomplete="off" enterkeyhint="search">`,q)}<div class="ivsphits">${hits.map(s=>`<button data-ivsp="${s.nr}"><b>${esc(s.n)}</b><small>${esc(s.l)} · Stufe ${s.lv}</small></button>`).join("")}${Q&&!hits.length?`<p class="hint">Nichts gefunden.</p>`:""}</div>`}</div>
     <p class="hint">Beim Lesen würfelt die App die Wirkung des Zaubers, danach ist die Rolle verbraucht. Mana kostet das nicht.</p>`;}
   else{const u=it.use||{},sm=(it.sm&&it.sm.typ)||"";
     cat=`${k==="kleidung"?`<div class="fld full"><span class="lab">Getragen am Platz</span><div class="chips">${IV_WEAR.map(([v,t])=>`<button class="chip${sm===v?" on":""}" data-ivsm="${v}">${t}</button>`).join("")}<button class="chip${!sm?" on":""}" data-ivsm="">woanders</button></div></div>`:""}${k==="schmuck"?`<div class="fld full"><span class="lab">Getragen als</span><div class="chips">${[["ring","Ring"],["amulett","Amulett"],["","anderer Schmuck"]].map(([v,t])=>`<button class="chip${sm===v?" on":""}" data-ivsm="${v}">${t}</button>`).join("")}</div></div>`:""}<div class="fld full"><span class="lab">Beim Benutzen</span><div class="chips">${[["","nichts"],["heal","LP heilen"],["mana","Mana geben"],["roll","würfeln"]].map(([v,t])=>`<button class="chip${(u.op||"")===v?" on":""}" data-ivuse="${v}">${t}</button>`).join("")}</div></div>
@@ -7602,7 +7630,7 @@ function ivKatFilter(f){const Q=zbKey(f.q||"");
   return IV_KAT.map((r,i)=>i).filter(i=>{const r=IV_KAT[i];if(f.h&&!String(r[7]).split(",").includes(f.h))return false;if(f.gr&&r[4]!==f.gr)return false;
     return !Q||zbKey(r[0]).includes(Q)||zbKey(r[4]).includes(Q)||zbKey(r[8]).includes(Q);});}
 function ivKatControls(f,pfx){
-  return `<input data-${pfx}kq value="${esc(f.q||"")}" placeholder="Im Katalog suchen" autocomplete="off">
+  return `${uxSearch(`<input data-${pfx}kq value="${esc(f.q||"")}" placeholder="Im Katalog suchen" autocomplete="off" enterkeyhint="search">`,f.q)}
   <div class="ivkatsel"><select data-${pfx}kh aria-label="Händler"><option value="">Alle Händler</option>${Object.entries(IV_HAENDLER).map(([k,n])=>`<option value="${k}"${f.h===k?" selected":""}>${n}</option>`).join("")}</select>
   <select data-${pfx}kg aria-label="Gruppe"><option value="">Alle Gruppen</option>${ivKatGroups().map(g=>`<option${f.gr===g?" selected":""}>${esc(g)}</option>`).join("")}</select></div>`;}
 function ivKatRows(L,attr,max){const showPr=IV_SL;
@@ -7884,7 +7912,7 @@ document.addEventListener("click",async e=>{
     case "give":ivShareOpen(it);return;
     case "edit":ivEdOpen(it);return;
     case "del":if(ivDelSure!==it.id){ivDelSure=it.id;if(ivDlgId)ivDlgRender();else ivActsFor(it.id);return;}
-      if(it.k==="waffe")ivFromWeapon(it);ivRemove(it);queueSave(cur);ivDlgClose();after("Item gelöscht.");return;
+      {const u=uxUndoSnap();if(it.k==="waffe")ivFromWeapon(it);ivRemove(it);queueSave(cur);ivDlgClose();after("Item gelöscht.");uxUndoOffer(u,`${ivName(it)} gelöscht.`);}return;
   }
 });
 document.addEventListener("input",e=>{
@@ -7995,10 +8023,11 @@ function uxDlgIn(el){if(calmMotion()||!el.animate)return;
     if(x)x.animate([{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}],{duration:240,delay:d,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"});});}
 function uxDlgOut(el,id){if(calmMotion()||!el.animate){el.remove();return;}
   el.id="ivdlg-out";el.style.pointerEvents="none";el.removeAttribute("aria-modal");
-  const card=el.querySelector(".ivswc"),fr=card&&card.getBoundingClientRect(),dst=id?uxVis(document.querySelector(`#inv [data-ivopen="${CSS.escape(id)}"]`)):null;
+  const card=el.querySelector(".ivswc"),t0=card?card.style.transform||"none":"none";if(card){card.style.transition="none";card.style.transform="";}
+  const fr=card&&card.getBoundingClientRect(),dst=id?uxVis(document.querySelector(`#inv [data-ivopen="${CSS.escape(id)}"]`)):null;
   el.querySelectorAll(".ivdlgbox>:not(#ivsw)").forEach(x=>x.animate({opacity:[1,0]},{duration:110,fill:"forwards"}));
-  const a=el.animate({opacity:[1,0]},{duration:dst?260:180,easing:dst?"cubic-bezier(.6,0,.8,.4)":"ease-in",fill:"forwards"});
-  if(card&&fr&&fr.width)card.animate(dst?[{transform:"none"},{transform:uxFlip(dst,fr)}]:[{transform:"none"},{transform:"scale(.92)"}],{duration:dst?260:180,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
+  const a=el.animate({opacity:[getComputedStyle(el).opacity,0]},{duration:dst?260:180,easing:dst?"cubic-bezier(.6,0,.8,.4)":"ease-in",fill:"forwards"});
+  if(card&&fr&&fr.width)card.animate(dst?[{transform:t0},{transform:uxFlip(dst,fr)}]:[{transform:t0},{transform:(t0==="none"?"":t0+" ")+"scale(.92)"}],{duration:dst?260:180,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
   a.onfinish=()=>el.remove();setTimeout(()=>el.remove(),500);}
 
 /* Katalog: Details klappen weich auf und zu */
@@ -8062,6 +8091,50 @@ function uxSkel(frame,kind){if(!frame)return;const host=frame.parentElement;host
   const on=setTimeout(()=>{place();sk.classList.add("on");},120);
   const done=()=>{clearTimeout(on);sk.classList.remove("on");setTimeout(()=>sk.remove(),300);};
   frame.addEventListener("load",done,{once:true});setTimeout(done,15000);}
+
+/* Zurück (Android-Taste oder Wischgeste) schließt wie in anderen Apps nur das oberste Fenster:
+   erst Rückfrage, Menü, Item-Karte oder Regionalkarte, dann das Overlay darunter, dann verlässt man die App.
+   Fenster ohne eigenes Overlay bekommen dafür einen Verlaufseintrag, der beim Schließen wieder verschwindet. */
+const UX_OVERLAYS="#table,#money,#mapv,#spells,#inv,#forge,#learn,#cw,#pbview";
+const uxOverlayOpen=()=>[...document.querySelectorAll(UX_OVERLAYS)].some(e=>!e.hidden);
+function uxRmDoc(){try{const d=mapv&&!mapv.hidden&&$("#mapframe").contentDocument;return d&&d.querySelector("#rmview.open")?d:null;}catch(e){return null;}}
+const UX_LAYERS=[["#cdlg",e=>!e.hidden,e=>{e.hidden=true;}],["#infopop",e=>!e.hidden,()=>infoClose()],["#rhist",e=>!e.hidden,()=>rhClose()],
+  ["#ivpx",null,()=>ivPxClose()],["#ivsheet",null,()=>ivSheetClose()],["#ived",null,()=>ivEdClose()],["#ivkd",null,()=>ivKdClose()],
+  ["#ivdlg",null,()=>ivDlgClose()],["#wdlg",null,()=>wdClose()],["#ovmenu",e=>!e.hidden,()=>closeOvMenu()]];
+function uxTopLayer(){for(const [q,vis,close] of UX_LAYERS){const e=document.querySelector(q);if(e&&(!vis||vis(e)))return ()=>close(e);}
+  const d=uxRmDoc();if(d){const W=d.defaultView;return ()=>W.dispatchEvent(new W.KeyboardEvent("keydown",{key:"Escape",bubbles:true}));}return null;}
+let uxOwn=false,uxSyncT=0;
+function uxBackLayer(){const close=uxTopLayer();if(!close)return false;close();
+  if(uxTopLayer()||uxOverlayOpen())histOpen();else uxOwn=false;return true;}
+function uxLayerSync(){uxSyncT=0;const open=!!uxTopLayer();
+  if(open){if(!ovHist){histOpen();uxOwn=true;}}
+  else if(uxOwn){uxOwn=false;if(ovHist&&!uxOverlayOpen())histClose();}}
+const uxLayerSoon=()=>{if(!uxSyncT)uxSyncT=setTimeout(uxLayerSync,0);};
+new MutationObserver(uxLayerSoon).observe(document.body,{childList:true});
+new MutationObserver(uxLayerSoon).observe(document.body,{subtree:true,attributes:true,attributeFilter:["hidden"]});
+/* Gelöscht – Rückgängig: wie in Mail- und Foto-Apps bleibt ein paar Sekunden Zeit, ein gelöschtes Item zurückzuholen */
+let uxUndo=null;
+const UX_UNDO_KEYS=["inv","weapons","armorType","armorAdj","ruestung","ruestungMalus"];
+function uxUndoSnap(){if(!cur)return null;const o={};UX_UNDO_KEYS.forEach(k=>{if(k in cur)o[k]=cur[k];});
+  return {cid:cur.id,s:JSON.stringify(o),k:JSON.stringify({main:cur.kampf.main,off:cur.kampf.off,shield:cur.kampf.shield})};}
+function uxUndoOffer(u,txt){const r=$("#roll");if(!u||!r)return;uxUndo=u;
+  r.innerHTML=`<div class="box"><div class="info">${esc(txt)}</div><button class="uxundo" id="uxundo">Rückgängig</button><button class="x" id="rollx" aria-label="Schließen">×</button></div>`;
+  clearTimeout(rollTimer);rollTimer=setTimeout(()=>{r.innerHTML="";uxUndo=null;},7000);}
+document.addEventListener("click",e=>{if(!(e.target.closest&&e.target.closest("#uxundo")))return;e.stopPropagation();
+  const u=uxUndo;uxUndo=null;$("#roll").innerHTML="";if(!u||!cur||cur.id!==u.cid){showMsg("Das geht nicht mehr rückgängig.");return;}
+  const o=JSON.parse(u.s),k=JSON.parse(u.k);UX_UNDO_KEYS.forEach(x=>{if(x in o)cur[x]=o[x];else delete cur[x];});
+  ["main","off","shield"].forEach(x=>{if(k[x]===undefined)delete cur.kampf[x];else cur.kampf[x]=k[x];});
+  queueSave(cur);renderAll();if(ivV&&!ivV.hidden)ivRender();showMsg("Wiederhergestellt.");},true);
+
+/* Suchfelder wie gewohnt: Lupe vorne, Kreuz zum Leeren, die Suchen-Taste der Tastatur schließt die Tastatur */
+const UX_LUPE='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>';
+function uxSearch(input,q){return `<div class="uxsrch">${UX_LUPE}${input}<button type="button" class="uxsx" data-uxsx aria-label="Suche leeren"${q?"":" hidden"}>×</button></div>`;}
+document.addEventListener("click",e=>{const x=e.target.closest&&e.target.closest("[data-uxsx]");if(!x)return;e.stopPropagation();e.preventDefault();
+  const i=x.parentElement.querySelector("input");if(!i)return;const k=[...i.attributes].find(a=>a.name.startsWith("data-"));
+  i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));x.hidden=true;
+  const n=k?document.querySelector(`.uxsrch input[${k.name}]`):i;if(n)n.focus();},true);
+document.addEventListener("input",e=>{const w=e.target.closest&&e.target.closest(".uxsrch");if(!w)return;const x=w.querySelector("[data-uxsx]");if(x)x.hidden=!e.target.value;});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest&&e.target.closest(".uxsrch")){e.preventDefault();e.target.blur();}});
 
 setTimeout(uxNav,0);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{document.querySelectorAll(".uxnavi").forEach(i=>i.style.transition="none");uxNav();});
 /* ==UX-END== */
