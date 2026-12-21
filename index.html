@@ -8118,6 +8118,15 @@ setTimeout(uxNav,0);if(document.fonts&&document.fonts.ready)document.fonts.ready
 /* Zoomen auch auf dem iPhone verhindern (Safari ignoriert user-scalable=no) */
 document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});
 document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
+/* Vollbild auf Android auch für schon installierte Web-Apps: Chrome übernimmt eine geänderte App-Beschreibung
+   erst nach Tagen oder nach Neuinstallation. Darum beim ersten Tippen selbst Vollbild anfordern (blendet
+   Navigations- und Statusleiste aus). Nur als installierte App auf Android, nicht im Browser-Tab, nicht in der APK. */
+(()=>{const inst=matchMedia("(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)").matches;
+  if(!inst||window.Capacitor||!/Android/i.test(navigator.userAgent)||!document.fullscreenEnabled)return;
+  if(matchMedia("(display-mode: fullscreen)").matches)return;   /* läuft schon im Vollbild */
+  const an=()=>{if(document.fullscreenElement)return;document.documentElement.requestFullscreen({navigationUI:"hide"}).catch(()=>{});};
+  addEventListener("pointerup",an,true);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(()=>{if(!document.fullscreenElement)addEventListener("pointerup",an,{capture:true,once:true});},200);});})();
 /* ==SYNC-START== */
 /* Ein Charakter auf mehreren Geräten, abwechselnd (z. B. mal Handy, mal Tablet), über den VTT-Server.
    Hochladen macht der VTT-Teil ohnehin nach jeder Änderung. Hier kommt das Abholen dazu: beim Start,
