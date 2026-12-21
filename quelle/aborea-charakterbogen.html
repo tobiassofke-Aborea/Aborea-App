@@ -6674,7 +6674,9 @@ function mapOpen(){
   $("#mapv .sbttl .s").textContent=cur&&cur.name?cur.name:"Aborea";
   mapv.hidden=false;document.documentElement.style.overflow="hidden";mapTheme();requestAnimationFrame(mapTheme);
 }
-function mapClose(){if(!mapv||mapv.hidden)return;histClose();mapv.hidden=true;document.documentElement.style.overflow="";}
+function mapClose(){if(!mapv||mapv.hidden)return;histClose();mapv.hidden=true;document.documentElement.style.overflow="";
+  /* Karteneinträge gleich hochladen; kam inzwischen ein neuerer Stand vom anderen Gerät, jetzt neu laden */
+  setTimeout(()=>{if(typeof karteSync==="function")karteSync();if(typeof mapNachladen!=="undefined"&&mapNachladen){mapNachladen=false;mapNeuLaden();}},500);}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mapv&&!mapv.hidden)mapClose();});
 /* ---------- Zauberbibliothek (Spruchbuch eingebettet) ---------- */
 let spellDbStr=null,sbView=null,sbCharId=null;
@@ -8177,8 +8179,36 @@ addEventListener("pagehide",syncWeglegen);
 addEventListener("online",()=>setTimeout(syncHolen,1500));
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#vttgo"))setTimeout(syncHolen,3000);},true);
 setTimeout(syncHolen,1500);
+/* Weltkarte: Einträge pro Konto über den VTT-Server abgleichen (Aktion „karte“). Die Karte (eigenes Dokument)
+   speichert ihre Einträge in localStorage „aborea-map-draft-v1“; hier wird verglichen, hochgeladen und – wenn das
+   andere Gerät neuer ist – ersetzt und die Karte neu geladen (ist sie gerade offen: erst beim Schließen). */
+const MAP_DRAFT="aborea-map-draft-v1",MAP_SYNC="aborea-map-sync";let mapNachladen=false,karteLaeuft=false;
+const mapLokal=()=>{try{const d=JSON.parse(localStorage.getItem(MAP_DRAFT)||"null");return d&&d.data?d:null;}catch(e){return null;}};
+const mapMeta=()=>{try{return JSON.parse(localStorage.getItem(MAP_SYNC)||"{}")||{};}catch(e){return {};}};
+const mapMetaSet=m=>{try{localStorage.setItem(MAP_SYNC,JSON.stringify(m));}catch(e){}};
+const mapHash=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h;};
+function mapNeuLaden(){const f=$("#mapframe");if(!f||!f.getAttribute("src"))return;
+  if(mapv&&!mapv.hidden){mapNachladen=true;return;}try{f.contentWindow.location.reload();}catch(e){}}
+async function karteSync(){
+  if(karteLaeuft||!vttInfo()||!navigator.onLine)return -1;karteLaeuft=true;
+  try{
+    const d=mapLokal(),m=mapMeta(),h=d?mapHash(JSON.stringify(d.data)):0;
+    if(d&&h!==m.h){m.h=h;m.t=Date.now();m.hoch=false;mapMetaSet(m);}   // hier geändert seit dem letzten Abgleich
+    const r=await vttFn("karte",{art:"holen"});if(!r||!r.ok)return -1;
+    const sv=r.karte;
+    if(sv&&sv.daten&&(sv.t||0)>(m.t||0)){
+      const sh=mapHash(JSON.stringify(sv.daten));m.t=sv.t;m.hoch=true;
+      if(sh!==h){try{localStorage.setItem(MAP_DRAFT,JSON.stringify({baseRev:(d&&d.baseRev)||sv.daten.rev||"0",dirty:true,data:sv.daten}));}catch(e){return -1;}
+        m.h=sh;mapMetaSet(m);mapNeuLaden();showMsg("Karte vom anderen Gerät übernommen.");return 1;}
+      mapMetaSet(m);return 0;}
+    if(d&&(!m.hoch||!sv||(sv.t||0)<(m.t||0))){const u=await vttFn("karte",{art:"speichern",daten:d.data,t:m.t});if(u&&u.ok){m.hoch=true;mapMetaSet(m);}}
+    return 0;
+  }catch(e){return -1;}finally{karteLaeuft=false;}}
+setTimeout(()=>karteSync(),2500);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(karteSync,600);else karteSync();});
+addEventListener("online",()=>setTimeout(karteSync,2000));
 /* Sind beide Geräte gleichzeitig offen: alle 20 Sekunden nachsehen (nur sichtbar, nie mitten ins Tippen) */
-setInterval(()=>{if(!document.hidden)syncHolen();},20000);
+setInterval(()=>{if(!document.hidden){syncHolen();karteSync();}},20000);
 /* Herunterziehen zum Aktualisieren (wie in vielen Apps): offene Änderungen hochladen, dann alles neu holen */
 const ptrEl=document.createElement("div");ptrEl.id="ptr";ptrEl.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>';document.body.appendChild(ptrEl);
 let ptr=null;
@@ -8197,9 +8227,9 @@ async function syncJetzt(){
     if(!navigator.onLine){showMsg("Gerade kein Netz.");return;}
     syncWeglegen();                          // eigene offene Änderungen zuerst hochladen
     await new Promise(r=>setTimeout(r,600));
-    const n=await syncHolen(true);
+    const n=await syncHolen(true),k=await karteSync();
     try{vttPostPruefen();}catch(e){}try{vttTresenPruefen();}catch(e){}
-    if(n===0)showMsg("Alles aktuell.");else if(n<0)showMsg("Abgleich ging gerade nicht – später nochmal ziehen.");
+    if(n===0&&k<=0)showMsg("Alles aktuell.");else if(n<0)showMsg("Abgleich ging gerade nicht – später nochmal ziehen.");
   }finally{setTimeout(()=>{ptrEl.classList.remove("dreht","bereit");ptrEl.style.cssText="";},350);}}
 /* ==SYNC-END== */
 init();
