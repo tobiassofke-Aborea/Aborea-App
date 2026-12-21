@@ -1511,6 +1511,14 @@ body.hasbg:is([data-mat="milch"],[data-mat="glas"]) .pool{--pf:var(--g-fill2);--
 .lwneu::after{animation:lwpop .45s ease-out}
 @keyframes lwpop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){#roll .rzeit{animation:none;opacity:0}.lwneu::after{animation:none}}
+#roll .box.weg{opacity:0;transform:translateY(-10px) scale(.97);transition:opacity .25s ease,transform .25s ease;pointer-events:none}
+.rflug{position:fixed;z-index:40;pointer-events:none;display:grid;place-items:center;font-weight:800;text-shadow:0 1px 6px color-mix(in srgb,var(--bg) 80%,transparent);font-variant-numeric:tabular-nums;will-change:transform}
+#rpill{position:fixed;z-index:34;top:calc(10px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));max-width:min(52vw,260px);display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 13px;border:0;border-radius:16px;background:var(--ink);color:var(--bg);font:inherit;font-size:.82rem;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer;animation:pillin .28s ease-out;transition:opacity .25s,transform .25s}
+#rpill span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.8}
+#rpill b{font-size:1rem;font-variant-numeric:tabular-nums}
+#rpill.weg{opacity:0;transform:translateY(-6px) scale(.96)}
+@keyframes pillin{from{opacity:0;transform:translateY(-14px) scale(.9)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#roll .box.weg{transition:none}#rpill{animation:none}}
 /* Name im Bogen: auf schmalen Bildschirmen kleiner statt abgeschnitten */
 .hero .namein{font-size:clamp(1.15rem,5.6vw,1.6rem);text-overflow:ellipsis}
 @media (max-width:359px){.hrow{gap:8px}}
@@ -2327,18 +2335,54 @@ function refreshComputed(){
 
 /* ---------- dice ---------- */
 let rollTimer;
-/* Würfelfenster schließt nach ms; dünne Zeitleiste unten im Fenster zeigt, wann */
-const ROLL_ZEIT=3000,POOL_ZEIT=4000;
-function rollZu(ms){clearTimeout(rollTimer);const box=$("#roll .box");
-  if(box){box.querySelector(".rzeit")?.remove();const z=document.createElement("i");z.className="rzeit";z.setAttribute("aria-hidden","true");z.style.animationDuration=ms+"ms";box.appendChild(z);}
-  rollTimer=setTimeout(()=>{if(!(curRoll&&curRoll.waiting))$("#roll").innerHTML=""},ms);}
+/* Würfelfenster: Ergebnis kurz groß zeigen (dünne Zeitleiste läuft ab), dann fliegt die Zahl zum Würfelknopf.
+   Würfe ohne Knopf schrumpfen zu einer kleinen Pille links oben. Tippen daneben oder nach oben wischen schließt sofort. */
+const ROLL_ZEIT=1500,POOL_ZEIT=2200,PILLE_ZEIT=3200;
+let rollInfo=null;
+function rollZu(ms,total,what){clearTimeout(rollTimer);const box=$("#roll .box");rollInfo={total,what};
+  if(box){box.dataset.fertig="1";box.querySelector(".rzeit")?.remove();const z=document.createElement("i");z.className="rzeit";z.setAttribute("aria-hidden","true");z.style.animationDuration=ms+"ms";box.appendChild(z);}
+  rollTimer=setTimeout(()=>{if(!(curRoll&&curRoll.waiting))rollWeg(false);},ms);}
+const lwSichtbar=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>8&&r.top<innerHeight-8&&!!e.offsetParent;};
+function rollWeg(sofort){
+  clearTimeout(rollTimer);const box=$("#roll .box"),I=rollInfo||{};rollInfo=null;
+  const L=letzterWurf,eig=L&&cur&&L.cid===cur.id&&lwFliegt;
+  const ziel=eig?[...document.querySelectorAll(`[data-roll="${L.key}"]`)].find(lwSichtbar):null;
+  const res=box&&box.querySelector("#rres");
+  const ende=pop=>{lwFliegt=false;lwZeigen(pop);};
+  if(!box){ende(false);return;}
+  if(sofort){$("#roll").innerHTML="";ende(false);return;}
+  box.classList.add("weg");setTimeout(()=>{if(box.isConnected)$("#roll").innerHTML="";},260);
+  if(ziel&&res&&!calmMotion()){
+    const r0=res.getBoundingClientRect(),cs=getComputedStyle(res),t=ziel.getBoundingClientRect();
+    const f=document.createElement("div");f.className="rflug";f.textContent=res.textContent;
+    Object.assign(f.style,{left:r0.left+"px",top:r0.top+"px",width:r0.width+"px",height:r0.height+"px",fontSize:cs.fontSize,fontFamily:cs.fontFamily,color:cs.color,lineHeight:r0.height+"px"});
+    document.body.appendChild(f);
+    const dx=(t.right-2)-(r0.left+r0.width/2),dy=(t.top+1)-(r0.top+r0.height/2),sc=11/Math.max(11,parseFloat(cs.fontSize)||28);
+    const ac=getComputedStyle(document.body).getPropertyValue("--accent").trim()||cs.color;
+    const an=f.animate([{transform:"translate(0,0) scale(1)",color:cs.color,opacity:1},
+      {offset:.3,color:ac,opacity:1},{offset:.55,transform:`translate(${dx*.45-28}px,${dy*.55}px) scale(${(1+sc)/2})`,color:ac,opacity:1},
+      {transform:`translate(${dx}px,${dy}px) scale(${sc})`,color:ac,opacity:.2}],{duration:560,easing:"cubic-bezier(.45,0,.25,1)",fill:"forwards"});
+    an.onfinish=()=>{f.remove();ende(true);};return;}
+  ende(!!ziel);
+  if(!ziel&&I.what!=null&&I.total!=null)pilleZeigen(I.what,I.total);
+}
+function pilleZeigen(what,total){document.getElementById("rpill")?.remove();
+  const b=document.createElement("button");b.id="rpill";b.dataset.rhopen="1";b.setAttribute("aria-label",`${what}: ${total}. Tippen für den Würfel-Verlauf`);
+  b.innerHTML=`<span>${esc(String(what))}</span><b>${esc(String(total))}</b>`;document.body.appendChild(b);
+  const t=setTimeout(()=>{b.classList.add("weg");setTimeout(()=>b.remove(),280);},PILLE_ZEIT);b.addEventListener("click",()=>{clearTimeout(t);setTimeout(()=>b.remove(),0);});}
+/* Tippen außerhalb schließt das fertige Würfelfenster sofort, der Tipp selbst zählt trotzdem */
+document.addEventListener("pointerdown",e=>{const box=$("#roll .box");if(!box||!box.dataset.fertig||e.target.closest("#roll"))return;if(curRoll&&curRoll.waiting)return;rollWeg(true);},true);
+let rwisch=null;
+document.addEventListener("pointerdown",e=>{const box=e.target.closest&&e.target.closest("#roll .box");rwisch=box&&box.dataset.fertig&&!e.target.closest("button")?{y:e.clientY}:null;});
+document.addEventListener("pointermove",e=>{if(rwisch&&e.clientY-rwisch.y<-24){rwisch=null;rollWeg(true);}});
+document.addEventListener("pointerup",()=>{rwisch=null;});
 /* Letzter Wurf: Ergebnis klein am Würfelknopf, bis irgendwo neu gewürfelt wird */
-let wurfQuelle=null,wurfZeit=0,letzterWurf=null;
+let wurfQuelle=null,wurfZeit=0,letzterWurf=null,lwFliegt=false;
 try{letzterWurf=JSON.parse(localStorage.getItem("aborea-lw")||"null");}catch(e){}
-function lwSetzen(total){letzterWurf=wurfQuelle&&cur&&Date.now()-wurfZeit<15000?{cid:cur.id,key:wurfQuelle,total}:null;wurfQuelle=null;
-  try{localStorage.setItem("aborea-lw",JSON.stringify(letzterWurf));}catch(e){}lwZeigen(true);}
+function lwSetzen(total){letzterWurf=wurfQuelle&&cur&&Date.now()-wurfZeit<15000?{cid:cur.id,key:wurfQuelle,total}:null;wurfQuelle=null;lwFliegt=!!letzterWurf;
+  try{localStorage.setItem("aborea-lw",JSON.stringify(letzterWurf));}catch(e){}lwZeigen();}
 function lwZeigen(neu){document.querySelectorAll("[data-lw]").forEach(e=>{e.removeAttribute("data-lw");e.classList.remove("lwneu");});
-  const L=letzterWurf;if(!L||!cur||L.cid!==cur.id)return;
+  const L=letzterWurf;if(!L||!cur||L.cid!==cur.id||lwFliegt)return;
   document.querySelectorAll(`[data-roll="${L.key}"]`).forEach(e=>{e.dataset.lw=L.total;if(neu){e.classList.add("lwneu");setTimeout(()=>e.classList.remove("lwneu"),600);}});}
 function d(n){return 1+Math.floor(Math.random()*n)}
 function doRoll(what,base,key){if(vttWurfOffen()){const v=d(10);try{vttWuerfelSenden(what,[{s:10,v}],base,v+base,null);}catch(e){}
@@ -2427,7 +2471,7 @@ function afterLand(R){
   if(R.vtt)vttStill();
   lwSetzen(total);
   if(tab==="kampf"&&!document.activeElement.matches("input,textarea"))renderAll();
-  rollZu(ROLL_ZEIT);
+  rollZu(ROLL_ZEIT,total,R.what);
 }
 function rollAgain(){
   const R=curRoll;if(!R||!R.waiting||R.run!==runId)return;
@@ -2689,7 +2733,7 @@ function rollPoolEcht(title,spec,onDone,pre){
     if(zAfterRoll){const f=zAfterRoll;zAfterRoll=null;setTimeout(f,60);}
     lwSetzen(total);
     if(tab==="kampf"&&!document.activeElement.matches("input,textarea,select"))renderAll();
-    rollZu(POOL_ZEIT);
+    rollZu(POOL_ZEIT,total,title);
   }
 }
 
@@ -4984,7 +5028,7 @@ document.addEventListener("click",e=>{
     if(el){const y=el.getBoundingClientRect().top+window.scrollY-(hd?hd.offsetHeight:0)-10;window.scrollTo({top:Math.max(0,y),behavior:calmMotion()?"auto":"smooth"});
       el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");}
     return;}
-  if(b.id==="rollx"){$("#roll").innerHTML="";curRoll=null;markAgain();return;}
+  if(b.id==="rollx"){$("#roll").innerHTML="";curRoll=null;lwFliegt=false;markAgain();return;}
   if(b.id==="new1"||b.id==="newc"){cwOpen();return;}
   if(b.dataset.kwman){cur.kwManual=!cur.kwManual;if(!cur.kwManual){recalcChar(cur);syncKrit();}queueSave(cur);renderAll();return;}
   if(b.id==="attrgear"){attrEdit=!attrEdit;renderAll();return;}
