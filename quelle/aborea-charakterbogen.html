@@ -1410,6 +1410,11 @@ button,label.btn{touch-action:manipulation}
 #roll .uxundo{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--bg) 45%,transparent);background:none;color:var(--bg);font:inherit;font-weight:700;cursor:pointer}
 #roll .uxundo:active{background:color-mix(in srgb,var(--bg) 18%,transparent)}
 /* ==UX-CSS-END== */
+#ptr{position:fixed;left:50%;top:6px;z-index:400;width:38px;height:38px;border-radius:50%;background:var(--panel,#f7f5f0);box-shadow:0 2px 10px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;opacity:0;transform:translate(-50%,-50px);pointer-events:none;transition:opacity .2s,transform .25s}
+#ptr svg{width:20px;height:20px;fill:none;stroke:var(--accent,#6b4c25);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#ptr.bereit svg{stroke-width:2.8}
+#ptr.dreht svg{animation:ptrdreh .8s linear infinite}
+@keyframes ptrdreh{to{transform:rotate(360deg)}}
 </style>
 
 <header><div class="hbar">
@@ -8130,14 +8135,14 @@ const syncWartet=new Set(),syncGeaendert=new Set();let syncLaeuft=false,syncTipp
 addEventListener("pointerdown",()=>{syncTipp=Date.now();},true);addEventListener("keydown",()=>{syncTipp=Date.now();},true);
 function syncSpeichern(){if(mode==="db"){for(const c of chars)col().doc(c.id).set(JSON.parse(JSON.stringify(c))).catch(()=>{});}else lsSave();}
 const syncZeit=x=>x==null?0:typeof x==="number"?x:(Date.parse(x)||0);
-async function syncHolen(){
-  if(syncLaeuft||!vttInfo()||!navigator.onLine||document.hidden)return;
+async function syncHolen(sofort){
+  if(syncLaeuft||!vttInfo()||!navigator.onLine||(document.hidden&&!sofort))return -1;
   /* nicht mitten ins Tippen hinein tauschen */
-  if(Date.now()-syncTipp<1500){setTimeout(syncHolen,2500);return;}
+  if(!sofort&&Date.now()-syncTipp<1500){setTimeout(syncHolen,2500);return -1;}
   syncLaeuft=true;
   try{
     const r=await vttFn("boegen",{art:"holen"});
-    if(!r||!r.ok||!Array.isArray(r.boegen))return;
+    if(!r||!r.ok||!Array.isArray(r.boegen))return -1;
     const tote=new Map();(Array.isArray(r.geloescht)?r.geloescht:[]).forEach(t=>{if(typeof t==="string")tote.set(t,Infinity);else if(t&&t.char_id)tote.set(t.char_id,syncZeit(t.zeit)||Infinity);});
     let geholt=0,curNeu=null,curWeg=false;const amServer=new Set();
     for(const z of r.boegen){const d=z&&z.daten;if(!d||!d.id)continue;amServer.add(d.id);
@@ -8155,12 +8160,13 @@ async function syncHolen(){
       if((c.updated||0)>tote.get(c.id))return true;if(c===cur)curWeg=true;weg++;return false;});
     /* nur hier vorhanden und nirgends gelöscht: hochladen (nur wenn der Server Löschungen meldet, sonst käme Gelöschtes zurück) */
     if(Array.isArray(r.geloescht))for(const c of chars)if(!amServer.has(c.id)&&!tote.has(c.id))vttHochladen(c);
-    if(!geholt&&!weg)return;
+    if(!geholt&&!weg)return 0;
     syncSpeichern();
     if(curNeu)setCur(curNeu);else if(curWeg||!cur)pickCurrent();
     renderAll();if(typeof ivV!=="undefined"&&ivV&&!ivV.hidden){ivRender();if(ivDlgId)ivDlgRender();}
     showMsg(geholt?"Neuerer Stand vom anderen Gerät übernommen.":"Auf einem anderen Gerät gelöschte Charaktere entfernt.");
-  }catch(e){}
+    return geholt+weg;
+  }catch(e){return -1;}
   finally{syncLaeuft=false;}}
 /* App weglegen: offene Änderungen sofort speichern und hochladen, damit das andere Gerät sie gleich hat */
 function syncWeglegen(){if(!vttInfo())return;
@@ -8171,6 +8177,30 @@ addEventListener("pagehide",syncWeglegen);
 addEventListener("online",()=>setTimeout(syncHolen,1500));
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#vttgo"))setTimeout(syncHolen,3000);},true);
 setTimeout(syncHolen,1500);
+/* Sind beide Geräte gleichzeitig offen: alle 20 Sekunden nachsehen (nur sichtbar, nie mitten ins Tippen) */
+setInterval(()=>{if(!document.hidden)syncHolen();},20000);
+/* Herunterziehen zum Aktualisieren (wie in vielen Apps): offene Änderungen hochladen, dann alles neu holen */
+const ptrEl=document.createElement("div");ptrEl.id="ptr";ptrEl.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>';document.body.appendChild(ptrEl);
+let ptr=null;
+function ptrGeht(e){return e.touches.length===1&&scrollY<=0&&document.documentElement.style.overflow!=="hidden"&&!document.querySelector('[aria-modal="true"]:not([hidden])')&&!(e.target.closest&&e.target.closest("input,textarea,select,[contenteditable]"));}
+addEventListener("touchstart",e=>{ptr=ptrGeht(e)?{x:e.touches[0].clientX,y:e.touches[0].clientY,d:0}:null;},{passive:true});
+addEventListener("touchmove",e=>{if(!ptr)return;const dx=e.touches[0].clientX-ptr.x,dy=e.touches[0].clientY-ptr.y;
+  if(dy<0||Math.abs(dx)>dy){ptr=null;ptrEl.style.cssText="";return;}
+  ptr.d=dy;const z=Math.min(90,dy*.5);ptrEl.style.cssText=`opacity:${Math.min(1,dy/110)};transform:translate(-50%,${z}px) rotate(${dy*1.6}deg)`;ptrEl.classList.toggle("bereit",dy>110);},{passive:true});
+addEventListener("touchend",()=>{if(!ptr)return;const los=ptr.d>110;ptr=null;
+  if(!los){ptrEl.style.cssText="";ptrEl.classList.remove("bereit");return;}
+  syncJetzt();});
+async function syncJetzt(){
+  ptrEl.classList.add("dreht");ptrEl.style.cssText="opacity:1;transform:translate(-50%,56px)";
+  try{
+    if(!vttInfo()){showMsg("Nicht mit dem VTT verbunden – dann gibt es nichts abzugleichen.");return;}
+    if(!navigator.onLine){showMsg("Gerade kein Netz.");return;}
+    syncWeglegen();                          // eigene offene Änderungen zuerst hochladen
+    await new Promise(r=>setTimeout(r,600));
+    const n=await syncHolen(true);
+    try{vttPostPruefen();}catch(e){}try{vttTresenPruefen();}catch(e){}
+    if(n===0)showMsg("Alles aktuell.");else if(n<0)showMsg("Abgleich ging gerade nicht – später nochmal ziehen.");
+  }finally{setTimeout(()=>{ptrEl.classList.remove("dreht","bereit");ptrEl.style.cssText="";},350);}}
 /* ==SYNC-END== */
 init();
 })();
