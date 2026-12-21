@@ -1502,6 +1502,15 @@ body.hasbg:is([data-mat="milch"],[data-mat="glas"]) .pool{--pf:var(--g-fill2);--
 }
 @media (max-width:330px){.pool{grid-template-columns:minmax(0,1fr) 42px;gap:6px}.pact{grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr)}}
 @media (max-width:300px){.pstep{grid-template-columns:26px 30px 26px}.plist{padding-left:8px}.pact .pa{font-size:.8rem}}
+/* Zeitleiste im Würfelfenster und letzter Wurf am Knopf */
+#roll .box{position:relative}
+#roll .rzeit{position:absolute;left:14px;right:14px;bottom:3px;height:2px;border-radius:1px;background:currentColor;opacity:.35;transform-origin:left center;animation:rzeit linear forwards;pointer-events:none}
+@keyframes rzeit{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+[data-lw]{position:relative;overflow:visible}
+[data-lw]::after{content:attr(data-lw);position:absolute;top:-8px;right:-8px;min-width:20px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--card-solid,var(--card));color:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 40%,transparent),0 1px 3px rgba(0,0,0,.12);font-size:.68rem;font-weight:700;line-height:18px;text-align:center;font-variant-numeric:tabular-nums;pointer-events:none}
+.lwneu::after{animation:lwpop .45s ease-out}
+@keyframes lwpop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#roll .rzeit{animation:none;opacity:0}.lwneu::after{animation:none}}
 /* Name im Bogen: auf schmalen Bildschirmen kleiner statt abgeschnitten */
 .hero .namein{font-size:clamp(1.15rem,5.6vw,1.6rem);text-overflow:ellipsis}
 @media (max-width:359px){.hrow{gap:8px}}
@@ -2318,10 +2327,24 @@ function refreshComputed(){
 
 /* ---------- dice ---------- */
 let rollTimer;
+/* Würfelfenster schließt nach ms; dünne Zeitleiste unten im Fenster zeigt, wann */
+const ROLL_ZEIT=3000,POOL_ZEIT=4000;
+function rollZu(ms){clearTimeout(rollTimer);const box=$("#roll .box");
+  if(box){box.querySelector(".rzeit")?.remove();const z=document.createElement("i");z.className="rzeit";z.setAttribute("aria-hidden","true");z.style.animationDuration=ms+"ms";box.appendChild(z);}
+  rollTimer=setTimeout(()=>{if(!(curRoll&&curRoll.waiting))$("#roll").innerHTML=""},ms);}
+/* Letzter Wurf: Ergebnis klein am Würfelknopf, bis irgendwo neu gewürfelt wird */
+let wurfQuelle=null,wurfZeit=0,letzterWurf=null;
+try{letzterWurf=JSON.parse(localStorage.getItem("aborea-lw")||"null");}catch(e){}
+function lwSetzen(total){letzterWurf=wurfQuelle&&cur&&Date.now()-wurfZeit<15000?{cid:cur.id,key:wurfQuelle,total}:null;wurfQuelle=null;
+  try{localStorage.setItem("aborea-lw",JSON.stringify(letzterWurf));}catch(e){}lwZeigen(true);}
+function lwZeigen(neu){document.querySelectorAll("[data-lw]").forEach(e=>{e.removeAttribute("data-lw");e.classList.remove("lwneu");});
+  const L=letzterWurf;if(!L||!cur||L.cid!==cur.id)return;
+  document.querySelectorAll(`[data-roll="${L.key}"]`).forEach(e=>{e.dataset.lw=L.total;if(neu){e.classList.add("lwneu");setTimeout(()=>e.classList.remove("lwneu"),600);}});}
 function d(n){return 1+Math.floor(Math.random()*n)}
 function doRoll(what,base,key){if(vttWurfOffen()){const v=d(10);try{vttWuerfelSenden(what,[{s:10,v}],base,v+base,null);}catch(e){}
   vttWarten(()=>{vttNaechster=true;animateRoll(what,[v],10,base,0,"",key,true);});return;}animateRoll(what,[d(10)],10,base,0,"",key);}
 function markAgain(){
+  try{lwZeigen();}catch(e){}
   document.querySelectorAll(".again").forEach(e=>e.classList.remove("again"));
   const R=curRoll;if(!R||!R.waiting)return;
   const sel=`[data-roll="${R.key}"]`;
@@ -2402,8 +2425,9 @@ function afterLand(R){
   if(canAgain)return; // wait for the player to tap "Nochmal würfeln"
   R.done=true;logRoll(R.what,total,parts.join(" · "),tag);
   if(R.vtt)vttStill();
+  lwSetzen(total);
   if(tab==="kampf"&&!document.activeElement.matches("input,textarea"))renderAll();
-  rollTimer=setTimeout(()=>{if(!(curRoll&&curRoll.waiting))$("#roll").innerHTML=""},4000);
+  rollZu(ROLL_ZEIT);
 }
 function rollAgain(){
   const R=curRoll;if(!R||!R.waiting||R.run!==runId)return;
@@ -2416,7 +2440,7 @@ function rollAgain(){
   rollIn(R,d(10));
 }
 
-function rollKey(k,o){o=o||{};
+function rollKey(k,o){o=o||{};wurfQuelle=k;wurfZeit=Date.now();
   if(k.startsWith("attr:")){const a=k.slice(5),cl=attrTmpList(a).filter(x=>x.cond);
     if(cl.length&&!o.asked){$("#roll").innerHTML=`<div class="box"><div class="info">${esc(cl.map(x=>`${pbSign(x.n)} ${ATTR_LONG[a]} durch ${x.name} gilt ${x.cond}.`).join(" "))} Zählt der Bonus bei diesem Wurf?</div><div class="row-actions"><button class="btn small pri" data-attrask="${a}:1">Ja, mitzählen</button><button class="btn small" data-attrask="${a}:0">Nein</button></div></div>`;return;}
     const t=attrTmp(a)+(o.cond?attrTmp(a,true)-attrTmp(a):0),n=num(cur.attr[a].b)+t;
@@ -2663,8 +2687,9 @@ function rollPoolEcht(title,spec,onDone,pre){
     logRoll(title,total,lines.join(" · "),res&&res.tag);
     if(zStepKey&&zArm){(zArm.res||(zArm.res={}))[zStepKey]={t:total,g:res&&res.tag||""};zStepKey=null;zDlgRender();}
     if(zAfterRoll){const f=zAfterRoll;zAfterRoll=null;setTimeout(f,60);}
+    lwSetzen(total);
     if(tab==="kampf"&&!document.activeElement.matches("input,textarea,select"))renderAll();
-    rollTimer=setTimeout(()=>{$("#roll").innerHTML=""},7000);
+    rollZu(POOL_ZEIT);
   }
 }
 
