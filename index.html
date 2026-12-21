@@ -1461,12 +1461,14 @@ body.hasbg:is([data-mat="milch"],[data-mat="glas"]) .pool{--pf:var(--g-fill2);--
 .pool .pbadges .skull:not(.on){color:var(--muted)}
 .pact,.pq{display:grid;border-radius:12px;background:var(--pf);overflow:hidden}
 .pact{grid-template-columns:minmax(0,1fr) minmax(56px,.75fr) minmax(0,1fr);height:48px}
-.pq{grid-template-columns:repeat(4,minmax(0,1fr));height:40px;border-radius:10px}
+.pq{grid-template-columns:repeat(4,minmax(0,1fr));height:34px;border-radius:9px;background:transparent;box-shadow:inset 0 0 0 1px var(--ph)}
+.pool .pq>button{font-size:.85rem;font-weight:500;color:var(--muted)}
+.pool .pq>button:active{color:var(--ink)}
 .pact>*,.pq>button,.pstep>*{min-width:0;margin:0;border:0;border-radius:0;background:transparent;color:var(--ink);font:inherit;font-weight:600;padding:0 4px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
 .pact>*+*,.pq>button+button,.pstep>*+*{box-shadow:inset 1px 0 0 var(--ph)}
 .pact .pa{font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pact .minus{color:var(--lp)} .mp .pact .minus{color:var(--mp)}
-.pq>button{font-size:.95rem;font-variant-numeric:tabular-nums}
+.pq>button{font-variant-numeric:tabular-nums}
 .pool .pact input,.pool .pstep input{width:auto;border:0;border-radius:0;padding:0;background:transparent;box-shadow:inset 1px 0 0 var(--ph);color:var(--ink)}
 /* Rad im Stil einer iOS-Auswahl: Fläche statt Rahmen, Zahlen blenden oben/unten weich aus, Auswahl als Pille */
 .pool .wheel{background:var(--pf);border-color:transparent;box-shadow:none}
@@ -1493,13 +1495,13 @@ body.hasbg:is([data-mat="milch"],[data-mat="glas"]) .pool{--pf:var(--g-fill2);--
   .pool .pbadges{gap:4px}
   .pool .pbadges :is(.tzb,.armor){padding:0 7px 0 5px;gap:2px}
   .pool .pbadges :is(.tzb,.armor) b{font-size:.95rem}
-  .pact .pa,.pq>button{font-size:.88rem}
+  .pact .pa{font-size:.88rem}
   .plist{padding-left:10px;padding-right:4px}
   .plist .ptmp{gap:6px}.plist .ptmp>span{font-size:.88rem}
   .pstep{grid-template-columns:30px 36px 30px}
 }
 @media (max-width:330px){.pool{grid-template-columns:minmax(0,1fr) 42px;gap:6px}.pact{grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr)}}
-@media (max-width:300px){.pstep{grid-template-columns:26px 30px 26px}.plist{padding-left:8px}.pact .pa,.pq>button{font-size:.8rem}}
+@media (max-width:300px){.pstep{grid-template-columns:26px 30px 26px}.plist{padding-left:8px}.pact .pa{font-size:.8rem}}
 /* Name im Bogen: auf schmalen Bildschirmen kleiner statt abgeschnitten */
 .hero .namein{font-size:clamp(1.15rem,5.6vw,1.6rem);text-overflow:ellipsis}
 @media (max-width:359px){.hrow{gap:8px}}
@@ -1675,7 +1677,7 @@ function renderHeader(){
 function pool(key,label){
   const p=cur[key],max=Math.max(1,num(p.max)),pct=Math.max(0,Math.min(100,num(p.cur)/max*100));
   return `<div class="card pool ${key}" data-poolcard="${key}"><div class="pmain">
-    <div class="top"><span><button class="lab ptl" data-ptog="${key}" aria-expanded="true" aria-label="${label} einklappen">${label}</button>${ib(key==="lp"?"lp":"mp")}</span><button class="linkbtn pfull" data-full="${key}">Auffüllen</button></div>
+    <div class="top"><span><button class="lab ptl" data-ptog="${key}" aria-expanded="true" aria-label="${label} einklappen">${label}</button>${ib(key==="lp"?"lp":"mp")}</span>${key==="lp"?`<button class="linkbtn pfull" data-sleep="1" title="Schlafen: +${sleepHeal()} LP (KO-Bonus +1)" aria-label="Schlafen, ${sleepHeal()} Lebenspunkte heilen">Schlafen</button>`:`<button class="linkbtn pfull" data-full="${key}">Auffüllen</button>`}</div>
     <div class="valrow"><div class="val" id="${key}-val">${num(p.cur)}<small> / ${num(p.max)}</small>${tmpHtml(key)}</div><span class="delta" id="${key}-delta"></span></div>
     ${key==="lp"?`<div class="hitbox" id="lp-hit" hidden></div>`:""}
     ${barHtml(key,num(p.cur),key+"-bar")}
@@ -4906,6 +4908,8 @@ function hitApply(){
   const ab=$("#armorbtn");if(ab&&!calmMotion()){ab.classList.remove("hitfx");void ab.offsetWidth;ab.classList.add("hitfx");}
   if(dmg){buzz(20);showDelta("lp",-dmg);}
 }
+/* Schlafen heilt KO-Bonus +1 Lebenspunkte */
+function sleepHeal(){return Math.max(0,num(cur&&cur.attr&&cur.attr.Ko&&cur.attr.Ko.b)+1);}
 function changePool(key,delta){
   if(key==="lp"&&delta<0&&armorActive()){hitAdd(-delta);return;}
   if(key==="lp"&&delta>0&&hit.pend){hitAdd(-delta);return;}
@@ -4973,6 +4977,7 @@ document.addEventListener("click",e=>{
   if(b.id==="undook"){undo();return;}
   if(b.dataset.act){kampfAct(b);return;}
   if(b.dataset.roll){if(curRoll&&curRoll.waiting&&curRoll.key===b.dataset.roll){rollAgain();return;}rollKey(b.dataset.roll);return;}
+  if(b.dataset.sleep){const n=sleepHeal();snap("Schlafen");if(n>0)changePool("lp",n);showMsg(n>0?`Geschlafen: +${n} LP (KO-Bonus +1).`:"Geschlafen: keine Heilung (KO-Bonus +1 ergibt 0).");return;}
   if((b.dataset.q||b.dataset.full||b.dataset.pool)&&!(armorActive()&&(b.dataset.q==="lp"&&+b.dataset.v<0||b.dataset.pool==="lp"&&+b.dataset.dir<0)))snap((b.dataset.q||b.dataset.full||b.dataset.pool)==="lp"?"Lebenspunkte":"Mana");
   if(b.dataset.q){changePool(b.dataset.q,+b.dataset.v);return;}
   if(b.dataset.tmpq){const k=b.dataset.tmpq,v=b.dataset.v;let n;
