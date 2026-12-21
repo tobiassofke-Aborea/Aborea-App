@@ -1511,7 +1511,7 @@ async function persist(c){
   } else lsSave();
   vttMerken(c);
 }
-function queueSave(c){clearTimeout(timers[c.id]);timers[c.id]=setTimeout(()=>persist(c),600);}
+function queueSave(c){clearTimeout(timers[c.id]);syncWartet.add(c.id);syncGeaendert.add(c.id);timers[c.id]=setTimeout(()=>{syncWartet.delete(c.id);persist(c);},600);}
 async function removeChar(c){
   chars=chars.filter(x=>x.id!==c.id);
   if(mode==="db"){try{await col().doc(c.id).delete()}catch(e){}} else lsSave();
@@ -8120,6 +8120,58 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest&&e.
 
 setTimeout(uxNav,0);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{document.querySelectorAll(".uxnavi").forEach(i=>i.style.transition="none");uxNav();});
 /* ==UX-END== */
+/* ==SYNC-START== */
+/* Ein Charakter auf mehreren Geräten, abwechselnd (z. B. mal Handy, mal Tablet), über den VTT-Server.
+   Hochladen macht der VTT-Teil ohnehin nach jeder Änderung. Hier kommt das Abholen dazu: beim Start,
+   beim Zurückkehren in die App, wenn das Netz wieder da ist und nach dem Verbinden. Der neuere Stand gewinnt.
+   Beim Weglegen (App geht in den Hintergrund) wird ein noch offener Stand sofort gespeichert und hochgeladen.
+   Braucht auf dem Server die Aktion „boegen“ mit art „holen“. Solange es die nicht gibt, passiert hier nichts. */
+const syncWartet=new Set(),syncGeaendert=new Set();let syncLaeuft=false,syncTipp=0;
+addEventListener("pointerdown",()=>{syncTipp=Date.now();},true);addEventListener("keydown",()=>{syncTipp=Date.now();},true);
+function syncSpeichern(){if(mode==="db"){for(const c of chars)col().doc(c.id).set(JSON.parse(JSON.stringify(c))).catch(()=>{});}else lsSave();}
+const syncZeit=x=>x==null?0:typeof x==="number"?x:(Date.parse(x)||0);
+async function syncHolen(){
+  if(syncLaeuft||!vttInfo()||!navigator.onLine||document.hidden)return;
+  /* nicht mitten ins Tippen hinein tauschen */
+  if(Date.now()-syncTipp<1500){setTimeout(syncHolen,2500);return;}
+  syncLaeuft=true;
+  try{
+    const r=await vttFn("boegen",{art:"holen"});
+    if(!r||!r.ok||!Array.isArray(r.boegen))return;
+    const tote=new Map();(Array.isArray(r.geloescht)?r.geloescht:[]).forEach(t=>{if(typeof t==="string")tote.set(t,Infinity);else if(t&&t.char_id)tote.set(t.char_id,syncZeit(t.zeit)||Infinity);});
+    let geholt=0,curNeu=null,curWeg=false;const amServer=new Set();
+    for(const z of r.boegen){const d=z&&z.daten;if(!d||!d.id)continue;amServer.add(d.id);
+      const lokal=chars.find(c=>c.id===d.id);
+      if(lokal&&syncWartet.has(lokal.id))continue;   // hier wird gerade noch gespeichert
+      const lz=lokal?(lokal.updated||0):-1,sz=d.updated||0;
+      if(lokal&&lz>sz){vttHochladen(lokal);continue;}   // hier ist der neuere Stand: hochschicken
+      if(lokal&&lz===sz)continue;
+      const c=JSON.parse(JSON.stringify(d));delete c.vtt;migrate(c);
+      if(lokal){chars[chars.indexOf(lokal)]=c;if(cur===lokal)curNeu=c;}else chars.push(c);
+      geholt++;}
+    /* auf einem anderen Gerät gelöscht: hier auch entfernen (außer hier wurde danach noch etwas geändert) */
+    let weg=0;
+    chars=chars.filter(c=>{if(amServer.has(c.id)||!tote.has(c.id)||syncWartet.has(c.id))return true;
+      if((c.updated||0)>tote.get(c.id))return true;if(c===cur)curWeg=true;weg++;return false;});
+    /* nur hier vorhanden und nirgends gelöscht: hochladen (nur wenn der Server Löschungen meldet, sonst käme Gelöschtes zurück) */
+    if(Array.isArray(r.geloescht))for(const c of chars)if(!amServer.has(c.id)&&!tote.has(c.id))vttHochladen(c);
+    if(!geholt&&!weg)return;
+    syncSpeichern();
+    if(curNeu)setCur(curNeu);else if(curWeg||!cur)pickCurrent();
+    renderAll();if(typeof ivV!=="undefined"&&ivV&&!ivV.hidden){ivRender();if(ivDlgId)ivDlgRender();}
+    showMsg(geholt?"Neuerer Stand vom anderen Gerät übernommen.":"Auf einem anderen Gerät gelöschte Charaktere entfernt.");
+  }catch(e){}
+  finally{syncLaeuft=false;}}
+/* App weglegen: offene Änderungen sofort speichern und hochladen, damit das andere Gerät sie gleich hat */
+function syncWeglegen(){if(!vttInfo())return;
+  for(const id of [...syncWartet]){const c=chars.find(x=>x.id===id);clearTimeout(timers[id]);syncWartet.delete(id);if(c){persist(c);syncGeaendert.add(id);}}
+  for(const id of [...syncGeaendert]){const c=chars.find(x=>x.id===id);if(c)vttHochladen(c);}syncGeaendert.clear();}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)syncWeglegen();else setTimeout(syncHolen,300);});
+addEventListener("pagehide",syncWeglegen);
+addEventListener("online",()=>setTimeout(syncHolen,1500));
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#vttgo"))setTimeout(syncHolen,3000);},true);
+setTimeout(syncHolen,1500);
+/* ==SYNC-END== */
 init();
 })();
 </script>
