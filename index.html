@@ -42,7 +42,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16p
 *{box-sizing:border-box}
 button,input,textarea,select{font:inherit;color:inherit}
 .wrap{max-width:560px;margin:0 auto;padding-inline:16px;padding-block:8px 120px}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;padding-top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 #bgimg{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center;pointer-events:none}
 /* Materialien (nur mit eigenem Bild). Feste Farben werden einmal gemerkt (--bg-solid, --card-solid),
    in den Karten zeigen --bg und --line dann auf Glas-Töne, so folgen Felder, Chips und Listen automatisch. */
@@ -137,7 +137,7 @@ body.hasbg:is([data-mat="milch"],[data-mat="glas"]) #money .mseg{border-color:va
 body.hasbg:is([data-mat="milch"],[data-mat="glas"]) :is(#table,#money) :is(.tmoderow,.cuprow,.tres,.g42row,.msum,.mpanel) :is(.btn:not(.pri):not(.go):not(.danger),.chip:not(.on),.cchip,input,select,.step button,.step input,.kd.empty){background:var(--g-fill2);border-color:var(--g-edge)}
 body.hasbg[data-mat="glas"] :is(#table,#money) :is(.btn.pri,.btn.go,.chip.on,.tdie em,.mseg button[aria-selected=true]){text-shadow:none}
 /* Weltkarte: bei Glas läuft die Karte unter der Kopfzeile durch, wie Inhalte unter der Kopfzeile der Hauptseite */
-body.hasbg:is([data-mat="milch"],[data-mat="glas"]) #mapv>header{position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);z-index:2;margin:0;padding-inline:0}
+body.hasbg:is([data-mat="milch"],[data-mat="glas"]) #mapv>header{position:absolute;left:0;right:0;top:0;padding-top:env(safe-area-inset-top,0px);z-index:2;margin:0;padding-inline:0}
 /* Bedienelemente der Einstellung */
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:3px;border-radius:11px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .seg>*{display:grid;place-items:center;min-height:38px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;padding:0 8px;text-align:center}
