@@ -1702,7 +1702,7 @@ function pool(key,label){
     <div class="plist">
       <div class="ptmp"><span>Temporär</span><div class="pstep"><button data-tmpq="${key}" data-v="-1" ${tmpOf(key)?"":"disabled"} aria-label="1 temporär weniger">−</button><input type="number" inputmode="numeric" min="0" id="${key}-tmpin" data-tmpin="${key}" value="${tmpOf(key)}" aria-label="Temporäre ${key==="lp"?"LP":"Mana"}"><button data-tmpq="${key}" data-v="1" aria-label="1 temporär mehr">+</button></div></div>${key==="lp"?`<div class="ptmp"><span>Temp. Rüstung</span><div class="pstep"><button data-tmpq="ar" data-v="-1" ${tmpOf("ar")?"":"disabled"} aria-label="1 weniger">−</button><input type="number" inputmode="numeric" min="0" id="ar-tmpin" data-tmpin="ar" value="${tmpOf("ar")}" aria-label="Temporäre Rüstung"><button data-tmpq="ar" data-v="1" aria-label="1 mehr">+</button></div></div>`:""}
     </div></div>
-    <div class="wheel" id="${key}-wheel" data-wheel="${key}" role="slider" tabindex="0" aria-label="${label} am Rad drehen" aria-valuemin="${negOn(key)?NEGMIN:0}" aria-valuemax="${num(p.max)}" aria-valuenow="${num(p.cur)}"><div class="drum" id="${key}-drum"></div><div class="band"></div></div>
+    <div class="wheel" id="${key}-wheel" data-wheel="${key}" role="slider" tabindex="0" aria-label="${label} am Rad drehen" aria-valuemin="${key==="lp"?NEGMIN:0}" aria-valuemax="${num(p.max)}" aria-valuenow="${num(p.cur)}"><div class="drum" id="${key}-drum"></div><div class="band"></div></div>
     <button class="pfold" data-ptog="${key}" aria-expanded="true" aria-label="${label} einklappen">${chev(true)}</button>
   </div>`;
 }
@@ -4687,14 +4687,15 @@ const ICON_KRIT='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" str
 function kritNow(){syncKrit();return sum(cur.krit);}
 function kritBadgeHtml(){const k=kritWeapon();return `<span class="tzb kritb" title="Krit${k?` mit ${esc(k.w.name||"Waffe")}`:""}: W100 ≤ Wert" aria-label="Krit ${kritNow()}">${ICON_KRIT}<b id="krit-n">${kritNow()}</b></span>`;}
 function tzBadgeHtml(){return `<span class="tzb" title="Trefferzone Körper / Kopf${shieldBonus().tz?` (inkl. Schild +${shieldBonus().tz})`:""}${tzTmp()?` (inkl. Zauber +${tzTmp()})`:""}" aria-label="Trefferzone ${tzText()}">${ICON_TZ}<b id="tz-n">${esc(tzText())}</b></span>`;}
-function armorBtnHtml(){const on=!!(cur.kampf&&cur.kampf.armorOn);return `<span class="pbadges">${skullBtn()}${kritBadgeHtml()}${tzBadgeHtml()}<button class="armor${on?" on":""}" id="armorbtn" data-armor="1" aria-pressed="${on}" title="Rüstung ${armorTotal()}${shieldBonus().r?` (${num(cur.ruestung)} + ${shieldBonus().r} Schild)`:""}. ${armorTmp()?`Davon ${armorTmp()} temporär.`:""} Tippen: Schaden zuerst über die Rüstung abfangen" aria-label="Rüstung ${armorTotal()}, ${on?"aktiv":"aus"}">${ICON_SHIELD}<b id="armor-n">${hit.pend?Math.max(0,armorTotal()-hit.pend):armorTotal()}</b>${armorTmp()?`<span class="armt">${armorTmp()>0?"+":""}${armorTmp()}</span>`:""}</button></span>`;}
+function armorBtnHtml(){const on=!!(cur.kampf&&cur.kampf.armorOn);return `<span class="pbadges">${kritBadgeHtml()}${tzBadgeHtml()}<button class="armor${on?" on":""}" id="armorbtn" data-armor="1" aria-pressed="${on}" title="Rüstung ${armorTotal()}${shieldBonus().r?` (${num(cur.ruestung)} + ${shieldBonus().r} Schild)`:""}. ${armorTmp()?`Davon ${armorTmp()} temporär.`:""} Tippen: Schaden zuerst über die Rüstung abfangen" aria-label="Rüstung ${armorTotal()}, ${on?"aktiv":"aus"}">${ICON_SHIELD}<b id="armor-n">${hit.pend?Math.max(0,armorTotal()-hit.pend):armorTotal()}</b>${armorTmp()?`<span class="armt">${armorTmp()>0?"+":""}${armorTmp()}</span>`:""}</button></span>`;}
 /* LP-Leiste mit Minusbereich: links 20 % für −Max…0, rechts 80 % für 0…Max */
 const NEGZ=25,NEGMIN=-100;
-const negOn=k=>k==="lp"&&!!cur&&(!!(cur.kampf&&cur.kampf.dead)||num(cur.lp.cur)<0);
-function barPos(k,v){const max=Math.max(1,num(cur[k].max));if(!negOn(k))return Math.max(0,Math.min(100,v/max*100));
+const negOn=k=>k==="lp"&&!!cur&&num(cur.lp.cur)<0;
+function barPos(k,v,ng){if(ng==null)ng=k==="lp"&&v<0;const max=Math.max(1,num(cur[k].max));if(!ng)return Math.max(0,Math.min(100,v/max*100));
   return v>=0?NEGZ+(100-NEGZ)*Math.min(1,v/max):NEGZ*Math.max(0,1-v/NEGMIN);}
-function barStyle(k,v){const p=barPos(k,v);if(!negOn(k))return `width:${p}%`;return v>=0?`left:${NEGZ}%;width:${p-NEGZ}%`:`left:${p}%;width:${NEGZ-p}%`;}
-function barSet(i,k,v){if(!i)return;i.setAttribute("style",barStyle(k,v));i.classList.toggle("neg",negOn(k)&&v<0);}
+function barStyle(k,v,ng){if(ng==null)ng=k==="lp"&&v<0;const p=barPos(k,v,ng);if(!ng)return `width:${p}%`;return v>=0?`left:${NEGZ}%;width:${p-NEGZ}%`:`left:${p}%;width:${NEGZ-p}%`;}
+function barSet(i,k,v,ng){if(!i)return;const on=ng==null?k==="lp"&&v<0:ng,b=i.parentElement;if(b&&b.classList.contains("pbar")&&b.classList.contains("lpz")!==on){b.classList.toggle("lpz",on);b.querySelector(".pz")?.remove();if(on)b.insertAdjacentHTML("afterbegin",`<span class="pz" style="left:${NEGZ}%"></span>`);}
+  i.setAttribute("style",barStyle(k,v,on));i.classList.toggle("neg",on&&v<0);}
 const barHtml=(k,v,id)=>`<div class="pbar${negOn(k)?" lpz":""}">${negOn(k)?`<span class="pz" style="left:${NEGZ}%"></span>`:""}<i id="${id}" class="${negOn(k)&&v<0?"neg":""}" style="${barStyle(k,v)}"></i></div>`;
 const ICON_SKULL='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-4.4 0-7.5 3-7.5 7 0 2.3 1 3.9 2.5 4.9V18c0 .6.4 1 1 1h1v2h2v-2h2v2h2v-2h1c.6 0 1-.4 1-1v-3.1c1.5-1 2.5-2.6 2.5-4.9 0-4-3.1-7-7.5-7Z"/><circle cx="9" cy="11" r="1.6" fill="currentColor"/><circle cx="15" cy="11" r="1.6" fill="currentColor"/></svg>';
 const skullBtn=()=>{const on=negOn("lp");return `<button class="skull${on?" on":""}" data-act="lpdead" aria-pressed="${on}" title="${on?"Minusbereich an (bis −100 LP)":"Minusbereich: LP unter 0 (bis −100)"}" aria-label="LP-Minusbereich ${on?"aus":"ein"}schalten">${ICON_SKULL}</button>`;};
@@ -5041,7 +5042,7 @@ document.addEventListener("keydown",e=>{
 /* thumb wheel for LP/MP */
 const STEP=30;
 let wh=null,wmom=0,deltaTimer={};
-function wRange(k){const m=num(cur[k].max);return [negOn(k)?NEGMIN:0,m];}
+function wRange(k){const m=num(cur[k].max);return [k==="lp"?NEGMIN:0,m];}
 function drawWheel(k,v){
   const el=document.getElementById(k+"-drum");if(!el)return;
   const H=el.parentElement.clientHeight||180,c=H/2,[lo,hi]=wRange(k),base=Math.round(v);
@@ -5078,17 +5079,17 @@ document.addEventListener("keydown",e=>{const el=e.target.closest&&e.target.clos
 /* Kompakt: Balken ziehen */
 let cdrag=null;
 function cbarVal(el,x){const r=el.getBoundingClientRect(),k=el.dataset.cbar,max=num(cur[k].max),f=Math.max(0,Math.min(1,(x-r.left)/Math.max(1,r.width)));
-  if(!negOn(k))return Math.round(f*max);const z=NEGZ/100;return Math.round(f>=z?(f-z)/(1-z)*max:(1-f/z)*NEGMIN);}
-function cbarShow(el,v){const k=el.dataset.cbar;
-  el.querySelector(".cknob").style.left=barPos(k,v)+"%";barSet(el.querySelector(".pbar i"),k,v);
+  if(!(cdrag?cdrag.neg:negOn(k)))return Math.round(f*max);const z=NEGZ/100;return Math.round(f>=z?(f-z)/(1-z)*max:(1-f/z)*NEGMIN);}
+function cbarShow(el,v){const k=el.dataset.cbar,ng=cdrag?cdrag.neg:undefined;
+  el.querySelector(".cknob").style.left=barPos(k,v,ng)+"%";barSet(el.querySelector(".pbar i"),k,v,ng);
   const d=document.getElementById(k+"-delta"),dl=v-num(cur[k].cur);if(d){clearTimeout(deltaTimer[k]);d.textContent=dl?(dl>0?"+"+dl:"−"+Math.abs(dl)):"";d.className="delta"+(dl>0?" up":dl<0?" down":"");}}
 document.addEventListener("pointerdown",e=>{const el=e.target.closest("[data-cbar]");if(!el||!cur)return;
-  const k0=el.dataset.cbar;if(k0==="lp"&&negOn("lp")&&cur.kampf)cur.kampf.dead=true;cdrag={el,x0:e.clientX,moved:false,v:num(cur[k0].cur),v0:num(cur[k0].cur),last:null};
+  const k0=el.dataset.cbar;cdrag={neg:negOn(k0),el,x0:e.clientX,moved:false,v:num(cur[k0].cur),v0:num(cur[k0].cur),last:null};
   if(k0==="lp"&&armorActive()){hitStart();cdrag.arm=true;cdrag.p0=hit.pend;hitPause();}try{el.setPointerCapture(e.pointerId)}catch(x){}el.classList.add("drag");e.preventDefault();});
 document.addEventListener("pointermove",e=>{if(!cdrag)return;if(Math.abs(e.clientX-cdrag.x0)>4)cdrag.moved=true;if(!cdrag.moved)return;
   const v=cbarVal(cdrag.el,e.clientX);if(v!==cdrag.last){if(cdrag.last!==null)buzz(3);cdrag.last=v;}cdrag.v=v;
   if(cdrag.arm){hit.pend=Math.max(0,cdrag.p0+(cdrag.v0-v));hitRender();hitBox();hitPause();
-    cdrag.el.querySelector(".cknob").style.left=barPos("lp",v)+"%";return;}
+    cdrag.el.querySelector(".cknob").style.left=barPos("lp",v,cdrag.neg)+"%";return;}
   cbarShow(cdrag.el,v);});
 function cdragEnd(cancel){if(!cdrag)return;const {el,moved,v,arm,v0}=cdrag,k=el.dataset.cbar;cdrag=null;el.classList.remove("drag");
   if(arm){if(hit.pend>0){refreshComputed();hitBox();hitTimer();return;}
