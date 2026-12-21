@@ -8148,7 +8148,6 @@ async function syncHolen(sofort){
     syncSpeichern();
     if(curNeu)setCur(curNeu);else if(curWeg||!cur)pickCurrent();
     renderAll();if(typeof ivV!=="undefined"&&ivV&&!ivV.hidden){ivRender();if(ivDlgId)ivDlgRender();}
-    showMsg(geholt?"Neuerer Stand vom anderen Gerät übernommen.":"Auf einem anderen Gerät gelöschte Charaktere entfernt.");
     return geholt+weg;
   }catch(e){return -1;}
   finally{syncLaeuft=false;}}
@@ -8181,7 +8180,7 @@ async function karteSync(){
     if(sv&&sv.daten&&(sv.t||0)>(m.t||0)){
       const sh=mapHash(JSON.stringify(sv.daten));m.t=sv.t;m.hoch=true;
       if(sh!==h){try{localStorage.setItem(MAP_DRAFT,JSON.stringify({baseRev:(d&&d.baseRev)||sv.daten.rev||"0",dirty:true,data:sv.daten}));}catch(e){return -1;}
-        m.h=sh;mapMetaSet(m);mapNeuLaden();showMsg("Karte vom anderen Gerät übernommen.");return 1;}
+        m.h=sh;mapMetaSet(m);mapNeuLaden();return 1;}
       mapMetaSet(m);return 0;}
     if(d&&(!m.hoch||!sv||(sv.t||0)<(m.t||0))){const u=await vttFn("karte",{art:"speichern",daten:d.data,t:m.t});if(u&&u.ok){m.hoch=true;mapMetaSet(m);}}
     return 0;
@@ -8208,22 +8207,21 @@ async function appNeuerStand(){
   try{
     const t=await (await fetch("sw.js?n="+Date.now(),{cache:"no-store"})).text(),m=t.match(/const C="([^"]+)"/);
     if(!m||(await caches.has(m[1])))return false;
-    showMsg("Neue Version der App – wird geladen …");
     try{const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update();}catch(e){}
     for(const id of Object.keys(timers)){const c=chars.find(x=>x.id===id);clearTimeout(timers[id]);if(c)persist(c);}
     setTimeout(()=>location.reload(),900);return true;
   }catch(e){return false;}}
 async function syncJetzt(){
   ptrEl.classList.add("dreht");ptrEl.style.cssText="opacity:1;transform:translate(-50%,56px)";
+  /* still: es wird nichts angezeigt, nur aktualisiert */
   try{
-    if(!vttInfo()){showMsg("Nicht mit dem VTT verbunden – dann gibt es nichts abzugleichen.");return;}
-    if(!navigator.onLine){showMsg("Gerade kein Netz.");return;}
-    syncWeglegen();                          // eigene offene Änderungen zuerst hochladen
-    await new Promise(r=>setTimeout(r,600));
-    const n=await syncHolen(true),k=await karteSync();
-    if(await appNeuerStand())return;
-    try{vttPostPruefen();}catch(e){}try{vttTresenPruefen();}catch(e){}
-    if(n===0&&k<=0)showMsg("Alles aktuell.");else if(n<0)showMsg("Abgleich ging gerade nicht – später nochmal ziehen.");
+    if(!navigator.onLine)return;
+    if(vttInfo()){
+      syncWeglegen();                          // eigene offene Änderungen zuerst hochladen
+      await new Promise(r=>setTimeout(r,600));
+      await syncHolen(true);await karteSync();
+      try{vttPostPruefen();}catch(e){}try{vttTresenPruefen();}catch(e){}}
+    await appNeuerStand();                     // neuere Web-App? dann neu laden
   }finally{setTimeout(()=>{ptrEl.classList.remove("dreht","bereit");ptrEl.style.cssText="";},350);}}
 /* ==SYNC-END== */
 init();
