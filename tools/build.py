@@ -20,7 +20,7 @@ ver=hashlib.sha1(src.encode()).hexdigest()[:10]
 head=f'''<!doctype html>
 <html lang="de"><head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Aborea Charakterbogen</title>
 <meta name="theme-color" content="#e9e5dc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1c1814" media="(prefers-color-scheme: dark)">

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de"><head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Aborea Charakterbogen</title>
 <meta name="theme-color" content="#e9e5dc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1c1814" media="(prefers-color-scheme: dark)">
@@ -1433,6 +1433,11 @@ button,label.btn{touch-action:manipulation}
 #ptr.bereit svg{stroke-width:2.8}
 #ptr.dreht svg{animation:ptrdreh .8s linear infinite}
 @keyframes ptrdreh{to{transform:rotate(360deg)}}
+/* Wie eine echte App: kein Zoomen per Doppeltipp/Zwei-Finger, kein Neuladen durch Herunterziehen des Browsers,
+   kein Kopieren-Menü beim langen Drücken auf Knöpfe (Text in Feldern bleibt markierbar) */
+html{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+button,.btn,[role=button],img,svg{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 </style>
 
 <header><div class="hbar">
@@ -8145,6 +8150,9 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest&&e.
 
 setTimeout(uxNav,0);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{document.querySelectorAll(".uxnavi").forEach(i=>i.style.transition="none");uxNav();});
 /* ==UX-END== */
+/* Zoomen auch auf dem iPhone verhindern (Safari ignoriert user-scalable=no) */
+document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});
+document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
 /* ==SYNC-START== */
 /* Ein Charakter auf mehreren Geräten, abwechselnd (z. B. mal Handy, mal Tablet), über den VTT-Server.
    Hochladen macht der VTT-Teil ohnehin nach jeder Änderung. Hier kommt das Abholen dazu: beim Start,
