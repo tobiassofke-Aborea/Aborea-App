@@ -600,12 +600,8 @@ body.kampf .wrap{padding-bottom:250px}
 .cup b{color:#f3e6cf;font-size:1.25rem;font-variant-numeric:tabular-nums;position:relative}
 .field .cup .cupcv{position:absolute;inset:auto;left:12px;top:12px;width:64px;height:64px;border-radius:50%;pointer-events:none}
 .cup.shake.dev{animation:none;scale:1.06}
-/* Würfeltisch für einen Wurf aus dem Spiel: liegt auch über Zauber-Fenstern */
-#table.req{z-index:34}
 #table .cup{display:none}
 #table .fhint{top:auto;bottom:12px}
-#table.req .tbar h1{font-size:1.15rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
-.cchip.fix{cursor:default}.cchip.neg{color:var(--danger,#a3322a)}
 .cup.empty{opacity:.55}
 .cup.shake{cursor:grabbing;animation:cupshake .11s linear infinite;scale:1.08}
 .cup.home{transition:transform .3s cubic-bezier(.2,.8,.3,1)}
@@ -1523,9 +1519,7 @@ const LS="aborea-chars-v1",LSS="aborea-settings-v1";
 let settings={explode:true,patzer:true};
 try{const s=JSON.parse(localStorage.getItem(LSS)||"null");if(s)settings=Object.assign(settings,s)}catch(e){}
 settings.explode=true;settings.patzer=true;
-if(settings.rollMode!=="tisch")settings.rollMode="schnell";
-/* Würfeln im Spiel: „schnell“ = Würfel rollen im Ergebnisfeld; „tisch“ = jeder Wurf öffnet den Würfeltisch mit den passenden Würfeln */
-const useTable=()=>settings.rollMode==="tisch";
+delete settings.rollMode;
 function saveSettings(){try{localStorage.setItem(LSS,JSON.stringify(settings))}catch(e){}}
 function lsLoad(){try{return JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){return []}}
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify(chars))}catch(e){}}
@@ -2251,7 +2245,7 @@ function refreshComputed(){
 let rollTimer;
 function d(n){return 1+Math.floor(Math.random()*n)}
 function doRoll(what,base,key){if(vttWurfOffen()){const v=d(10);try{vttWuerfelSenden(what,[{s:10,v}],base,v+base,null);}catch(e){}
-  vttWarten(()=>{vttNaechster=true;animateRoll(what,[v],10,base,0,"",key,true);});return;}if(useTable()){tRequest(what,[{s:10}],v=>animateRoll(what,[v?v[0]:d(10)],10,base,0,"",key,!!v));return;}animateRoll(what,[d(10)],10,base,0,"",key);}
+  vttWarten(()=>{vttNaechster=true;animateRoll(what,[v],10,base,0,"",key,true);});return;}animateRoll(what,[d(10)],10,base,0,"",key);}
 function markAgain(){
   document.querySelectorAll(".again").forEach(e=>e.classList.remove("again"));
   const R=curRoll;if(!R||!R.waiting)return;
@@ -2344,7 +2338,6 @@ function rollAgain(){
   $("#rres").classList.add("wait");
   if(R.vtt){const v=d(10);try{vttWuerfelSenden(R.what+" (nochmal)",[{s:10,v}],0,sum(R.dice)+v+R.base+R.mod,null);}catch(e){}
     $("#rres").textContent="…";setTimeout(()=>rollIn(R,v,true),VTT_ROLLZEIT);return;}
-  if(useTable()){tRequest(R.what+": nochmal",[{s:10}],v=>rollIn(R,v?v[0]:d(10),!!v));return;}
   rollIn(R,d(10));
 }
 
@@ -2534,8 +2527,6 @@ function rollPool(title,spec,onDone,pre){
   fertig.vtt=true;
   return rollPoolEcht(title,spec,fertig,pre);}
 function rollPoolEcht(title,spec,onDone,pre){
-  if(!pre&&useTable()){const its=[];spec.groups.filter(g=>g.n>0).forEach(g=>{for(let i=0;i<g.n;i++)its.push({s:g.s,neg:!!g.neg});});
-    if(its.length){tRequest(title,its,v=>rollPool(title,spec,onDone,v||"quick"));return;}}
   const pv=Array.isArray(pre)?pre:null;let pi=0;
   anim.forEach(clearInterval);anim=[];clearTimeout(rollTimer);
   curRoll=null;markAgain();
@@ -2932,11 +2923,12 @@ function sbStyleSync(){const f=document.getElementById("sbframe"),d=f&&f.content
 function bgSet(data){try{data?localStorage.setItem(BG_KEY,data):localStorage.removeItem(BG_KEY);if(data)localStorage.setItem(BG_ON,"1");}catch(e){showMsg("Das Bild ist zu groß zum Speichern. Bitte ein kleineres Bild nehmen.");return false;}
   bgApply();renderAll();return true;}
 function bgReset(){try{[BG_KEY,BG_OP,BG_MAT,BG_ON,"aborea-cardop"].forEach(k=>localStorage.removeItem(k));}catch(e){}bgSure=false;bgApply();renderAll();showMsg("Bild gelöscht.");}
-function rollModeCard(){const m=useTable();
-  return `<div class="seg" role="group" aria-label="Würfeln"><button class="${m?"":"on"}" data-rollmode="schnell" aria-pressed="${!m}">Schnell</button><button class="${m?"on":""}" data-rollmode="tisch" aria-pressed="${m}">Am Würfeltisch</button></div>
-  ${vttInfo()?`<div class="seg" role="group" aria-label="Am Spieltisch" style="margin-top:10px"><button class="${vttWurfOffen()?"on":""}" data-vttwurf="offen" aria-pressed="${vttWurfOffen()}">Offen</button><button class="${vttWurfOffen()?"":"on"}" data-vttwurf="verdeckt" aria-pressed="${!vttWurfOffen()}">Verdeckt</button></div>
-  <p class="hint" style="margin:6px 0 0">${vttWurfOffen()?"Offen: Deine Würfe rollen für alle am Spieltisch. Das Ergebnis siehst du dort und danach im Verlauf.":"Verdeckt: Deine Würfe bleiben hier in der App."}</p>`:""}
-  <p class="hint" style="margin:10px 0 0">${m?"Jeder Wurf im Spiel, also Fertigkeiten, Attribute, Initiative, Kampf und Zauber, öffnet den Würfeltisch mit genau den passenden Würfeln. Handy schütteln oder aufs Feld drücken, schütteln und loslassen. Es zählt, was oben liegt, die App rechnet danach wie gewohnt weiter. Mit „Ohne Tisch“ geht ein Wurf auch mal schnell.":"Ein Tipp aufs Würfel-Symbol würfelt sofort, die Würfel rollen unten im Ergebnisfeld. Mit „Am Würfeltisch“ würfelst du jeden Wurf selbst durch Schütteln."}</p>`;}
+/* Würfeln: eine Wahl. „Am Tisch“ (für alle sichtbar, rollt im VTT) gibt es nur, wenn die App mit dem VTT verbunden ist. */
+function rollModeCard(){
+  if(!vttInfo())return `<p class="hint" style="margin:0">Du würfelst in der App, nur für dich sichtbar. Ist die App mit dem VTT verbunden, kannst du hier auch „Am Tisch“ wählen: Dann rollen deine Würfel für alle sichtbar auf dem Spieltisch.</p>`;
+  const o=vttWurfOffen();
+  return `<div class="seg" role="group" aria-label="Würfeln"><button class="${o?"on":""}" data-vttwurf="offen" aria-pressed="${o}">Am Tisch</button><button class="${o?"":"on"}" data-vttwurf="verdeckt" aria-pressed="${!o}">In der App</button></div>
+  <p class="hint" style="margin:10px 0 0">${o?"Am Tisch: Deine Würfe rollen für alle sichtbar auf dem Spieltisch. Das Ergebnis siehst du dort und danach im Verlauf.":"In der App: Deine Würfe rollen hier, nur du siehst sie."}</p>`;}
 function bgCard(){const img=bgGet(),src=bgShow(),op=Math.round(bgOp()*100),mat=bgMat();
   const own=img?`<button class="${src?"on":""}" id="bgon" aria-pressed="${!!src}">Eigenes Bild</button>`:`<label aria-pressed="false">Eigenes Bild<input type="file" id="bgfile" accept="image/*" hidden></label>`;
   const seg=`<div class="seg" role="group" aria-label="Darstellung"><button class="${src?"":"on"}" id="bgorig" aria-pressed="${!src}">Original</button>${own}</div>`;
@@ -2964,8 +2956,7 @@ document.addEventListener("change",e=>{const t=e.target;if(t&&/^bgfile\d?$/.test
 document.addEventListener("input",e=>{const t=e.target;if(t&&t.id==="bgop"){const v=num(t.value)/100;try{localStorage.setItem(BG_OP,String(v));}catch(x){}const el=document.getElementById("bgimg");if(el)el.style.opacity=v;document.body.style.setProperty("--bgop",v);const o=document.getElementById("bgopv");if(o)o.textContent=Math.round(v*100)+" %";}});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-vttwurf]");if(!b)return;
   settings.vttWurf=b.dataset.vttwurf==="verdeckt"?"verdeckt":"offen";saveSettings();renderAll();});
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-rollmode]");if(!b)return;
-  settings.rollMode=b.dataset.rollmode==="tisch"?"tisch":"schnell";saveSettings();renderAll();});
+
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#bgorig,#bgon,#bgdel,[data-bgmat]");if(!b)return;
   if(b.id==="bgorig"){bgSure=false;if(bgShow())bgSwitch(false);return;}
   if(b.id==="bgon"){bgSure=false;if(!bgShow())bgSwitch(true);return;}
@@ -5085,13 +5076,13 @@ function saveCup(){try{localStorage.setItem("aborea-cup",JSON.stringify(cup))}ca
 let tb=null,tmod=0;
 let tmode="free";try{if(localStorage.getItem("aborea-tmode")==="4218")tmode="4218";}catch(e){}
 let g42={kept:[],sel:new Set(),phase:"throw",turns:[]};
-const throwSet=()=>tb&&tb.req?tb.req.items.map(x=>x.s):tmode==="4218"?Array(Math.max(0,5-g42.kept.length)).fill(6):cup;
+const throwSet=()=>tmode==="4218"?Array(Math.max(0,5-g42.kept.length)).fill(6):cup;
 
 function tBuild(){
   const el=document.createElement("div");el.id="table";el.hidden=true;
   el.setAttribute("role","dialog");el.setAttribute("aria-label","Würfeltisch");
   el.innerHTML=`<header class="sbhd"><div class="hbar"><div class="charbtn sbttl"><span class="n" id="ttitle">Würfeltisch</span><span class="s ovsub"></span></div><div class="mini"><div class="hp"><button class="ic" data-rhopen aria-label="Würfel-Verlauf" title="Würfel-Verlauf">${ICON_HIST}</button><button class="ic" id="tsound" aria-pressed="${settings.sound}" aria-label="Ton" title="${settings.sound?"Ton an":"Ton aus"}">${settings.sound?ICON_SND_ON:ICON_SND_OFF}</button><button class="a sw" id="tclose" aria-label="Würfeltisch schließen" title="Schließen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div></div></header>
-    <div class="tmoderow"><div class="chips"><button class="chip" data-tmode="free">Freier Wurf</button><button class="chip" data-tmode="4218">42/18</button></div><span id="tvtt"></span><button class="btn small" id="tquick" hidden>Ohne Tisch würfeln</button><button class="btn small" id="tshake" hidden></button></div>
+    <div class="tmoderow"><div class="chips"><button class="chip" data-tmode="free">Freier Wurf</button><button class="chip" data-tmode="4218">42/18</button></div><span id="tvtt"></span><button class="btn small" id="tshake" hidden></button></div>
     <div class="tray" id="tray">${T_TYPES.map(s=>`<button class="tdie" data-add="${s}" aria-label="W${s} auf den Tisch legen"><svg viewBox="0 0 50 50">${shape(s)}</svg><span>W${s}</span><em hidden></em></button>`).join("")}</div>
     <div class="cuprow"><span class="lab">Auf dem Tisch</span><div class="cchips" id="cchips"></div><button class="btn small" id="tclear">Leeren</button></div>
     <div class="g42row" id="g42row" hidden></div>
@@ -5110,7 +5101,6 @@ function tBuild(){
   tb.cupEl.addEventListener("pointerdown",tGrab);
   tb.field.addEventListener("pointerdown",e=>{
     if(e.target!==tb.cv||tb.grab)return;
-    if(tb.req){if(tb.reqWait){tReqAccept();return;}tGrab(e);return;}
     if(tmode==="4218"&&g42.phase==="choose"){
       const r=tb.field.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
       const i=tb.dice.findIndex(d=>Math.hypot(d.x-x,d.y-y)<tb.R*1.3);
@@ -5187,7 +5177,6 @@ window.addEventListener("devicemotion",e=>{
   if(now-SHK.quiet>420)shkThrow();
 });
 function tClose(keepHist){if(!tb)return;
-  if(tb.req){const R=tb.req;tReqEnd();if(!R.ownHist)keepHist=true;tb.el.hidden=true;document.documentElement.style.overflow="";if(!keepHist)histClose();cancelAnimationFrame(tb.raf);tb.raf=0;setTimeout(()=>R.cb(null),0);return;}
 if(SHK.on)SHK.on=false;if(tb.bub){tb.bub=null;tb.grab=null;tb.dice=[];}histClose();tb.el.hidden=true;document.documentElement.style.overflow="";cancelAnimationFrame(tb.raf);tb.raf=0;}
 function tResize(){
   const r=tb.field.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
@@ -5206,7 +5195,6 @@ function tRowReset(){if(tb.bub||tb.grab)return;$("#tsum").textContent="–";$("#
 function tCupHome(){tb.cx=tb.W/2;tb.cy=tb.H-58;tCupPos();}
 function tCupPos(){tb.cupEl.style.transform=`translate(${tb.cx}px,${tb.cy}px)`;}
 function tCupUI(){
-  if(tb.req){tReqUI();return;}
   const counts={};cup.forEach(s=>counts[s]=(counts[s]||0)+1);
   tb.el.querySelectorAll(".tdie").forEach(b=>{const n=counts[b.dataset.add]||0,em=b.querySelector("em");em.hidden=!n;em.textContent=n;b.classList.toggle("on",!!n);});
   $("#cchips").innerHTML=T_TYPES.filter(s=>counts[s]).map(s=>`<button class="cchip" data-rem="${s}" aria-label="Einen W${s} herausnehmen">${counts[s]}× W${s} <span aria-hidden="true">−</span></button>`).join("")||'<span class="hint">leer</span>';
@@ -5217,8 +5205,7 @@ function tCupUI(){
   tModeUI();
 }
 function tModeUI(){try{const tv=$("#tvtt");if(tv)tv.innerHTML=vttSichtHtml();}catch(e){}
-  if(tb.req){tReqUI();return;}
-  tb.el.classList.remove("req");$("#ttitle").textContent="Würfeltisch";$("#tquick").hidden=true;tb.el.querySelector(".tmoderow .chips").hidden=false;$("#tclear").hidden=false;
+  $("#ttitle").textContent="Würfeltisch";tb.el.querySelector(".tmoderow .chips").hidden=false;$("#tclear").hidden=false;
   const m4=tmode==="4218";
   tb.el.querySelectorAll("[data-tmode]").forEach(b=>b.classList.toggle("on",b.dataset.tmode===tmode));
   $("#tray").hidden=m4;tb.el.querySelector(".cuprow").hidden=m4;$("#g42row").hidden=!m4;tb.el.querySelector(".tmod").hidden=m4;
@@ -5241,7 +5228,6 @@ function tModeUI(){try{const tv=$("#tvtt");if(tv)tv.innerHTML=vttSichtHtml();}ca
   else{sum.textContent=pts==null?"–":pts;det.textContent=k.length?`Noch ${left} Würfel übrig. Schütteln und werfen.`:"Alle 5 Würfel bereit. Schütteln und werfen.";}
 }
 function tCanThrow(){
-  if(tb&&tb.req)return !tb.reqWait;
   if(tmode==="4218"){
     if(g42.phase==="choose"){tFlash("Erst mindestens einen Würfel rauslegen: antippen, dann „Rauslegen“.");return false;}
     if(g42.phase==="done")g42New();
@@ -5378,7 +5364,7 @@ function tRowLay(){
   tb.dice=set.map((s,i)=>{const r=Math.floor(i/per),inRow=Math.min(per,set.length-r*per),c=i-r*per;
     const d=dieNew(s,W/2+(c-(inRow-1)/2)*gap,Math.max(R*1.3,Math.min(H-R*1.3,y0+r*gap)),0,0);
     d.q=Q3.rand();dieSnap(d);d.done=true;d.face=dieFace(d);d.w=[0,0,0];
-    if(tb.req&&tb.req.items[i]&&tb.req.items[i].neg)d.neg=true;return d;});
+    return d;});
   tb.idle=true;tb.shown=true;$("#fhint").hidden=false;tDraw();
 }
 /* Passen die Würfel auf dem Feld zum nächsten Wurf? Sonst neu hinlegen */
@@ -5420,14 +5406,14 @@ function vtt42Senden(wertung){if(!vttWurfOffen())return;const v=vttInfo();
   clearTimeout(vtt42T);if(wertung)los();else vtt42T=setTimeout(los,150);}
 function tThrowNow(){
   if(!tCanThrow())return;
-  if(vttWurfOffen()&&!tb.req&&tmode==="4218"){tEnsureDice();if(!tb.dice.length)return;
+  if(vttWurfOffen()&&tmode==="4218"){tEnsureDice();if(!tb.dice.length)return;
     const its=tb.dice.map(()=>({s:6,v:d(6)}));
     vttWuerfelSenden("42/18",its,0,its.reduce((a,x)=>a+x.v,0),null);
     tb.dice=[];tDraw();$("#fhint").hidden=true;$("#tdet").textContent="Rollt am Spieltisch …";$("#tthrow").disabled=true;
     setTimeout(()=>{$("#tthrow").disabled=false;
       tRowLay();tb.dice.forEach((x,i)=>dieZeige(x,its[i].v));tb.idle=false;$("#fhint").hidden=true;tDraw();
       g42Landed();if(g42.phase==="choose")vtt42Senden(false);},VTT_ROLLZEIT);return;}
-  if(vttWurfOffen()&&!tb.req&&tmode!=="4218"){const set=throwSet();if(!set.length)return;
+  if(vttWurfOffen()&&tmode!=="4218"){const set=throwSet();if(!set.length)return;
     const its=set.map(s=>({s,v:d(s)})),total=its.reduce((a,x)=>a+x.v,0)+tmod,by={};its.forEach(x=>(by[x.s]=by[x.s]||[]).push(x.v));
     const parts=T_TYPES.filter(s=>by[s]).map(s=>`${by[s].length}W${s}: ${by[s].join(" + ")}`);if(tmod)parts.push("Mod "+sgn(tmod));
     $("#tsum").textContent="–";$("#tdet").textContent="Rollt am Spieltisch … Das Ergebnis steht danach im Verlauf.";
@@ -5530,7 +5516,7 @@ function tTick(now){
   tb.dice.forEach(d=>{if(d.pop>0)d.pop=Math.max(0,d.pop-dt*2.5);});
   tDraw();
   const all=tb.dice.length&&tb.dice.every(d=>d.done);
-  if(!tb.bub&&all&&!tb.shown){tb.shown=true;tb.req?tReqLanded():tmode==="4218"?g42Landed():tResult();}
+  if(!tb.bub&&all&&!tb.shown){tb.shown=true;tmode==="4218"?g42Landed():tResult();}
   if(tb.bub||tb.grab||SHK.on||!all||tb.dice.some(d=>d.pop>0))tb.raf=requestAnimationFrame(tTick);
 }
 function tStep(dt){
@@ -5621,8 +5607,8 @@ function tDrawDie(ctx,d){
   });
   ring(1,`rgba(${cI[0]},${cI[1]},${cI[2]},.85)`,1.4);
   if(d.neg)ring(1.12,"#c23b2b",3);
-  else if(!tb.req&&tmode==="4218"&&g42.sel.has(tb.dice.indexOf(d)))ring(1.14,"#ffffff",4);
-  else if(d.done&&!tb.idle&&d.face===d.s&&(tb.req||tmode!=="4218"))ring(1.1,"#e8b93c",3);
+  else if(tmode==="4218"&&g42.sel.has(tb.dice.indexOf(d)))ring(1.14,"#ffffff",4);
+  else if(d.done&&!tb.idle&&d.face===d.s&&tmode!=="4218")ring(1.1,"#e8b93c",3);
 }
 function tDraw(){
   const {ctx,W,H}=tb;
@@ -5636,40 +5622,6 @@ function tDraw(){
     ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,r*1.15,0,Math.PI*2);ctx.fill();}
   for(const d of ds)tDrawDie(ctx,d);
 }
-/* ---- Wurf aus dem Spiel am Würfeltisch: passende Würfel auf den Tisch, Ergebnis an die App zurück ---- */
-function tRequest(title,items,cb){
-  if(!tb)tBuild();
-  const had=ovHist,open=!tb.el.hidden;
-  if(SHK.on)SHK.on=false;tb.bub=null;tb.grab=null;
-  tb.req={title,items,cb,ownHist:!had&&!open};tb.reqWait=false;tb.dice=[];tb.shown=false;
-  if(open){tCupUI();tDraw();}else tOpen();
-  tRowLay();$("#tsum").textContent="–";$("#tsum").classList.remove("pop");
-}
-function tReqUI(){const R=tb.req;if(!R)return;
-  tb.el.classList.add("req");
-  $("#ttitle").textContent=R.title;$("#tquick").hidden=false;
-  tb.el.querySelector(".tmoderow .chips").hidden=true;$("#tray").hidden=true;$("#g42row").hidden=true;tb.el.querySelector(".tmod").hidden=true;
-  tb.el.querySelector(".cuprow").hidden=false;$("#tclear").hidden=true;
-  const key=it=>it.s+(it.neg?"n":""),counts={},order=[];R.items.forEach(it=>{const k=key(it);if(!counts[k]){counts[k]=0;order.push(it);}counts[k]++;});
-  $("#cchips").innerHTML=order.map(it=>`<span class="cchip fix${it.neg?" neg":""}">${counts[key(it)]}× ${it.neg?"Minus-":""}W${it.s}</span>`).join("");
-  $("#cupn").textContent=R.items.length;tb.cupEl.classList.remove("empty");
-  $("#t42keep").hidden=true;$("#t42new").hidden=true;$("#tthrow").hidden=!!tb.reqWait;
-  if(!tb.reqWait&&!tb.dice.length)$("#tdet").textContent="Bereit zum Würfeln.";}
-function tReqLanded(){const R=tb.req;if(!R)return;
-  tb.reqWait=true;
-  const vals=tb.dice.map(d=>d.face),tot=tb.dice.reduce((a,d)=>a+(d.neg?-d.face:d.face),0);
-  const sum=$("#tsum");sum.textContent=tot;sum.classList.remove("pop");void sum.offsetWidth;sum.classList.add("pop");
-  $("#tdet").textContent=R.items.map((it,i)=>`${it.neg?"−":""}W${it.s}: ${vals[i]}`).join(" · ")+" · wird übernommen";
-  $("#tthrow").hidden=true;clack(.35,1.4);buzz(25);
-  clearTimeout(tb.reqT);tb.reqT=setTimeout(tReqAccept,1400);}
-function tReqAccept(){const R=tb.req;if(!R||!tb.reqWait)return;
-  clearTimeout(tb.reqT);const vals=tb.dice.map(d=>d.face);
-  tReqEnd();tb.el.hidden=true;document.documentElement.style.overflow="";if(R.ownHist)histClose();cancelAnimationFrame(tb.raf);tb.raf=0;
-  R.cb(vals);}
-function tReqEnd(){clearTimeout(tb.reqT);tb.req=null;tb.reqWait=false;tb.dice=[];tb.bub=null;tb.grab=null;tb.shown=false;
-  tb.el.classList.remove("req");$("#tsum").textContent="–";$("#tdet").textContent="Tipp oben auf die Würfel, um sie auf den Tisch zu legen.";
-  if(SHK.on)SHK.on=false;
-  tCupUI();}
 function tResult(noHist){
   const by={};tb.dice.forEach(d=>{(by[d.s]=by[d.s]||[]).push(d.face);});
   const total=tb.dice.reduce((a,d)=>a+d.face,0)+tmod;
@@ -5696,7 +5648,7 @@ document.addEventListener("click",e=>{
     $("#tdet").textContent="Tipp oben auf die Würfel, um sie auf den Tisch zu legen.";tCupUI();tRowLay();return;}
   if(b.id==="t42keep"){g42Keep();return;}
   if(b.id==="t42new"){g42New();return;}
-  if(b.id==="tclose"||b.id==="tquick"){tClose();return;}
+  if(b.id==="tclose"){tClose();return;}
   if(b.id==="tthrow"){tAudio();tThrowNow();return;}
   if(b.id==="tmodm"||b.id==="tmodp"){tmod+=b.id==="tmodp"?1:-1;tCupUI();if(tb.shown&&!tb.idle)tResult(true);return;}
   if(b.id==="tshake"){shkAsk();return;}
