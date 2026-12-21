@@ -1429,30 +1429,65 @@ button,.btn,[role=button],img,svg{-webkit-touch-callout:none;-webkit-user-select
   #apbar .btnrow .btn{padding-left:4px;padding-right:4px;font-size:.85rem}
   #apbar .btn.apundo{width:36px}
 }
-/* Schmale Bildschirme (oder Browser mit größerer Schrift/Zoom): Lebens-/Manapunkte-Karte so verdichten,
-   dass Werte, Plaketten und Temporär-Zeilen nebeneinander passen und nichts umbricht oder verrutscht */
+/* LP-/Mana-Karte: ruhige Flächen statt vieler Rahmen, Bedienelemente als zusammenhängende Gruppen */
+.pool{--pf:color-mix(in srgb,var(--ink) 6%,transparent);--ph:color-mix(in srgb,var(--ink) 11%,transparent);--ps:color-mix(in srgb,var(--ink) 8%,transparent)}
+body.hasbg:is([data-mat="milch"],[data-mat="glas"]) .pool{--pf:var(--g-fill2);--ph:var(--g-edge);--ps:var(--g-fill)}
+.pool .pmain{gap:12px}
+.pool .valrow{gap:8px;margin-top:-2px}
+.pool .val{letter-spacing:-.02em}
+.pool .pbar{height:6px;border-radius:3px}.pool .pbar i{border-radius:3px}
+.pbrow .pbadges{margin:0;justify-content:flex-start;gap:6px;flex-wrap:wrap}
+.pool .pbadges :is(.tzb,.armor:not(.on):not(.drain),.skull:not(.on)){border-color:transparent;background:var(--pf)}
+.pool .pbadges :is(.tzb,.armor){height:30px;border-radius:999px;padding:0 10px 0 8px}
+.pool .pbadges .skull{width:30px;height:30px;border-radius:999px;opacity:1}
+.pool .pbadges .skull:not(.on){color:var(--muted)}
+.pact,.pq{display:grid;border-radius:12px;background:var(--pf);overflow:hidden}
+.pact{grid-template-columns:minmax(0,1fr) minmax(56px,.75fr) minmax(0,1fr);height:48px}
+.pq{grid-template-columns:repeat(4,minmax(0,1fr));height:40px;border-radius:10px}
+.pact>*,.pq>button,.pstep>*{min-width:0;margin:0;border:0;border-radius:0;background:transparent;color:var(--ink);font:inherit;font-weight:600;padding:0 4px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
+.pact>*+*,.pq>button+button,.pstep>*+*{box-shadow:inset 1px 0 0 var(--ph)}
+.pact .pa{font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pact .minus{color:var(--lp)} .mp .pact .minus{color:var(--mp)}
+.pq>button{font-size:.95rem;font-variant-numeric:tabular-nums}
+.pool .pact input,.pool .pstep input{width:auto;border:0;border-radius:0;padding:0;background:transparent;box-shadow:inset 1px 0 0 var(--ph);color:var(--ink)}
+/* Rad im Stil einer iOS-Auswahl: Fläche statt Rahmen, Zahlen blenden oben/unten weich aus, Auswahl als Pille */
+.pool .wheel{background:var(--pf);border-color:transparent;box-shadow:none}
+.pool .wheel::before,.pool .wheel::after{opacity:.3}
+.pool .drum{-webkit-mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent)}
+.pool .wheel .band{left:5px;right:5px;border:0;border-radius:10px;background:color-mix(in srgb,currentColor 13%,transparent);opacity:1}
+.pool .wheel.grab .band{background:color-mix(in srgb,currentColor 22%,transparent)}
+.pool .wheel.grab{border-color:transparent}
+.pact input,.pstep input{min-height:0;height:100%;text-align:center;font-weight:700;font-size:1.05rem;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+.pact input::placeholder{color:var(--muted);font-weight:500;font-size:.95rem}
+.pact input::-webkit-inner-spin-button,.pstep input::-webkit-inner-spin-button{-webkit-appearance:none;display:none}
+.pact input:focus,.pstep input:focus{outline:none;background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.pact button:active,.pq button:active,.pstep button:active{background:var(--ph)}
+.pact button:focus-visible,.pq button:focus-visible,.pstep button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.plist{display:grid;border-radius:12px;background:var(--pf);padding:0 6px 0 14px}
+.plist .ptmp{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;padding:6px 0}
+.plist .ptmp+.ptmp{box-shadow:0 -1px 0 var(--ph)}
+.plist .ptmp>span{min-width:0;font-size:.95rem;font-weight:500;line-height:1.2;color:var(--ink)}
+.pstep{display:inline-grid;grid-template-columns:36px 42px 36px;flex:none;height:32px;border-radius:9px;background:var(--ps);overflow:hidden}
+.pstep button{font-size:1.2rem;font-weight:500;line-height:1;padding:0}
+.pstep button:disabled{opacity:.3;cursor:default}
 @media (max-width:359px){
-  .pool{grid-template-columns:minmax(0,1fr) 50px;gap:8px}
-  .pbadges{gap:4px}
-  .pbadges .tzb,.pbadges .armor{padding:3px 6px 3px 4px;gap:2px}
-  .pbadges .tzb b,.pbadges .armor b{font-size:.95rem}
-  .pbadges svg{width:16px;height:16px}
-  .ptmp{gap:6px}
-  .ptmp>span,.ptmp>label,.ptmp .lab{font-size:.72rem;letter-spacing:.04em;line-height:1.15;min-width:0}
-  .ptmp .step button{width:28px;height:30px}
-  .ptmp .step input{width:34px;height:30px}
-  .qrow{gap:4px}
-  .pool .qrow .btn{min-width:0;padding-left:0;padding-right:0}
+  .pool{grid-template-columns:minmax(0,1fr) 48px;gap:8px}
+  .pool .pbadges{gap:4px}
+  .pool .pbadges :is(.tzb,.armor){padding:0 7px 0 5px;gap:2px}
+  .pool .pbadges :is(.tzb,.armor) b{font-size:.95rem}
+  .pact .pa,.pq>button{font-size:.88rem}
+  .plist{padding-left:10px;padding-right:4px}
+  .plist .ptmp{gap:6px}.plist .ptmp>span{font-size:.88rem}
+  .pstep{grid-template-columns:30px 36px 30px}
 }
+@media (max-width:330px){.pool{grid-template-columns:minmax(0,1fr) 42px;gap:6px}.pact{grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr)}}
+@media (max-width:300px){.pstep{grid-template-columns:26px 30px 26px}.plist{padding-left:8px}.pact .pa,.pq>button{font-size:.8rem}}
 /* Name im Bogen: auf schmalen Bildschirmen kleiner statt abgeschnitten */
 .hero .namein{font-size:clamp(1.15rem,5.6vw,1.6rem);text-overflow:ellipsis}
 @media (max-width:359px){.hrow{gap:8px}}
 /* Lebens-/Manapunkte-Spalte darf nie breiter werden als ihr Platz neben dem Rad */
 .pmain{grid-template-columns:minmax(0,1fr)}.pmain>*{min-width:0}
 .pool .top{flex-wrap:wrap;row-gap:2px}.pool .top>span{min-width:0}
-/* Temporär-Zeilen: wenn es eng wird, rutscht das Zählfeld unter die Beschriftung statt aus der Karte */
-.ptmp{flex-wrap:wrap;row-gap:4px}.ptmp .step{margin-left:auto}
-@media (max-width:330px){.pool{grid-template-columns:minmax(0,1fr) 44px;gap:6px}.prow{grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);gap:4px}.prow .btn{font-size:.8rem;padding:0 2px}}
 </style>
 
 <header><div class="hbar">
@@ -1621,22 +1656,23 @@ function renderHeader(){
 }
 function pool(key,label){
   const p=cur[key],max=Math.max(1,num(p.max)),pct=Math.max(0,Math.min(100,num(p.cur)/max*100));
-  const minus=key==="lp"?"Schaden":"Mana",plus=key==="lp"?"Heilung":"Mana";
   return `<div class="card pool ${key}" data-poolcard="${key}"><div class="pmain">
     <div class="top"><span><button class="lab ptl" data-ptog="${key}" aria-expanded="true" aria-label="${label} einklappen">${label}</button>${ib(key==="lp"?"lp":"mp")}</span><button class="linkbtn pfull" data-full="${key}">Auffüllen</button></div>
-    <div class="valrow"><div class="val" id="${key}-val">${num(p.cur)}<small> / ${num(p.max)}</small>${tmpHtml(key)}</div><span class="delta" id="${key}-delta"></span>${key==="lp"?armorBtnHtml():""}</div>
+    <div class="valrow"><div class="val" id="${key}-val">${num(p.cur)}<small> / ${num(p.max)}</small>${tmpHtml(key)}</div><span class="delta" id="${key}-delta"></span></div>
     ${key==="lp"?`<div class="hitbox" id="lp-hit" hidden></div>`:""}
     ${barHtml(key,num(p.cur),key+"-bar")}
-    <div class="prow">
-      <button class="btn minus" data-pool="${key}" data-dir="-1"><span class="sg">− </span>${minus}</button>
+    ${key==="lp"?`<div class="pbrow">${armorBtnHtml()}</div>`:""}
+    <div class="pact" role="group" aria-label="${label} ändern">
+      <button class="pa minus" data-pool="${key}" data-dir="-1">${key==="lp"?"Schaden":"− Mana"}</button>
       <input type="number" inputmode="numeric" id="${key}-amt" placeholder="Wert" aria-label="Betrag">
-      <button class="btn" data-pool="${key}" data-dir="1"><span class="sg">+ </span>${plus}</button>
+      <button class="pa plus" data-pool="${key}" data-dir="1">${key==="lp"?"Heilung":"+ Mana"}</button>
     </div>
-    <div class="qrow">
-      <button class="btn small" data-q="${key}" data-v="-5">−5</button><button class="btn small" data-q="${key}" data-v="-1">−1</button>
-      <button class="btn small" data-q="${key}" data-v="1">+1</button><button class="btn small" data-q="${key}" data-v="5">+5</button>
+    <div class="pq" role="group" aria-label="${label} schnell ändern">
+      <button data-q="${key}" data-v="-5">−5</button><button data-q="${key}" data-v="-1">−1</button><button data-q="${key}" data-v="1">+1</button><button data-q="${key}" data-v="5">+5</button>
     </div>
-    <div class="ptmp"><span class="lab">Temporär</span><div class="step"><button data-tmpq="${key}" data-v="-1" ${tmpOf(key)?"":"disabled"} aria-label="1 temporär weniger">−</button><input type="number" inputmode="numeric" min="0" id="${key}-tmpin" data-tmpin="${key}" value="${tmpOf(key)}" aria-label="Temporäre ${key==="lp"?"LP":"Mana"}"><button data-tmpq="${key}" data-v="1" aria-label="1 temporär mehr">+</button></div></div>${key==="lp"?`<div class="ptmp"><span class="lab">Temp. Rüstung</span><div class="step"><button data-tmpq="ar" data-v="-1" ${tmpOf("ar")?"":"disabled"} aria-label="1 weniger">−</button><input type="number" inputmode="numeric" min="0" id="ar-tmpin" data-tmpin="ar" value="${tmpOf("ar")}" aria-label="Temporäre Rüstung"><button data-tmpq="ar" data-v="1" aria-label="1 mehr">+</button></div></div>`:""}</div>
+    <div class="plist">
+      <div class="ptmp"><span>Temporär</span><div class="pstep"><button data-tmpq="${key}" data-v="-1" ${tmpOf(key)?"":"disabled"} aria-label="1 temporär weniger">−</button><input type="number" inputmode="numeric" min="0" id="${key}-tmpin" data-tmpin="${key}" value="${tmpOf(key)}" aria-label="Temporäre ${key==="lp"?"LP":"Mana"}"><button data-tmpq="${key}" data-v="1" aria-label="1 temporär mehr">+</button></div></div>${key==="lp"?`<div class="ptmp"><span>Temp. Rüstung</span><div class="pstep"><button data-tmpq="ar" data-v="-1" ${tmpOf("ar")?"":"disabled"} aria-label="1 weniger">−</button><input type="number" inputmode="numeric" min="0" id="ar-tmpin" data-tmpin="ar" value="${tmpOf("ar")}" aria-label="Temporäre Rüstung"><button data-tmpq="ar" data-v="1" aria-label="1 mehr">+</button></div></div>`:""}
+    </div></div>
     <div class="wheel" id="${key}-wheel" data-wheel="${key}" role="slider" tabindex="0" aria-label="${label} am Rad drehen" aria-valuemin="${negOn(key)?NEGMIN:0}" aria-valuemax="${num(p.max)}" aria-valuenow="${num(p.cur)}"><div class="drum" id="${key}-drum"></div><div class="band"></div></div>
     <button class="pfold" data-ptog="${key}" aria-expanded="true" aria-label="${label} einklappen">${chev(true)}</button>
   </div>`;
@@ -6608,7 +6644,7 @@ function ovOpen(which,dir){
 }
 /* Hauptreiter per Wischen wechseln (Fertigkeiten ↔ Kampf ↔ Attribute) */
 const SWIPE_TABS=["skills","kampf","attr"];
-const SWIPE_SKIP='#kpages,#zlist,#kpchips,#zlchips,.kchips,[data-cbar],[data-wsl],[data-wheel],input,select,textarea,canvas,.step,#apbar,.armor';
+const SWIPE_SKIP='.pstep,.pact,.pq,#kpages,#zlist,#kpchips,#zlchips,.kchips,[data-cbar],[data-wsl],[data-wheel],input,select,textarea,canvas,.step,#apbar,.armor';
 let msw=null,mswClick=0;
 document.addEventListener("pointerdown",e=>{const app=$("#app");if(!app||!cur||!app.contains(e.target)||!SWIPE_TABS.includes(tab))return;
   if(e.target.closest(SWIPE_SKIP)||(typeof pg!=="undefined"&&pg))return;msw={x:e.clientX,y:e.clientY,id:e.pointerId,lock:null,dx:0};});
