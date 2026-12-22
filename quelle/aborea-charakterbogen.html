@@ -282,18 +282,14 @@ nav button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--acc
 #rres.jubel::after,.tsum.jubel::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;border-radius:50%;border:4px solid currentColor;pointer-events:none;opacity:0;animation:jubelring .8s ease-out}
 /* schwebendes Fenster hat vertauschte Farben */
 #roll #rres:is(.gut,.jubel){color:color-mix(in srgb,var(--ok) 45%,var(--bg))}
-@keyframes kipp{0%{transform:rotate(calc(var(--kr)*-1)) translateY(-3px) scale(1.16)}45%{transform:rotate(var(--kr)) scale(1.16)}100%{transform:rotate(calc(var(--kr)*.35)) scale(1.16)}}
+@keyframes kipp{0%{transform:rotate(calc(var(--kr)*-1)) translateY(-3px)}45%{transform:rotate(var(--kr))}100%{transform:rotate(calc(var(--kr)*.35))}}
 .dz.kipp svg,.dz.kipp span{animation:kipp var(--kd) cubic-bezier(.3,.7,.3,1) both}
 .dz svg,.dz span{transition:transform .14s ease-out,opacity .14s}
 .dz.zaehlt{z-index:2}.dz.zaehlt svg .f{stroke-width:3.4}
-@keyframes aufschlag{0%{transform:scale(1.3)}45%{transform:scale(.93)}100%{transform:none}}
-.dz.aufschlag svg,.dz.aufschlag span{animation:aufschlag .26s ease-out}
-@keyframes volltreffer{0%{transform:scale(1.5)}40%{transform:scale(.92)}70%{transform:scale(1.1)}100%{transform:none}}
-.dz.max.aufschlag svg,.dz.max.aufschlag span{animation:volltreffer .45s ease-out}
-@keyframes huepf{0%,100%{transform:none}45%{transform:translateY(-9%) scale(1.13)}}
+@keyframes huepf{0%,100%{transform:none}45%{transform:translateY(-9%) scale(var(--hs,1.13))}}
+.dz.max{--hs:1.24}
 .dz.huepf svg,.dz.huepf span{animation:huepf .26s ease-in-out var(--hd,0ms) both}
-@keyframes sieg{0%{transform:none}35%{transform:translateY(-6%) scale(1.13)}70%{transform:scale(.97)}100%{transform:none}}
-.track.sieg .dz svg,.track.sieg .dz span{animation:sieg .5s ease-out}.track.sieg .dz svg .f{stroke:var(--ok)}
+.dz svg .f{transition:stroke .25s}.track.sieg .dz svg .f{stroke:var(--ok)}
 /* während die Würfel rollen: keine Zahl, keine Knöpfe, Seite im Hintergrund */
 .box.rollt #rres{visibility:hidden}.box .x{transition:opacity .25s}:is(.wrhost,#roll) .box.rollt .x.x{opacity:0;pointer-events:none}
 #app :is(.stepbox,.skill,.row,.kprow){transition:opacity .35s}
@@ -2608,13 +2604,14 @@ function kippeln(el,seiten,n,dauer,zeig,fertig){
     el.style.setProperty("--kd",Math.min(420,Math.round(ms*.9))+"ms");el.style.setProperty("--kr",(k%2?1:-1)*(10+k)+"deg");
     el.classList.remove("kipp");void el.offsetWidth;el.classList.add("kipp");buzz(4);k++;if(atem)atem.t=setTimeout(los,ms);};
   los();}
-const ruheWuerfel=()=>document.querySelectorAll("#track .dz").forEach(e=>e.classList.remove("zaehlt","kipp","huepf","aufschlag"));
-const aufschlag=el=>{el.classList.remove("kipp","zaehlt","aufschlag");void el.offsetWidth;el.classList.add("aufschlag");buzz(9);};
+const ruheWuerfel=()=>document.querySelectorAll("#track .dz").forEach(e=>e.classList.remove("zaehlt","kipp","huepf"));
+/* Würfel bleibt einfach liegen, ohne Aufploppen (das gibt es nur beim Durchzählen); spürbar ist nur ein kurzer Tick */
+const aufschlag=el=>{el.classList.remove("kipp","zaehlt");buzz(9);};
 /* alle liegen: einmal der Reihe nach durchhüpfen, das ist der Moment zum Selberrechnen; dann f */
 function atemzug(els,f){
   if(calmMotion()){f();return;}
   const n=els.length,s=Math.min(90,450/n);
-  if(n>1)els.forEach((e,i)=>{e.classList.remove("kipp","zaehlt","aufschlag");e.style.setProperty("--hd",Math.round(120+i*s)+"ms");e.classList.add("huepf");});
+  if(n>1)els.forEach((e,i)=>{e.classList.remove("kipp","zaehlt");e.style.setProperty("--hd",Math.round(120+i*s)+"ms");e.classList.add("huepf");});
   atem={f,t:setTimeout(atemJetzt,n>1?120+n*s+260:150)};}
 function buehne(an){const a=$("#app");if(a)a.classList.toggle("buehne",!!an);}
 /* Zahl, Rechnung und Knöpfe des Streifens erst mit dem Ergebnis zeigen */
@@ -6011,7 +6008,7 @@ function tStep(dt){
     if(d.done)continue;
     const P=SOL[d.s];
     /* Notbremse: ein Würfel, der nach 6 s noch balanciert, fällt auf die nächste Fläche */
-    d.age=(d.age||0)+dt;if(d.age>6&&d.z+d.mz<2){dieSnap(d);d.vx=d.vy=0;d.w=[0,0,0];d.done=true;d.face=dieFace(d);d.pop=1;continue;}
+    d.age=(d.age||0)+dt;if(d.age>6&&d.z+d.mz<2){dieSnap(d);d.vx=d.vy=0;d.w=[0,0,0];d.done=true;d.face=dieFace(d);d.pop=tmode==="4218"?1:0;continue;}
     d.vz-=g*dt;d.z+=d.vz*dt;
     const RV=dieRV(d);let mz=Infinity;for(const v of RV)if(v[2]<mz)mz=v[2];d.mz=mz;
     const low=d.z+mz;let ground=false;
@@ -6030,7 +6027,7 @@ function tStep(dt){
       const sp0=Math.hypot(d.vx,d.vy),ns=Math.max(0,sp0-(sp0*P.fr+120)*dt),kk=sp0>0?ns/sp0:0;d.vx*=kk;d.vy*=kk;
       const wd=Math.exp(-3.2*dt);d.w[0]*=wd;d.w[1]*=wd;d.w[2]*=Math.exp(-6*dt);
       const sp=Math.hypot(d.vx,d.vy),wm=Math.hypot(d.w[0],d.w[1],d.w[2]);
-      if(sp<9&&wm<1.4&&-b.n[2]>.995){d.rest+=dt;if(d.rest>.12){dieSnap(d);d.vx=d.vy=0;d.w=[0,0,0];d.done=true;d.face=dieFace(d);d.pop=1;clack(.12,toneOf(d.s));}}
+      if(sp<9&&wm<1.4&&-b.n[2]>.995){d.rest+=dt;if(d.rest>.12){dieSnap(d);d.vx=d.vy=0;d.w=[0,0,0];d.done=true;d.face=dieFace(d);d.pop=tmode==="4218"?1:0;clack(.12,toneOf(d.s));}}
       else d.rest=0;
     }else{const f=Math.exp(-.15*dt);d.w[0]*=f;d.w[1]*=f;d.w[2]*=f;d.vx*=Math.exp(-.25*dt);d.vy*=Math.exp(-.25*dt);d.rest=0;}
     if(d.done)continue;
