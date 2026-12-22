@@ -2969,8 +2969,8 @@ function kampfDo(b){
       });return;}
     case "reset":{atk.phase="ready";atk.hit=null;atk.zone="";atk.dmg=null;atk.krit=false;atk.kritRoll=null;atk.spUsed=null;atk.arrow=null;zielAuf=false;
       wrAus();lwFliegt=false;renderAll();   // alten Würfelstreifen erst schließen, sonst verschiebt sich beim Scrollen das Ziel
-      /* ganz nach oben zu Schritt 1, direkt unter den Kopf */
-      const ab=document.querySelector('[data-act="attack"]'),hd=document.querySelector("#kpages .stepbox")||ab,top=document.querySelector("header");
+      /* nach oben: das Menü Angriff/Verteidigung/Spezial steht direkt unter dem Kopf, darunter Schritt 1 */
+      const ab=document.querySelector('[data-act="attack"]'),hd=$("#kpchips")||document.querySelector("#kpages .stepbox")||ab,top=document.querySelector("header");
       if(hd){const y=hd.getBoundingClientRect().top+window.scrollY-(top?top.offsetHeight:0)-12;window.scrollTo({top:Math.max(0,y),behavior:calmMotion()?"auto":"smooth"});}
       return;}
     case "defend":{
