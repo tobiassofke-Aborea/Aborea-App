@@ -2350,7 +2350,9 @@ let rollTimer;
    Würfe ohne Knopf schrumpfen zu einer kleinen Pille links oben. Tippen daneben oder nach oben wischen schließt sofort. */
 const ROLL_ZEIT=1500,POOL_ZEIT=2200,PILLE_ZEIT=3200,ZEILE_ZEIT=3000,ZEILE_POOL=4000;   // in der Zeile liegt nichts im Weg, daher länger
 let rollInfo=null;
-function rollZu(ms,total,what){clearTimeout(rollTimer);const box=rollBox();rollInfo={total,what};if(wr){setTimeout(()=>wrInsBild(),80);setTimeout(()=>wrInsBild(null,true),480);}
+function rollZu(ms,total,what){clearTimeout(rollTimer);const box=rollBox();rollInfo={total,what};
+  /* in der Zeile: keine Zeit, das Ergebnis bleibt stehen, bis man woanders hintippt */
+  if(wr){if(box)box.dataset.fertig="1";setTimeout(()=>wrInsBild(),80);setTimeout(()=>wrInsBild(null,true),480);return;}
   if(box){box.dataset.fertig="1";box.querySelector(".rzeit")?.remove();const z=document.createElement("i");z.className="rzeit";z.setAttribute("aria-hidden","true");z.style.animationDuration=ms+"ms";box.appendChild(z);}
   rollTimer=setTimeout(()=>{if(!(curRoll&&curRoll.waiting))rollWeg(false);},ms);}
 const lwSichtbar=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>8&&r.top<innerHeight-8&&!!e.offsetParent;};
@@ -2423,6 +2425,10 @@ function wrStart(nicht){wrAus();if(nicht)return null;const f=wrSuchen();if(!f)re
   const h=document.createElement("div");h.className="wrhost";wr=Object.assign(f,{host:h});
   f.a.classList.add("wraum");f.a.appendChild(h);$("#roll").innerHTML="";return h;}
 function rollBox(){return (wr&&wr.host.querySelector(".box"))||$("#roll .box");}
+document.addEventListener("click",e=>{if(!wr)return;const box=wr.host.querySelector(".box");
+  if(!box||!box.dataset.fertig||(curRoll&&curRoll.waiting))return;
+  if((wr.a&&wr.a.contains(e.target))||wr.host.contains(e.target))return;
+  const w0=wr;setTimeout(()=>{if(wr===w0)rollWeg(false);},0);},true);
 /* Streifen weich aufklappen bzw. zuklappen */
 /* liegt der Streifen hinter der Kampfleiste oder unter dem Rand, ein Stück hochscrollen */
 function wrInsBild(H,hart){const h=wr&&wr.host;if(!h||!h.isConnected)return;if(H==null)H=h.offsetHeight;
