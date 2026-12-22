@@ -2615,13 +2615,13 @@ function neuAnim(e,k){if(!e)return;e.classList.remove("pop","tick","steht","jube
    trotzdem lesbar nebeneinander. w: [{tx,ty,vor}], vor = so viele Sekunden vor dem letzten bleibt er liegen */
 function rollplan(w,o){
   const dt=1/120,a=o.brems,nah=o.S*.93,Z=w.map(x=>({x:x.tx,v:0,weg:0,ein:-1,los:false,ebene:x.ebene!=null?x.ebene:d(2)-1,r:x.dir||(zufall01()<.62?1:-1),X:[x.tx],W:[0],V:[0]})),stoss=[];
-  let n=0;const max=Math.round(3.2/dt);
+  let n=0;const max=Math.round(3.8/dt);
   while(n<max&&Z.some(z=>z.ein<0)){n++;const t=n*dt,ab=w.map((p,i)=>w.map((q,j)=>Z[i].x-Z[j].x));
     Z.forEach((z,i)=>{if(z.ein>=0)return;if(t<=w[i].vor)return;z.los=true;
       if(!z.v)z.v=z.r*1e-3;z.v+=Math.sign(z.v)*a*dt;const x0=z.x;z.x+=z.v*dt;
       if(z.x>o.maxX){z.x=2*o.maxX-z.x;z.v=-Math.abs(z.v);}z.weg+=Math.abs(z.x-x0);
       if(z.x<-o.S-4){z.ein=n;}});
-    if(t<2.2)for(let i=0;i<Z.length;i++)for(let j=i+1;j<Z.length;j++){const A=Z[i],B=Z[j];
+    if(t<2.7)for(let i=0;i<Z.length;i++)for(let j=i+1;j<Z.length;j++){const A=Z[i],B=Z[j];
       if(!A.los||!B.los||A.ein>=0||B.ein>=0||A.ebene!==B.ebene||w[i].ty!==w[j].ty)continue;
       const vorher=ab[i][j],jetzt=A.x-B.x;
       if(Math.abs(vorher)>=nah&&(Math.abs(jetzt)<nah||Math.sign(vorher)!==Math.sign(jetzt))){[A.v,B.v]=[B.v,A.v];const m=(nah-Math.abs(jetzt))/2*Math.sign(vorher);A.x+=m;B.x-=m;stoss.push(n);}}
@@ -2706,7 +2706,7 @@ function rollIn(R,v,instant){
   /* Nachwurf nach einer 10: kommt noch eine? Je länger die Serie, desto länger kreiselt er aus */
   const nach=R.dice.length>1&&settings.explode&&R.sides===10;if(nach)atem={f:sofort,t:0};
   rollen([{el,tx,ty:0,vor:0,ebene:1,dir:1,seiten:R.sides,wert:v,text:String,dreh:nach?{n:8,dauer:Math.min(1800,1000+150*R.dice.length)}:null,liegt:()=>lag,fertig:land}],
-    {S,maxX,brems:950,aktiv:()=>R.run===runId&&!lag});
+    {S,maxX,brems:660,aktiv:()=>R.run===runId&&!lag});
 }
 let vttNaechster=false;   // nächster Fertigkeitswurf rollt offen im VTT
 const v1Patzer=R=>R.sides===10&&settings.patzer&&R.dice.length===1&&R.dice[0]===1;
@@ -3005,9 +3005,9 @@ function rollPoolEcht(title,spec,onDone,pre){
   else{boxRollt(true);
     /* jeder rollt verschieden lang, der wichtigste bleibt zuletzt liegen */
     const rest=reihe.filter(x=>x!==letzter||allein).sort(()=>zufall01()-.5),eng=Math.min(1,4/Math.max(1,rest.length));let vor=allein?0:.07;
-    rest.forEach(x=>{vor+=(.05+.17*zufall01())*eng;x.vor=vor;});if(allein)rest.forEach(x=>{x.vor-=Math.min(...rest.map(y=>y.vor));});else letzter.vor=0;
+    rest.forEach(x=>{vor+=(.06+.2*zufall01())*eng;x.vor=vor;});if(allein)rest.forEach(x=>{x.vor-=Math.min(...rest.map(y=>y.vor));});else letzter.vor=0;
     rollen(reihe.map(it=>({el:it.el,tx:it.tx,ty:it.ty,vor:it.vor,ebene:best&&it===letzter?1:null,dir:it===letzter?1:0,seiten:it.s,wert:it.v,text:v=>(it.neg?"−":"")+lab(it,v),
-      dreh:best&&it===letzter?{n:6+Math.round(4*best.offen),dauer:1000+900*best.offen}:null,liegt:()=>it.liegt,fertig:()=>land(it)})),{S,maxX,brems:620,aktiv:()=>run===runId});}
+      dreh:best&&it===letzter?{n:6+Math.round(4*best.offen),dauer:1000+900*best.offen}:null,liegt:()=>it.liegt,fertig:()=>land(it)})),{S,maxX,brems:430,aktiv:()=>run===runId});}
   function finish(){
     if(run!==runId)return;
     const r=$("#rres")||document.createElement("div");
