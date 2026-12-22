@@ -2609,22 +2609,23 @@ let atem=null;
 function atemJetzt(){const a=atem;if(!a)return;atem=null;clearTimeout(a.t);a.f();}
 window.addEventListener("click",atemJetzt,true);
 function neuAnim(e,k){if(!e)return;e.classList.remove("pop","tick","steht","jubel","ruhig","ein");void e.offsetWidth;e.classList.add(k);}
-/* Rollbahn: Die Würfel kommen von links, werden gleichmäßig gebremst, prallen rechts ab und stoßen sich gegenseitig an. Jeder rollt auf
-   einer von zwei Ebenen: auf derselben Ebene prallen sie ab und wechseln die Richtung, sonst rollen sie vor- oder hintereinander vorbei.
+/* Rollbahn: Die Würfel kommen von links, rollen gleichmäßig, prallen an beiden Seiten ab und bremsen erst am Ende. Jeder rollt auf einer von
+   drei Ebenen: auf derselben Ebene stoßen sie sich meistens an (o.stoss) und wechseln die Richtung, sonst rollen sie vor- oder hintereinander vorbei.
    Gerechnet wird rückwärts vom Ruheplatz aus (Abbremsen, Wand und Stoß sind umkehrbar). So bewegen sie sich frei und liegen am Ende
-   trotzdem lesbar nebeneinander. w: [{tx,ty,vor}], vor = so viele Sekunden vor dem letzten bleibt er liegen */
+   trotzdem lesbar nebeneinander. w: [{tx,ty,vor}], vor = so viele Sekunden vor dem letzten bleibt er liegen;
+   o.dauer: so viele Sekunden vor dem Ende dürfen die ersten Würfel frühestens hereinkommen */
 function rollplan(w,o){
-  const dt=1/120,a=o.brems,nah=o.S*.93,Z=w.map(x=>({x:x.tx,v:0,weg:0,ein:-1,los:false,ebene:x.ebene!=null?x.ebene:d(2)-1,r:x.dir||(zufall01()<.62?1:-1),X:[x.tx],W:[0],V:[0]})),stoss=[];
-  let n=0;const max=Math.round(3.8/dt);
+  const dt=1/120,nah=o.S*.93,Z=w.map(x=>({x:x.tx,v:0,weg:0,ein:-1,los:false,ab:o.dauer*(1-o.streu*zufall01()),ebene:x.ebene!=null?x.ebene:d(o.ebenen)-1,r:x.dir||(zufall01()<.62?1:-1),X:[x.tx],W:[0],V:[0]})),stoss=[];
+  let n=0;const max=Math.round(6/dt);
   while(n<max&&Z.some(z=>z.ein<0)){n++;const t=n*dt,ab=w.map((p,i)=>w.map((q,j)=>Z[i].x-Z[j].x));
     Z.forEach((z,i)=>{if(z.ein>=0)return;if(t<=w[i].vor)return;z.los=true;
-      if(!z.v)z.v=z.r*1e-3;z.v+=Math.sign(z.v)*a*dt;const x0=z.x;z.x+=z.v*dt;
-      if(z.x>o.maxX){z.x=2*o.maxX-z.x;z.v=-Math.abs(z.v);}z.weg+=Math.abs(z.x-x0);
+      if(!z.v)z.v=z.r*1e-3;z.v+=Math.sign(z.v)*(Math.abs(z.v)<260?o.brems:170)*dt;const x0=z.x;z.x+=z.v*dt;
+      if(z.x>o.maxX){z.x=2*o.maxX-z.x;z.v=-Math.abs(z.v);}if(z.x<3&&t<z.ab){z.x=6-z.x;z.v=Math.abs(z.v);}z.weg+=Math.abs(z.x-x0);
       if(z.x<-o.S-4){z.ein=n;}});
-    if(t<2.7)for(let i=0;i<Z.length;i++)for(let j=i+1;j<Z.length;j++){const A=Z[i],B=Z[j];
+    if(t<o.dauer+.6)for(let i=0;i<Z.length;i++)for(let j=i+1;j<Z.length;j++){const A=Z[i],B=Z[j];
       if(!A.los||!B.los||A.ein>=0||B.ein>=0||A.ebene!==B.ebene||w[i].ty!==w[j].ty)continue;
       const vorher=ab[i][j],jetzt=A.x-B.x;
-      if(Math.abs(vorher)>=nah&&(Math.abs(jetzt)<nah||Math.sign(vorher)!==Math.sign(jetzt))){[A.v,B.v]=[B.v,A.v];const m=(nah-Math.abs(jetzt))/2*Math.sign(vorher);A.x+=m;B.x-=m;stoss.push(n);}}
+      if(Math.abs(vorher)>=nah&&(Math.abs(jetzt)<nah||Math.sign(vorher)!==Math.sign(jetzt))&&zufall01()<o.stoss){[A.v,B.v]=[B.v,A.v];const m=(nah-Math.abs(jetzt))/2*Math.sign(vorher);A.x+=m;B.x-=m;stoss.push(n);}}
     Z.forEach(z=>{z.X.push(z.x);z.W.push(z.weg);z.V.push(Math.abs(z.v));});}
   return {n,dt,Z,stoss:new Set(stoss)};}
 /* spielt den Plan ab. Die Zahl hängt an der Drehung: Sie wechselt nur, wenn der Würfel sichtbar weiterkippt, und steht fest, bevor er zur
@@ -2633,7 +2634,7 @@ function rollplan(w,o){
 function rollen(w,o){
   const P=rollplan(w,o),k=360/(Math.PI*o.S),start=performance.now(),ende=P.n*P.dt*1000;let letzterStoss=P.n+1;
   const Q=w.map((x,i)=>({x,z:P.Z[i],sp:x.el.querySelector("span"),innen:[...x.el.querySelectorAll("svg,span")],alt:0,schritt:-1,seite:-1,aus:false}));
-  Q.forEach(q=>{q.x.el.style.zIndex=q.z.ebene?3:1;});
+  Q.forEach(q=>{q.x.el.style.zIndex=[1,3,4][q.z.ebene];});
   const neu=q=>{let v;do v=d(q.x.seiten);while(v===q.alt&&q.x.seiten>1);q.alt=v;q.sp.textContent=q.x.text(v);},fest=q=>{q.sp.textContent=q.x.text(q.x.wert);};
   function frame(now){
     if(!o.aktiv())return;
@@ -2641,7 +2642,7 @@ function rollen(w,o){
     for(let s=Math.min(letzterStoss-1,P.n);s>=i1;s--)if(P.stoss.has(s))buzz(6);letzterStoss=Math.min(letzterStoss,i1);
     Q.forEach(q=>{if(q.aus||q.x.liegt())return;
       const {X,W,V}=q.z,x=X[i0]+(X[i1]-X[i0])*g,weg=W[i0]+(W[i1]-W[i0])*g,v=V[i0]+(V[i1]-V[i0])*g,m=Math.min(1,v/260),D=q.x.dreh;
-      const dreh=(x-q.x.tx)*k,tief=q.z.ebene?1:-1,hops=Math.abs(Math.sin(weg*k*Math.PI/180))*o.S*.09*m;
+      const dreh=(x-q.x.tx)*k,tief=q.z.ebene-1,hops=Math.abs(Math.sin(weg*k*Math.PI/180))*o.S*.09*m;
       q.x.el.style.transform=`translate(${x.toFixed(1)}px,${(q.x.ty+tief*4*m-hops).toFixed(1)}px) rotate(${dreh.toFixed(1)}deg) scale(${(1+tief*.05*m).toFixed(3)})`;
       const ruht=ende-q.x.vor*1000,u=D?Math.max(0,Math.min(1,(t-ruht+350)/D.dauer)):1;
       if(!D||u<=0){const n=Math.ceil(weg*k/75);if(n!==q.schritt){q.schritt=n;n<=1&&!D?fest(q):neu(q);}}   // je 75° Drehung eine neue Seite, die letzte ist das Ergebnis
@@ -2705,8 +2706,8 @@ function rollIn(R,v,instant){
   if(calmMotion()||instant){sofort();return;}
   /* Nachwurf nach einer 10: kommt noch eine? Je länger die Serie, desto länger kreiselt er aus */
   const nach=R.dice.length>1&&settings.explode&&R.sides===10;if(nach)atem={f:sofort,t:0};
-  rollen([{el,tx,ty:0,vor:0,ebene:1,dir:1,seiten:R.sides,wert:v,text:String,dreh:nach?{n:8,dauer:Math.min(1800,1000+150*R.dice.length)}:null,liegt:()=>lag,fertig:land}],
-    {S,maxX,brems:660,aktiv:()=>R.run===runId&&!lag});
+  rollen([{el,tx,ty:0,vor:0,ebene:2,dir:1,seiten:R.sides,wert:v,text:String,dreh:nach?{n:8,dauer:Math.min(1800,1000+150*R.dice.length)}:null,liegt:()=>lag,fertig:land}],
+    {S,maxX,brems:660,dauer:1.6,streu:.1,ebenen:3,stoss:0,aktiv:()=>R.run===runId&&!lag});
 }
 let vttNaechster=false;   // nächster Fertigkeitswurf rollt offen im VTT
 const v1Patzer=R=>R.sides===10&&settings.patzer&&R.dice.length===1&&R.dice[0]===1;
@@ -3005,9 +3006,9 @@ function rollPoolEcht(title,spec,onDone,pre){
   else{boxRollt(true);
     /* jeder rollt verschieden lang, der wichtigste bleibt zuletzt liegen */
     const rest=reihe.filter(x=>x!==letzter||allein).sort(()=>zufall01()-.5),eng=Math.min(1,4/Math.max(1,rest.length));let vor=allein?0:.07;
-    rest.forEach(x=>{vor+=(.06+.2*zufall01())*eng;x.vor=vor;});if(allein)rest.forEach(x=>{x.vor-=Math.min(...rest.map(y=>y.vor));});else letzter.vor=0;
-    rollen(reihe.map(it=>({el:it.el,tx:it.tx,ty:it.ty,vor:it.vor,ebene:best&&it===letzter?1:null,dir:it===letzter?1:0,seiten:it.s,wert:it.v,text:v=>(it.neg?"−":"")+lab(it,v),
-      dreh:best&&it===letzter?{n:6+Math.round(4*best.offen),dauer:1000+900*best.offen}:null,liegt:()=>it.liegt,fertig:()=>land(it)})),{S,maxX,brems:430,aktiv:()=>run===runId});}
+    rest.forEach(x=>{vor+=(.08+.26*zufall01())*eng;x.vor=vor;});if(allein)rest.forEach(x=>{x.vor-=Math.min(...rest.map(y=>y.vor));});else letzter.vor=0;
+    rollen(reihe.map(it=>({el:it.el,tx:it.tx,ty:it.ty,vor:it.vor,ebene:best&&it===letzter?2:null,dir:it===letzter?1:0,seiten:it.s,wert:it.v,text:v=>(it.neg?"−":"")+lab(it,v),
+      dreh:best&&it===letzter?{n:6+Math.round(4*best.offen),dauer:1000+900*best.offen}:null,liegt:()=>it.liegt,fertig:()=>land(it)})),{S,maxX,brems:430,dauer:2.1+.07*items.length,streu:.3,ebenen:3,stoss:.6,aktiv:()=>run===runId});}
   function finish(){
     if(run!==runId)return;
     const r=$("#rres")||document.createElement("div");
