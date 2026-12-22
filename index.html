@@ -1519,10 +1519,27 @@ body.hasbg:is([data-mat="milch"],[data-mat="glas"]) .pool{--pf:var(--g-fill2);--
 #rpill.weg{opacity:0;transform:translateY(-6px) scale(.96)}
 @keyframes pillin{from{opacity:0;transform:translateY(-14px) scale(.9)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#roll .box.weg{transition:none}#rpill{animation:none}}
-/* Würfelraum vor Ort */
-#roll.vorort{right:auto;bottom:auto;z-index:4}
-#roll.vorort .box{width:100%;max-width:none;margin:0;animation:none;box-shadow:0 0 0 2px var(--accent),0 10px 28px rgba(0,0,0,.28)}
-.wraum{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 55%,transparent);border-radius:10px}
+/* Würfelraum in der Zeile */
+.wraum{background:color-mix(in srgb,var(--accent) 8%,transparent);transition:background .2s}
+:is(.skill,.row).wraum{box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 8%,transparent);border-radius:4px;border-bottom-color:transparent}
+.stepbox.wraum{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.row.wraum{flex-wrap:wrap}
+.wrhost{grid-column:1/-1;flex:1 0 100%;min-width:0;overflow:hidden}
+.wrhost .box{position:relative;display:flex;flex-direction:column;gap:6px;padding:4px 0 6px;color:var(--ink)}
+.wrhost .what{display:none}
+.wrhost .track{position:relative;height:44px;overflow:hidden;border-radius:8px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.wrhost .track.waiting{cursor:pointer}
+.wrhost .brow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;column-gap:4px;row-gap:3px}
+.wrhost .info{display:contents}
+.wrhost .calc{grid-column:1;grid-row:1;font-size:.8rem;line-height:1.3;color:var(--muted);font-variant-numeric:tabular-nums}
+.wrhost .tag{grid-column:1;grid-row:2;justify-self:start;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:5px;background:var(--ink);color:var(--bg)}
+.wrhost .tag[hidden]{display:none}
+.wrhost .res{grid-column:2;grid-row:1/3;font-size:1.9rem;font-weight:700;line-height:1;min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+.wrhost .res.wait{opacity:.35}.wrhost .res.pop{animation:pop .3s ease-out}
+.wrhost .x{grid-row:1/3;background:none;border:0;color:var(--muted);font-size:1.25rem;min-width:36px;min-height:36px;cursor:pointer;display:grid;place-items:center}
+.wrhost .vttsicht{grid-row:1/3}
+.wrhost .rzeit{position:absolute;left:2px;right:2px;bottom:0;height:2px;border-radius:1px;background:var(--accent);opacity:.45;transform-origin:left center;animation:rzeit linear forwards;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.wrhost .rzeit{animation:none;opacity:0}.wrhost .res.pop{animation:none}}
 /* Name im Bogen: auf schmalen Bildschirmen kleiner statt abgeschnitten */
 .hero .namein{font-size:clamp(1.15rem,5.6vw,1.6rem);text-overflow:ellipsis}
 @media (max-width:359px){.hrow{gap:8px}}
@@ -2343,19 +2360,19 @@ let rollTimer;
    Würfe ohne Knopf schrumpfen zu einer kleinen Pille links oben. Tippen daneben oder nach oben wischen schließt sofort. */
 const ROLL_ZEIT=1500,POOL_ZEIT=2200,PILLE_ZEIT=3200;
 let rollInfo=null;
-function rollZu(ms,total,what){clearTimeout(rollTimer);const box=$("#roll .box");rollInfo={total,what};
+function rollZu(ms,total,what){clearTimeout(rollTimer);const box=rollBox();rollInfo={total,what};if(wr){setTimeout(()=>wrInsBild(),80);setTimeout(()=>wrInsBild(null,true),480);}
   if(box){box.dataset.fertig="1";box.querySelector(".rzeit")?.remove();const z=document.createElement("i");z.className="rzeit";z.setAttribute("aria-hidden","true");z.style.animationDuration=ms+"ms";box.appendChild(z);}
   rollTimer=setTimeout(()=>{if(!(curRoll&&curRoll.waiting))rollWeg(false);},ms);}
 const lwSichtbar=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>8&&r.top<innerHeight-8&&!!e.offsetParent;};
 function rollWeg(sofort){
-  clearTimeout(rollTimer);const box=$("#roll .box"),I=rollInfo||{};rollInfo=null;
+  clearTimeout(rollTimer);const box=rollBox(),I=rollInfo||{};rollInfo=null;
   const L=letzterWurf,eig=L&&cur&&L.cid===cur.id&&lwFliegt;
   const ziel=eig?[...document.querySelectorAll(`[data-roll="${L.key}"]`)].find(lwSichtbar):null;
   const res=box&&box.querySelector("#rres");
   const ende=pop=>{lwFliegt=false;lwZeigen(pop);};
   if(!box){ende(false);return;}
-  if(sofort){$("#roll").innerHTML="";wrAus();ende(false);return;}
-  if(wr){wrZu(()=>{if(box.isConnected)$("#roll").innerHTML="";wrAus();ende(true);});return;}
+  if(wr){if(sofort){wrAus();ende(false);return;}const w0=wr;wrZu(()=>{if(wr===w0)wrAus();ende(true);});return;}
+  if(sofort){$("#roll").innerHTML="";ende(false);return;}
   box.classList.add("weg");setTimeout(()=>{if(box.isConnected)$("#roll").innerHTML="";},260);
   if(ziel&&res&&!calmMotion()){
     const r0=res.getBoundingClientRect(),cs=getComputedStyle(res),t=ziel.getBoundingClientRect();
@@ -2389,55 +2406,45 @@ function lwSetzen(total){letzterWurf=wurfQuelle&&cur&&Date.now()-wurfZeit<15000?
 function lwZeigen(neu){document.querySelectorAll("[data-lw]").forEach(e=>{e.removeAttribute("data-lw");e.classList.remove("lwneu");});
   const L=letzterWurf;if(!L||!cur||L.cid!==cur.id||lwFliegt)return;
   document.querySelectorAll(`[data-roll="${L.key}"]`).forEach(e=>{e.dataset.lw=L.total;if(neu){e.classList.add("lwneu");setTimeout(()=>e.classList.remove("lwneu"),600);}});}
-/* Würfelraum vor Ort: der Wurf rollt im Feld, aus dem gewürfelt wurde (Fertigkeit, Attribut, Kampfschritt).
-   Das Würfelfenster legt sich über das Feld und wächst aus ihm heraus; ohne passendes Feld bleibt es oben. */
+/* Würfelraum in der Zeile: der Wurf rollt direkt im Feld, aus dem gewürfelt wurde (Fertigkeit, Attribut, Kampfschritt).
+   Das Feld wird hervorgehoben und klappt unten einen Würfelstreifen auf; er gehört zur Zeile und scrollt mit ihr.
+   Ohne passendes Feld (oder beim Würfeln am VTT-Tisch) bleibt das Würfelfenster oben. */
 let wrKlick=null,wr=null;
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");if(!b||b.closest("#roll"))return;
+const WR_FELD=".skill,.row,.stepbox,#inibox,[data-wraum]";
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");if(!b||b.closest("#roll,.wrhost"))return;
   const a=b.closest(WR_FELD)||b,sel=a.matches(WR_FELD)?WR_FELD:"button";wrKlick={el:b,a,sel,idx:[...document.querySelectorAll("#app "+sel)].indexOf(a),t:Date.now()};},true);
-const WR_FELD=".skill,.row,.stepbox,[data-wraum]";
 function wrSuchen(){
-  const frisch=t=>Date.now()-t<VTT_ROLLZEIT+2500;let el=null;
+  const frisch=t=>Date.now()-t<2500;let el=null;
   const kq=wurfQuelle&&frisch(wurfZeit),kk=wrKlick&&frisch(wrKlick.t);
   if(kq&&(!kk||wurfZeit>=wrKlick.t-50))el=[...document.querySelectorAll(`#app [data-roll="${wurfQuelle}"]`)].find(lwSichtbar)||null;
   if(!el&&kk){if(wrKlick.el.isConnected)el=wrKlick.el;
     else if(wrKlick.idx>=0){const a=document.querySelectorAll("#app "+wrKlick.sel)[wrKlick.idx];   // Feld wurde beim Klick neu gezeichnet
-      if(a&&lwSichtbar(a))return {a,key:null,sel:wrKlick.sel,idx:wrKlick.idx};}}
+      if(a&&lwSichtbar(a)&&a.matches(WR_FELD))return {a,key:null,sel:wrKlick.sel,idx:wrKlick.idx};}}
   if(!el||!el.closest("#app")||!lwSichtbar(el))return null;
-  const a=el.closest(WR_FELD)||el;
-  const sel=a.matches(WR_FELD)?WR_FELD:"button";
-  return {a,key:el.dataset.roll||null,sel,idx:[...document.querySelectorAll("#app "+sel)].indexOf(a)};}
-function wrAnker(){if(!wr)return null;if(wr.a&&wr.a.isConnected)return wr.a;
-  let a=null;if(wr.key){const e=document.querySelector(`#app [data-roll="${wr.key}"]`);a=e&&(e.closest(WR_FELD)||e);}
+  const a=el.closest(WR_FELD);if(!a)return null;
+  return {a,key:el.dataset.roll||null,sel:WR_FELD,idx:[...document.querySelectorAll("#app "+WR_FELD)].indexOf(a)};}
+/* nach dem Neuzeichnen das Feld wiederfinden und den Streifen wieder einhängen */
+function wrAnker(){if(!wr)return null;let a=wr.a&&wr.a.isConnected?wr.a:null;
+  if(!a&&wr.key){const e=document.querySelector(`#app [data-roll="${wr.key}"]`);a=e&&e.closest(WR_FELD);}
   if(!a&&wr.idx>=0)a=document.querySelectorAll("#app "+wr.sel)[wr.idx]||null;
-  if(a){wr.a=a;a.classList.add("wraum");}return a;}
-function wrAus(){if(!wr)return;try{wr.a&&wr.a.classList.remove("wraum");document.querySelectorAll(".wraum").forEach(e=>e.classList.remove("wraum"));}catch(e){}
-  wr=null;const r=$("#roll");r.classList.remove("vorort");r.removeAttribute("style");}
-/* vor dem Zeichnen: Feld bestimmen, Breite setzen (die Würfelbahn misst ihre Breite gleich beim Start) */
-function wrStart(){wrAus();const f=wrSuchen();if(!f)return false;wr=f;f.a.classList.add("wraum");
-  const r=$("#roll"),c=(f.a.closest(".card")||f.a).getBoundingClientRect();
-  r.classList.add("vorort");r.style.left=(c.left+6)+"px";r.style.width=Math.max(240,c.width-12)+"px";r.style.top="-999px";return true;}
-function wrGrenzen(){const h=document.querySelector("header"),ap=document.getElementById("apbar");
-  const oben=Math.max(6,h?h.getBoundingClientRect().bottom+6:6);
-  let unten=innerHeight-6;if(ap&&ap.offsetParent){const t=ap.getBoundingClientRect().top;if(t>0)unten=Math.min(unten,t-6);}
-  return [oben,unten];}
-/* nach dem Zeichnen: senkrecht auf das Feld legen (Mitte auf Mitte), im sichtbaren Bereich halten */
-function wrPlatz(aufziehen){const box=$("#roll .box");if(!wr||!box)return;box.dataset.vorort="1";
-  const a=wrAnker(),r=$("#roll");if(!a)return;
-  const ar=a.getBoundingClientRect(),c=(a.closest(".card")||a).getBoundingClientRect(),h=box.offsetHeight,[o,u]=wrGrenzen();
-  let top=ar.top+ar.height/2-h/2;top=Math.max(o,Math.min(u-h,top));
-  r.style.left=(c.left+6)+"px";r.style.width=Math.max(240,c.width-12)+"px";r.style.top=top+"px";
-  if(aufziehen&&!calmMotion()){const ti=Math.max(0,Math.min(h-8,ar.top-top)),bi=Math.max(0,Math.min(h-8-ti,top+h-ar.bottom));
-    box.animate([{clipPath:`inset(${ti}px -40px ${bi}px -40px round 12px)`},{clipPath:"inset(-40px -40px -40px -40px round 12px)"}],{duration:240,easing:"cubic-bezier(.2,.8,.2,1)"});}}
-/* zurück ins Feld schrumpfen */
-function wrZu(fertig){const box=$("#roll .box"),a=wrAnker();if(!box||!a||calmMotion()){fertig();return;}
-  const b=box.getBoundingClientRect(),ar=a.getBoundingClientRect(),h=b.height;
-  const ti=Math.max(0,Math.min(h-8,ar.top-b.top)),bi=Math.max(0,Math.min(h-8-ti,b.bottom-ar.bottom));
-  const an=box.animate([{clipPath:"inset(-40px -40px -40px -40px round 12px)",opacity:1},{clipPath:`inset(${ti}px -40px ${bi}px -40px round 12px)`,opacity:0}],{duration:260,easing:"cubic-bezier(.4,0,.6,1)",fill:"forwards"});
+  if(a){wr.a=a;a.classList.add("wraum");if(wr.host.parentElement!==a){a.appendChild(wr.host);requestAnimationFrame(()=>wrInsBild());}}return a;}
+function wrAus(){if(!wr)return;wr.host.remove();document.querySelectorAll(".wraum").forEach(e=>e.classList.remove("wraum"));wr=null;}
+function wrStart(nicht){wrAus();if(nicht)return null;const f=wrSuchen();if(!f)return null;
+  const h=document.createElement("div");h.className="wrhost";wr=Object.assign(f,{host:h});
+  f.a.classList.add("wraum");f.a.appendChild(h);$("#roll").innerHTML="";return h;}
+function rollBox(){return (wr&&wr.host.querySelector(".box"))||$("#roll .box");}
+/* Streifen weich aufklappen bzw. zuklappen */
+/* liegt der Streifen hinter der Kampfleiste oder unter dem Rand, ein Stück hochscrollen */
+function wrInsBild(H,hart){const h=wr&&wr.host;if(!h||!h.isConnected)return;if(H==null)H=h.offsetHeight;
+  const ap=document.getElementById("apbar");let grenze=innerHeight-8;if(ap&&ap.offsetParent){const t=ap.getBoundingClientRect().top;if(t>0)grenze=Math.min(grenze,t-8);}
+  const zuviel=h.getBoundingClientRect().top+H-grenze;if(zuviel>1)scrollBy({top:zuviel,behavior:hart||calmMotion()?"auto":"smooth"});}
+function wrAuf(){const h=wr&&wr.host;if(!h)return;const H=h.offsetHeight;
+  wrInsBild(H);
+  if(calmMotion())return;
+  h.animate([{height:"0px",opacity:0},{height:H+"px",opacity:1}],{duration:230,easing:"cubic-bezier(.2,.8,.2,1)"});}
+function wrZu(fertig){const h=wr&&wr.host;if(!h||!h.isConnected||calmMotion()){fertig();return;}
+  const H=h.offsetHeight;const an=h.animate([{height:H+"px",opacity:1},{height:"0px",opacity:0}],{duration:240,easing:"cubic-bezier(.4,0,.6,1)",fill:"forwards"});
   an.onfinish=fertig;}
-addEventListener("scroll",()=>{if(wr)wrPlatz(false);},{passive:true,capture:true});
-addEventListener("resize",()=>{if(wr)wrPlatz(false);});
-/* anderer Inhalt im Würfelfenster (Meldung, Rückfrage): wieder oben anzeigen */
-new MutationObserver(()=>{const b=$("#roll .box");if(wr&&(!b||!b.dataset.vorort))wrAus();}).observe(document.getElementById("roll")||document.body,{childList:true});
 function d(n){return 1+Math.floor(Math.random()*n)}
 function doRoll(what,base,key){if(vttWurfOffen()){const v=d(10);try{vttWuerfelSenden(what,[{s:10,v}],base,v+base,null);}catch(e){}
   vttWarten(()=>{vttNaechster=true;animateRoll(what,[v],10,base,0,"",key,true);});return;}animateRoll(what,[d(10)],10,base,0,"",key);}
@@ -2463,14 +2470,14 @@ function animateRoll(what,dice,sides,base,mod,tag,key,instant){
   anim.forEach(clearInterval);anim=[];clearTimeout(rollTimer);
   const R={what,dice:[],sides,base,mod,tag,key,run:++runId,targets:[],done:false,waiting:false,vtt:vttNaechster};vttNaechster=false;
   curRoll=R;markAgain();
-  const vor=wrStart();
-  $("#roll").innerHTML=`<div class="box rb${vor?" vor":""}" role="status"${vor?' data-vorort="1"':""}>
+  const vor=wrStart(R.vtt);
+  (vor||$("#roll")).innerHTML=`<div class="box rb" role="status">
     <div class="track" id="track"></div>
     <div class="brow"><div class="info"><div class="what">${esc(what)}</div>
     <div class="calc" id="rcalc" hidden></div><span class="tag" id="rtag" hidden></span>
 </div>
     <div class="res wait" id="rres">…</div>${vttSichtHtml()}<button class="x rhbtn" data-rhopen aria-label="Würfel-Verlauf">${ICON_HIST}</button><button class="x" id="rollx" aria-label="Schließen">×</button></div></div>`;
-  if(vor)wrPlatz(true);
+  if(vor)wrAuf();
   rollIn(R,dice[0],instant);
 }
 function rollIn(R,v,instant){
@@ -2576,7 +2583,7 @@ function undoBtnSync(){const w=$("#apundow");if(w)w.innerHTML=undoBtnHtml();}
 function undo(){
   const u=undoStack.pop();if(!u)return;
   if(!cur||u.cid!==cur.id){undoStack=[];renderAll();return;}
-  runId++;anim.forEach(clearInterval);anim=[];$("#roll").innerHTML="";curRoll=null;
+  runId++;anim.forEach(clearInterval);anim=[];$("#roll").innerHTML="";wrAus();curRoll=null;
   clearTimeout(hit.timer);hit.pend=0;{const bx=$("#lp-hit");if(bx)bx.hidden=true;}
   const st=JSON.parse(u.state);cur.kampf=st.kampf;cur.lp=st.lp;cur.mp=st.mp;
   atk=JSON.parse(u.atk);def=u.def;spell=u.spell;
@@ -2737,14 +2744,14 @@ function rollPoolEcht(title,spec,onDone,pre){
   let total=items.reduce((a,x)=>a+(x.neg?-x.v:x.v),0)+num(spec.flat);
   if(spec.wx){const tn=items.find(x=>x.tens).v,on=items.find(x=>x.ones).v%10;total=tn*10+on;}
   if(spec.d100){const tn=items.find(x=>x.tens).v%10,on=items.find(x=>x.ones).v%10;total=(tn*10+on||100)+items.filter(x=>!x.tens&&!x.ones).reduce((a,x)=>a+(x.neg?-x.v:x.v),0)+num(spec.flat);}
-  const vor=wrStart();
-  $("#roll").innerHTML=`<div class="box rb${vor?" vor":""}" role="status"${vor?' data-vorort="1"':""}><div class="track" id="track"></div>
+  const vor=wrStart(!!pv);
+  (vor||$("#roll")).innerHTML=`<div class="box rb" role="status"><div class="track" id="track"></div>
     <div class="brow"><div class="info"><div class="what">${esc(title)}</div><div class="calc" id="rcalc" hidden></div><span class="tag" id="rtag" hidden></span></div>
     <div class="res wait" id="rres">…</div>${vttSichtHtml()}<button class="x rhbtn" data-rhopen aria-label="Würfel-Verlauf">${ICON_HIST}</button><button class="x" id="rollx" aria-label="Schließen">×</button></div></div>`;
   const track=$("#track"),W=track.clientWidth,S=40,G=6,per=Math.max(1,Math.floor((W-10)/(S+G)));
   const rows=Math.max(1,Math.ceil(items.length/per));
   track.style.height=(rows*(S+G)+6)+"px";
-  if(vor)wrPlatz(true);
+  if(vor)wrAuf();
   // pick random free slots per row
   items.forEach((it,i)=>{it.row=Math.floor(i/per);});
   for(let r=0;r<rows;r++){
@@ -2825,7 +2832,7 @@ function kampfDo(b){
     case "zugfertig":cur.kampf.fertig=true;return rerender();   // Zug beendet; Verteidigungen und Reaktionen bleiben, „Neue Runde“ erst beim nächsten Klick
     case "round":
       if(num(cur.kampf.defRes)>0&&b.dataset.sure!=="1"){confirmRound();return;}
-      $("#roll").innerHTML="";
+      $("#roll").innerHTML="";wrAus();
       cur.kampf.ap=apMax();cur.kampf.att=0;cur.kampf.defc=0;cur.kampf.defRes=0;cur.kampf.fertig=false;def=null;vttWeg=[[0,0]];vttWegZeigen();
       {if(zAkt().some(e=>e.drain))snap("Neue Runde");const gone=zRoundTick();rerender();const ms=[...zTick,...(gone.length?[`Abgelaufen: ${gone.join(", ")}`]:[])];if(ms.length)showMsg(ms.join(". "));}return;
     case "reserve":
@@ -3923,7 +3930,7 @@ function zExec(sp,cs,listName,z){
   zMagicHold=true;try{zMagic(zElemKind(zArm)||zKind(z,listName));}catch(e){}
   buzz([25,50,70]);
   renderAll();
-  const me=zArm;clearTimeout(rollTimer);$("#roll").innerHTML="";
+  const me=zArm;clearTimeout(rollTimer);$("#roll").innerHTML="";wrAus();
   const R=zResLast&&zResLast.name===sp.name?zResLast:{lines:String(note||"").trim()?[String(note).trim()]:[],ok:null,entry:zAkt().some(e=>e.fresh&&e.lastOnly===false)};zResLast=null;
   const area=zResArea,next=zResNext,wx=zResWx;zResArea="";zResNext=[];zResWx=null;
   zRes={name:sp.name,cs,area,next,wx,cost:free?"keine Kosten (Rune)":`−${cost} ${pu}${ap?` · −${ap} AP`:""}`,...R};
