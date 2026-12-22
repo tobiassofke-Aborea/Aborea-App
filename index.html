@@ -300,10 +300,6 @@ nav button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--acc
 #rres.jubel::after,.tsum.jubel::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;border-radius:50%;border:4px solid currentColor;pointer-events:none;opacity:0;animation:jubelring .8s ease-out}
 /* schwebendes Fenster hat vertauschte Farben */
 #roll #rres:is(.gut,.jubel){color:color-mix(in srgb,var(--ok) 45%,var(--bg))}
-@keyframes kipp{0%{transform:rotate(calc(var(--kr)*-1)) translateY(-3px)}45%{transform:rotate(var(--kr))}100%{transform:rotate(calc(var(--kr)*.35))}}
-.dz.kipp svg,.dz.kipp span{animation:kipp var(--kd) cubic-bezier(.3,.7,.3,1) both}
-.dz svg,.dz span{transition:transform .14s ease-out,opacity .14s}
-.dz.zaehlt{z-index:2}.dz.zaehlt svg .f{stroke-width:3.4}
 @keyframes huepf{0%,100%{transform:none}45%{transform:translateY(-9%) scale(var(--hs,1.13))}}
 .dz.max{--hs:1.24}
 .dz.huepf svg,.dz.huepf span{animation:huepf .26s ease-in-out var(--hd,0ms) both}
@@ -2604,8 +2600,8 @@ function shape(sides){
   return '<path class="f" d="M25 3 45 14V36L25 47 5 36V14Z"/>';
 }
 /* Bühne für die Würfel: Während sie rollen, gibt es keine Zahl zu lesen, der Rest der Seite tritt zurück. Die Würfel stoppen
-   nacheinander, der mit der größten Wirkung zuletzt. Entscheidet er noch über etwas (Kopf, Körper, Krit, GS …), kippelt er immer
-   langsamer, am längsten bei 50:50; ist alles klar, geht es schnell. So kann man selbst mitrechnen und hoffen.
+   nacheinander, der mit der größten Wirkung zuletzt. Entscheidet er noch über etwas (Kopf, Körper, Krit, GS …), dreht er sich wie
+   ein Kreisel immer langsamer aus, am längsten bei 50:50; ist alles klar, rollt er normal aus. So kann man selbst mitrechnen und hoffen.
    Liegen alle, hüpfen sie einmal der Reihe nach durch, erst danach bestätigt die App mit der Summe.
    Nur Anzeige: Das Ergebnis steht beim Tippen schon fest, die Zwischenzahlen sind ausgewürfelt und deuten nichts an.
    Tippt man irgendwohin, liegt alles sofort (nichts geht verloren). */
@@ -2613,23 +2609,58 @@ let atem=null;
 function atemJetzt(){const a=atem;if(!a)return;atem=null;clearTimeout(a.t);a.f();}
 window.addEventListener("click",atemJetzt,true);
 function neuAnim(e,k){if(!e)return;e.classList.remove("pop","tick","steht","jubel","ruhig","ein");void e.offsetWidth;e.classList.add(k);}
-/* n Kipper in dauer ms, jeder länger als der davor; der letzte Halt ist der längste */
-function kippeln(el,seiten,n,dauer,zeig,fertig){
-  const sp=el.querySelector("span"),r=1.28,g=[...Array(n).keys()].map(k=>Math.pow(r,k)),sum0=g.reduce((a,b)=>a+b,0);let k=0,alt=0;
-  el.classList.add("zaehlt");
-  const los=()=>{if(k>=n){fertig();return;}
-    let v;do v=d(seiten);while(v===alt&&seiten>1);alt=v;const ms=dauer*g[k]/sum0;zeig(v,sp);
-    el.style.setProperty("--kd",Math.min(420,Math.round(ms*.9))+"ms");el.style.setProperty("--kr",(k%2?1:-1)*(10+k)+"deg");
-    el.classList.remove("kipp");void el.offsetWidth;el.classList.add("kipp");buzz(4);k++;if(atem)atem.t=setTimeout(los,ms);};
-  los();}
-const ruheWuerfel=()=>document.querySelectorAll("#track .dz").forEach(e=>e.classList.remove("zaehlt","kipp","huepf"));
+/* Rollbahn: Die Würfel kommen von links, werden gleichmäßig gebremst, prallen rechts ab und stoßen sich gegenseitig an. Jeder rollt auf
+   einer von zwei Ebenen: auf derselben Ebene prallen sie ab und wechseln die Richtung, sonst rollen sie vor- oder hintereinander vorbei.
+   Gerechnet wird rückwärts vom Ruheplatz aus (Abbremsen, Wand und Stoß sind umkehrbar). So bewegen sie sich frei und liegen am Ende
+   trotzdem lesbar nebeneinander. w: [{tx,ty,vor}], vor = so viele Sekunden vor dem letzten bleibt er liegen */
+function rollplan(w,o){
+  const dt=1/120,a=o.brems,nah=o.S*.93,Z=w.map(x=>({x:x.tx,v:0,weg:0,ein:-1,los:false,ebene:x.ebene!=null?x.ebene:d(2)-1,r:x.dir||(zufall01()<.62?1:-1),X:[x.tx],W:[0],V:[0]})),stoss=[];
+  let n=0;const max=Math.round(3.2/dt);
+  while(n<max&&Z.some(z=>z.ein<0)){n++;const t=n*dt,ab=w.map((p,i)=>w.map((q,j)=>Z[i].x-Z[j].x));
+    Z.forEach((z,i)=>{if(z.ein>=0)return;if(t<=w[i].vor)return;z.los=true;
+      if(!z.v)z.v=z.r*1e-3;z.v+=Math.sign(z.v)*a*dt;const x0=z.x;z.x+=z.v*dt;
+      if(z.x>o.maxX){z.x=2*o.maxX-z.x;z.v=-Math.abs(z.v);}z.weg+=Math.abs(z.x-x0);
+      if(z.x<-o.S-4){z.ein=n;}});
+    if(t<2.2)for(let i=0;i<Z.length;i++)for(let j=i+1;j<Z.length;j++){const A=Z[i],B=Z[j];
+      if(!A.los||!B.los||A.ein>=0||B.ein>=0||A.ebene!==B.ebene||w[i].ty!==w[j].ty)continue;
+      const vorher=ab[i][j],jetzt=A.x-B.x;
+      if(Math.abs(vorher)>=nah&&(Math.abs(jetzt)<nah||Math.sign(vorher)!==Math.sign(jetzt))){[A.v,B.v]=[B.v,A.v];const m=(nah-Math.abs(jetzt))/2*Math.sign(vorher);A.x+=m;B.x-=m;stoss.push(n);}}
+    Z.forEach(z=>{z.X.push(z.x);z.W.push(z.weg);z.V.push(Math.abs(z.v));});}
+  return {n,dt,Z,stoss:new Set(stoss)};}
+/* spielt den Plan ab. Die Zahl hängt an der Drehung: Sie wechselt nur, wenn der Würfel sichtbar weiterkippt, und steht fest, bevor er zur
+   Ruhe kommt. Mit dreh={n,dauer} kreiselt er zum Schluss auf der Stelle aus; dann wechselt sie, wenn die schmale Kante nach vorn steht.
+   w: [{el,tx,ty,vor,seiten,wert,text(v),dreh,liegt(),fertig()}] */
+function rollen(w,o){
+  const P=rollplan(w,o),k=360/(Math.PI*o.S),start=performance.now(),ende=P.n*P.dt*1000;let letzterStoss=P.n+1;
+  const Q=w.map((x,i)=>({x,z:P.Z[i],sp:x.el.querySelector("span"),innen:[...x.el.querySelectorAll("svg,span")],alt:0,schritt:-1,seite:-1,aus:false}));
+  Q.forEach(q=>{q.x.el.style.zIndex=q.z.ebene?3:1;});
+  const neu=q=>{let v;do v=d(q.x.seiten);while(v===q.alt&&q.x.seiten>1);q.alt=v;q.sp.textContent=q.x.text(v);},fest=q=>{q.sp.textContent=q.x.text(q.x.wert);};
+  function frame(now){
+    if(!o.aktiv())return;
+    const t=now-start,f=Math.max(0,(ende-t)/1000/P.dt),i0=Math.floor(f),i1=Math.min(P.n,i0+1),g=f-i0;let offen=false;
+    for(let s=Math.min(letzterStoss-1,P.n);s>=i1;s--)if(P.stoss.has(s))buzz(6);letzterStoss=Math.min(letzterStoss,i1);
+    Q.forEach(q=>{if(q.aus||q.x.liegt())return;
+      const {X,W,V}=q.z,x=X[i0]+(X[i1]-X[i0])*g,weg=W[i0]+(W[i1]-W[i0])*g,v=V[i0]+(V[i1]-V[i0])*g,m=Math.min(1,v/260),D=q.x.dreh;
+      const dreh=(x-q.x.tx)*k,tief=q.z.ebene?1:-1,hops=Math.abs(Math.sin(weg*k*Math.PI/180))*o.S*.09*m;
+      q.x.el.style.transform=`translate(${x.toFixed(1)}px,${(q.x.ty+tief*4*m-hops).toFixed(1)}px) rotate(${dreh.toFixed(1)}deg) scale(${(1+tief*.05*m).toFixed(3)})`;
+      const ruht=ende-q.x.vor*1000,u=D?Math.max(0,Math.min(1,(t-ruht+350)/D.dauer)):1;
+      if(!D||u<=0){const n=Math.ceil(weg*k/75);if(n!==q.schritt){q.schritt=n;n<=1&&!D?fest(q):neu(q);}}   // je 75° Drehung eine neue Seite, die letzte ist das Ergebnis
+      else{const wi=D.n*180*(1-(1-u)*(1-u)),n=Math.floor((wi+90)/180);
+        if(n!==q.seite){q.seite=n;n>=D.n?fest(q):neu(q);if(n>D.n-6)buzz(4);}
+        const b=Math.max(.05,Math.abs(Math.cos(wi*Math.PI/180)));q.innen.forEach(e=>{e.style.transform=`scaleX(${b.toFixed(3)})`;});}
+      if(t>=ruht&&u>=1){q.aus=true;q.x.el.style.zIndex=2;wuerfelGerade(q.x.el);fest(q);q.x.fertig();}else offen=true;});
+    if(offen)requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);}
+const wuerfelGerade=el=>{el.style.zIndex=2;el.querySelectorAll("svg,span").forEach(e=>{e.style.transform="";});};
+const ruheWuerfel=()=>document.querySelectorAll("#track .dz").forEach(e=>e.classList.remove("huepf"));
 /* Würfel bleibt einfach liegen, ohne Aufploppen (das gibt es nur beim Durchzählen); spürbar ist nur ein kurzer Tick */
-const aufschlag=el=>{el.classList.remove("kipp","zaehlt");buzz(9);};
+const aufschlag=()=>buzz(9);
 /* alle liegen: einmal der Reihe nach durchhüpfen, das ist der Moment zum Selberrechnen; dann f */
 function atemzug(els,f){
   if(calmMotion()){f();return;}
   const n=els.length,s=Math.min(90,450/n);
-  if(n>1)els.forEach((e,i)=>{e.classList.remove("kipp","zaehlt");e.style.setProperty("--hd",Math.round(120+i*s)+"ms");e.classList.add("huepf");});
+  if(n>1)els.forEach((e,i)=>{e.style.setProperty("--hd",Math.round(120+i*s)+"ms");e.classList.add("huepf");});
   atem={f,t:setTimeout(atemJetzt,n>1?120+n*s+260:150)};}
 function buehne(an){const a=$("#app");if(a)a.classList.toggle("buehne",!!an);}
 /* Zahl, Rechnung und Knöpfe des Streifens erst mit dem Ergebnis zeigen */
@@ -2665,27 +2696,17 @@ function rollIn(R,v,instant){
   el.style.transform="translateX(-60px)";
   track.appendChild(el);
   const sp=el.querySelector("span");
-  const liegt=()=>{sp.textContent=v;el.style.transform=`translateX(${tx}px)`;
+  let lag=false;
+  const liegt=()=>{lag=true;sp.textContent=v;wuerfelGerade(el);el.style.transform=`translateX(${tx}px)`;
     if(v===R.sides)el.classList.add("max");
     if(v===1&&R.sides===10&&settings.patzer&&R.dice.length===1)el.classList.add("min");};
   const sofort=()=>{if(R.run!==runId)return;atem=null;liegt();ruheWuerfel();zeigeWurf(R);};
   const land=()=>{if(R.run!==runId)return;liegt();aufschlag(el);atemzug([...track.children],sofort);};
-  /* Nachwurf nach einer 10: kommt noch eine? Je länger die Serie, desto länger kippelt er */
-  const nachlauf=()=>{if(R.dice.length<2||!settings.explode||R.sides!==10){land();return;}
-    atem={f:sofort,t:0};
-    kippeln(el,10,8,Math.min(1500,800+150*R.dice.length),(x,s)=>{if(R.run===runId)s.textContent=x;},land);};
   if(calmMotion()||instant){sofort();return;}
-  const t=setInterval(()=>{sp.textContent=d(R.sides)},60);anim.push(t);
-  const start=performance.now(),T=1000,split=0.42,k=360/(Math.PI*S),x0=-S;
-  function frame(now){
-    if(R.run!==runId){clearInterval(t);return;}
-    const p=Math.min(1,(now-start)/T);let x,y=0;
-    if(p<split){const q=p/split;x=x0+(maxX-x0)*(q*(0.55+0.45*q));}
-    else{const q=(p-split)/(1-split),e=1-Math.pow(1-q,3);x=maxX+(tx-maxX)*e;y=-Math.sin(Math.min(1,q*3.2)*Math.PI)*7*(1-q);}
-    el.style.transform=`translate(${x}px,${y}px) rotate(${(x-tx)*k}deg)`;
-    if(p<1)requestAnimationFrame(frame);else{clearInterval(t);nachlauf();}
-  }
-  requestAnimationFrame(frame);
+  /* Nachwurf nach einer 10: kommt noch eine? Je länger die Serie, desto länger kreiselt er aus */
+  const nach=R.dice.length>1&&settings.explode&&R.sides===10;if(nach)atem={f:sofort,t:0};
+  rollen([{el,tx,ty:0,vor:0,ebene:1,dir:1,seiten:R.sides,wert:v,text:String,dreh:nach?{n:8,dauer:Math.min(1800,1000+150*R.dice.length)}:null,liegt:()=>lag,fertig:land}],
+    {S,maxX,brems:950,aktiv:()=>R.run===runId&&!lag});
 }
 let vttNaechster=false;   // nächster Fertigkeitswurf rollt offen im VTT
 const v1Patzer=R=>R.sides===10&&settings.patzer&&R.dice.length===1&&R.dice[0]===1;
@@ -2945,7 +2966,7 @@ function rollPoolEcht(title,spec,onDone,pre){
     const inRow=items.filter(x=>x.row===r),slots=[...Array(per).keys()].sort(()=>Math.random()-.5).slice(0,inRow.length).sort((a,b)=>a-b);
     inRow.sort(()=>Math.random()-.5).forEach((x,j)=>{x.tx=5+slots[j]*(S+G)+Math.random()*3;x.ty=r*(S+G);});
   }
-  const calm=calmMotion()||!!pv,maxX=W-S-3,kRot=360/(Math.PI*S);
+  const calm=calmMotion()||!!pv,maxX=W-S-3;
   atem=null;let jubelArt="steht";
   if(!items.length){finish();return;}
   /* Summe, wenn nur die Würfel aus der Liste zählen; x/v: anderer Wert für einen Würfel (für die Zwischenstände) */
@@ -2956,27 +2977,22 @@ function rollPoolEcht(title,spec,onDone,pre){
   const allein=items.length<2||!!spec.wx,wirkung=x=>spec.d100?(x.tens?1000:x.ones?1:x.s):x.s;
   const reihe=items.slice().sort((a,b)=>a.row-b.row||a.tx-b.tx),letzter=reihe.reduce((a,b)=>wirkung(b)>=wirkung(a)?b:a);
   if(!allein){reihe.splice(reihe.indexOf(letzter),1);reihe.push(letzter);}
-  const gelandet=[],takt=Math.min(230,1000/Math.max(1,reihe.length-1));
-  const lege=it=>{if(it.liegt)return;it.liegt=true;clearInterval(it.t);it.sp.textContent=(it.neg?"−":"")+lab(it,it.v);
+  const gelandet=[];
+  const lege=it=>{if(it.liegt)return;it.liegt=true;wuerfelGerade(it.el);it.sp.textContent=(it.neg?"−":"")+lab(it,it.v);
     if(!it.neg&&!spec.d100&&it.v===it.s)it.el.classList.add("max");gelandet.push(it);};
   const alleLiegen=()=>reihe.forEach(it=>{it.el.style.transform=`translate(${it.tx}px,${it.ty}px)`;lege(it);});
   const schluss=()=>{if(run!==runId)return;atem=null;alleLiegen();ruheWuerfel();finish();};   // sofort zeigen (angetippt)
   const ausgerollt=()=>{if(run!==runId)return;alleLiegen();aufschlag(letzter.el);atemzug(items.slice().sort((a,b)=>a.row-b.row||a.tx-b.tx).map(x=>x.el),schluss);};
   const land=it=>{if(it.liegt)return;
-    if(it===letzter&&!allein){entscheidung();return;}
     lege(it);if(gelandet.length===items.length){ausgerollt();return;}
     aufschlag(it.el);
     if(!allein&&!atem)atem={f:schluss,t:0};};   // ab dem ersten liegenden Würfel kürzt ein Tipp ab
   /* Der letzte Würfel: Worüber entscheidet er noch, und wie offen ist es? (4·p·(1−p): 1 bei 50:50, 0 wenn alles klar ist) */
-  function entscheidung(){
-    const seiten=[...Array(letzter.s).keys()].map(k=>gesamt(items,letzter,k+1));let best=null;
+  let best=null;
+  if(!allein){const seiten=[...Array(letzter.s).keys()].map(k=>gesamt(items,letzter,k+1));
     ziele.forEach(z=>{const p=seiten.filter(t=>trifft(z,t)).length/seiten.length,offen=4*p*(1-p);if(offen>0&&(!best||offen>best.offen))best={z,offen};});
-    const sieg=ziele.some(z=>z.gross&&trifft(z,total));
-    jubelArt=sieg||best&&trifft(best.z,total)?"jubel":best||ziele.length&&!ziele.some(z=>trifft(z,total))?"ruhig":"steht";
-    if(ziele.length&&!best){ausgerollt();return;}   // schon entschieden: nicht hinhalten
-    clearInterval(letzter.t);
-    if(!atem)atem={f:schluss,t:0};
-    kippeln(letzter.el,letzter.s,best?7+Math.round(4*best.offen):4,best?950+850*best.offen:480,(v,sp)=>{if(run===runId)sp.textContent=(letzter.neg?"−":"")+lab(letzter,v);},ausgerollt);}
+    if(ziele.some(z=>z.gross&&trifft(z,total))||best&&trifft(best.z,total))jubelArt="jubel";
+    else if(best||ziele.length&&!ziele.some(z=>trifft(z,total)))jubelArt="ruhig";}
   reihe.forEach((it,i)=>{
     const el=document.createElement("div");el.className="dz sm"+(it.neg?" neg":"");
     el.innerHTML=`<svg viewBox="0 0 50 50">${shape(it.s)}</svg><span>?</span>`;
@@ -2984,22 +3000,14 @@ function rollPoolEcht(title,spec,onDone,pre){
     track.appendChild(el);
     const sp=it.sp=el.querySelector("span");
     if(calm)return;
-    it.t=setInterval(()=>{sp.textContent=lab(it,d(it.s))},60);anim.push(it.t);
-    setTimeout(()=>{
-      const start=performance.now(),T=850+i*(takt-30),split=.42,x0=-S;
-      function frame(now){
-        if(run!==runId){clearInterval(it.t);return;}
-        if(it.liegt)return;
-        const p=Math.min(1,(now-start)/T);let x,y=0;
-        if(p<split){const q=p/split;x=x0+(maxX-x0)*(q*(.55+.45*q));}
-        else{const q=(p-split)/(1-split),e=1-Math.pow(1-q,3);x=maxX+(it.tx-maxX)*e;y=-Math.sin(Math.min(1,q*3.2)*Math.PI)*7*(1-q);}
-        el.style.transform=`translate(${x}px,${it.ty+y}px) rotate(${(x-it.tx)*kRot}deg)`;
-        if(p<1)requestAnimationFrame(frame);else land(it);
-      }
-      requestAnimationFrame(frame);
-    },i*30);
   });
-  if(calm)schluss();else boxRollt(true);
+  if(calm)schluss();
+  else{boxRollt(true);
+    /* jeder rollt verschieden lang, der wichtigste bleibt zuletzt liegen */
+    const rest=reihe.filter(x=>x!==letzter||allein).sort(()=>zufall01()-.5),eng=Math.min(1,4/Math.max(1,rest.length));let vor=allein?0:.07;
+    rest.forEach(x=>{vor+=(.05+.17*zufall01())*eng;x.vor=vor;});if(allein)rest.forEach(x=>{x.vor-=Math.min(...rest.map(y=>y.vor));});else letzter.vor=0;
+    rollen(reihe.map(it=>({el:it.el,tx:it.tx,ty:it.ty,vor:it.vor,ebene:best&&it===letzter?1:null,dir:it===letzter?1:0,seiten:it.s,wert:it.v,text:v=>(it.neg?"−":"")+lab(it,v),
+      dreh:best&&it===letzter?{n:6+Math.round(4*best.offen),dauer:1000+900*best.offen}:null,liegt:()=>it.liegt,fertig:()=>land(it)})),{S,maxX,brems:620,aktiv:()=>run===runId});}
   function finish(){
     if(run!==runId)return;
     const r=$("#rres")||document.createElement("div");
