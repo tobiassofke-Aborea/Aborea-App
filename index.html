@@ -4934,8 +4934,8 @@ function zielHtml(nr,WB){const h=atk.hit,da=h!=null&&atk.phase!=="rolling";
   if(!da)return kopf+'<span class="hint">Kopf ab 40, Körper ab 15</span></div></div>';
   const A=atk.arrow,pfeil=A&&A.note&&(atk.zone==="kopf"||atk.zone==="koerper")?`<div class="rz"><b>${esc(A.name)}:</b> <span style="font-weight:400">${esc(A.note)}</span></div>`:"";
   const feld=(z,name,ab,folge)=>{const reicht=ab==null||h>=ab,plus=ab!=null?h-ab:0;
-    const info=ab==null?"&nbsp;":!reicht?`es fehlen ${ab-h}`:plus?`bis Zone +${plus}`:"genau erreicht";
-    return `<button class="zziel${atk.zone===z?" on":""}${reicht?"":" fern"}" data-act="zone" data-v="${z}" aria-pressed="${atk.zone===z}">${zielFigur(z)}<b>${name}</b><span class="zf">${folge}</span><small>${ab==null?"":`ab ${ab}`}</small><small>${info}</small></button>`;};
+    const info=ab==null||!reicht?"":plus?`bis Zone +${plus}`:"genau erreicht";
+    return `<button class="zziel${atk.zone===z?" on":""}${reicht?"":" fern"}" data-act="zone" data-v="${z}" aria-pressed="${atk.zone===z}">${zielFigur(z)}<b>${name}</b><span class="zf">${folge}</span>${ab==null?"":`<small>ab ${ab}</small>`}${info?`<small>${info}</small>`:""}</button>`;};
   return kopf+`<span class="hint">${atk.zone==="koerper"?"Körper ist vorgewählt":"Tippen zum Ändern"}</span></div>
     <div class="zziele">${feld("kopf","Kopf",40,"Schaden ×2")}${feld("koerper","Körper",15,"Schaden ×1")}${feld("verfehlt","Verfehlt",null,"kein Schaden")}</div>
     ${atk.zone==="verfehlt"?'<div class="hint">Das Ziel kann parieren und kontern.</div>':""}${pfeil}</div>`;}
