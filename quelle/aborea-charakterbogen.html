@@ -1502,9 +1502,15 @@ body.hasbg:is([data-mat="milch"],[data-mat="glas"]) .pool{--pf:var(--g-fill2);--
 @keyframes pillin{from{opacity:0;transform:translateY(-14px) scale(.9)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#roll .box.weg{transition:none}#rpill{animation:none}}
 /* Würfelraum in der Zeile */
-.wraum{background:color-mix(in srgb,var(--accent) 8%,transparent);transition:background .2s}
-:is(.skill,.row).wraum{box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 8%,transparent);border-radius:4px;border-bottom-color:transparent}
-.stepbox.wraum{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+/* hervorgehobene Zeile: helle, leicht angehobene Fläche (wie ein Blatt über der Karte) */
+:is(.skill,.row,.stepbox,#inibox){transition:background-color .25s ease,box-shadow .25s ease,border-color .25s ease}
+.wraum{--wr:#fff;--wrsh:rgba(42,35,27,.07);--wrsh2:rgba(42,35,27,.13);background:var(--wr);position:relative;z-index:1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wraum{--wr:color-mix(in srgb,#fff 7%,var(--card));--wrsh:rgba(0,0,0,.3);--wrsh2:rgba(0,0,0,.45)}}
+:root[data-theme="dark"] .wraum{--wr:color-mix(in srgb,#fff 7%,var(--card));--wrsh:rgba(0,0,0,.3);--wrsh2:rgba(0,0,0,.45)}
+body.hasbg:is([data-mat="milch"],[data-mat="glas"]) .wraum{--wr:color-mix(in srgb,var(--card-solid,var(--card)) 88%,#fff)}
+:is(.skill,.row,#inibox).wraum{border-radius:4px;border-bottom-color:transparent;box-shadow:0 0 0 10px var(--wr),0 2px 3px 10px var(--wrsh),0 12px 26px 4px var(--wrsh2)}
+.stepbox.wraum{border-color:transparent;box-shadow:0 1px 3px var(--wrsh),0 12px 26px -4px var(--wrsh2)}
+.wrhost .dz svg .f{fill:var(--wr)}
 .row.wraum{flex-wrap:wrap}
 .wrhost{grid-column:1/-1;flex:1 0 100%;min-width:0;overflow:hidden}
 .wrhost .box{position:relative;display:flex;flex-direction:column;gap:6px;padding:4px 0 6px;color:var(--ink)}
@@ -2340,7 +2346,7 @@ function refreshComputed(){
 let rollTimer;
 /* Würfelfenster: Ergebnis kurz groß zeigen (dünne Zeitleiste läuft ab), dann fliegt die Zahl zum Würfelknopf.
    Würfe ohne Knopf schrumpfen zu einer kleinen Pille links oben. Tippen daneben oder nach oben wischen schließt sofort. */
-const ROLL_ZEIT=1500,POOL_ZEIT=2200,PILLE_ZEIT=3200;
+const ROLL_ZEIT=1500,POOL_ZEIT=2200,PILLE_ZEIT=3200,ZEILE_ZEIT=3000,ZEILE_POOL=4000;   // in der Zeile liegt nichts im Weg, daher länger
 let rollInfo=null;
 function rollZu(ms,total,what){clearTimeout(rollTimer);const box=rollBox();rollInfo={total,what};if(wr){setTimeout(()=>wrInsBild(),80);setTimeout(()=>wrInsBild(null,true),480);}
   if(box){box.dataset.fertig="1";box.querySelector(".rzeit")?.remove();const z=document.createElement("i");z.className="rzeit";z.setAttribute("aria-hidden","true");z.style.animationDuration=ms+"ms";box.appendChild(z);}
@@ -2516,7 +2522,7 @@ function afterLand(R){
   if(R.vtt)vttStill();
   lwSetzen(total);
   if(tab==="kampf"&&!document.activeElement.matches("input,textarea"))renderAll();
-  rollZu(ROLL_ZEIT,total,R.what);
+  rollZu(wr?ZEILE_ZEIT:ROLL_ZEIT,total,R.what);
 }
 function rollAgain(){
   const R=curRoll;if(!R||!R.waiting||R.run!==runId)return;
@@ -2780,7 +2786,7 @@ function rollPoolEcht(title,spec,onDone,pre){
     if(zAfterRoll){const f=zAfterRoll;zAfterRoll=null;setTimeout(f,60);}
     lwSetzen(total);
     if(tab==="kampf"&&!document.activeElement.matches("input,textarea,select"))renderAll();
-    rollZu(POOL_ZEIT,total,title);
+    rollZu(wr?ZEILE_POOL:POOL_ZEIT,total,title);
   }
 }
 
