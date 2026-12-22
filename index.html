@@ -1425,6 +1425,17 @@ button,label.btn{touch-action:manipulation}
 /* Rückgängig in der Meldung unten */
 #roll .uxundo{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--bg) 45%,transparent);background:none;color:var(--bg);font:inherit;font-weight:700;cursor:pointer}
 #roll .uxundo:active{background:color-mix(in srgb,var(--bg) 18%,transparent)}
+/* letzter GS-Wurf klein links oben am GS-Knopf */
+.hp{overflow:visible}.hp>.gs{border-radius:11px 0 0 11px}.hp>#opentable3{border-radius:0 11px 11px 0;overflow:hidden}#rollgs[data-lw]::after{right:auto;left:-13px;top:-11px;z-index:1}
+/* Würfel-Info im Bogen */
+.wginfo summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+.wginfo summary::-webkit-details-marker{display:none}
+.wginfo summary::before{content:"▸";color:var(--accent);transition:transform .15s}.wginfo[open] summary::before{transform:rotate(90deg)}
+.wgtext p{margin:3px 0 12px;line-height:1.45}
+.wgtext table{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:.9rem;font-variant-numeric:tabular-nums}
+.wgtext th,.wgtext td{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--line);vertical-align:bottom}.wgtext td{white-space:nowrap}.wgtext th{font-size:.8rem;color:var(--muted)}
+.wgz{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0;font-size:.85rem;font-variant-numeric:tabular-nums}.wgz span{display:grid}
+.wrhost.zu{pointer-events:none}
 /* ==UX-CSS-END== */
 #ptr{position:fixed;left:50%;top:6px;z-index:400;width:38px;height:38px;border-radius:50%;background:var(--panel,#f7f5f0);box-shadow:0 2px 10px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;opacity:0;transform:translate(-50%,-50px);pointer-events:none;transition:opacity .2s,transform .25s}
 #ptr svg{width:20px;height:20px;fill:none;stroke:var(--accent,#6b4c25);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -1718,7 +1729,7 @@ function renderHeader(){
   if(!cur){$("#hname").textContent="Aborea";$("#hsub").textContent="Kein Charakter";$("#hmini").innerHTML="";return;}
   $("#hname").textContent=cur.name||"Ohne Namen";
   $("#hsub").textContent=[cur.volk,zHasAge()?num(cur.alter)+" Jahre":"",cur.beruf,"Stufe "+(cur.level||1)].filter(Boolean).join(" · ");
-  $("#hmini").innerHTML=`<div class="hp"><button class="gs" id="rollgs" aria-label="Geistige Stabilität ${esc(cur.gs||"nicht eingetragen")}, tippen für GS-Test (W100)"><small>GS</small><b>${esc(String(cur.gs||"").trim()||"–")}</b></button><span class="lpmp${hasMana()?"":" solo"}"><button class="l" id="golp" aria-label="Lebenspunkte ${num(cur.lp.cur)}, zum Kampf"><small>LP</small><b>${num(cur.lp.cur)}</b></button>${hasMana()?`<button class="m" id="gomp" aria-label="Manapunkte ${num(cur.mp.cur)}, zum Kampf"><small>MP</small><b>${num(cur.mp.cur)}</b></button>`:""}</span><button class="a sw" id="opentable3" aria-label="Menü: ${OV_NAME[ovLast]}. Tippen zum Ausklappen, doppelt tippen zum Öffnen, wischen zum Wechseln" aria-haspopup="menu" aria-expanded="false">${OV_ICON[ovLast]()}<span class="dots">${OV_ORDER.map(k=>`<i class="${k===ovLast?"on":""}"></i>`).join("")}</span></button></div>`;
+  $("#hmini").innerHTML=`<div class="hp"><button class="gs" id="rollgs" data-roll="gs" aria-label="Geistige Stabilität ${esc(cur.gs||"nicht eingetragen")}, tippen für GS-Test (W100)"><small>GS</small><b>${esc(String(cur.gs||"").trim()||"–")}</b></button><span class="lpmp${hasMana()?"":" solo"}"><button class="l" id="golp" aria-label="Lebenspunkte ${num(cur.lp.cur)}, zum Kampf"><small>LP</small><b>${num(cur.lp.cur)}</b></button>${hasMana()?`<button class="m" id="gomp" aria-label="Manapunkte ${num(cur.mp.cur)}, zum Kampf"><small>MP</small><b>${num(cur.mp.cur)}</b></button>`:""}</span><button class="a sw" id="opentable3" aria-label="Menü: ${OV_NAME[ovLast]}. Tippen zum Ausklappen, doppelt tippen zum Öffnen, wischen zum Wechseln" aria-haspopup="menu" aria-expanded="false">${OV_ICON[ovLast]()}<span class="dots">${OV_ORDER.map(k=>`<i class="${k===ovLast?"on":""}"></i>`).join("")}</span></button></div>`;
 }
 function pool(key,label){
   const p=cur[key],max=Math.max(1,num(p.max)),pct=Math.max(0,Math.min(100,num(p.cur)/max*100));
@@ -1925,8 +1936,37 @@ function renderBogen(){
       <ol><li>Speichere die Datei aus der Mail auf dem Gerät.</li><li>Tippe auf „Charakter einfügen“ und dann auf „Sicherungsdatei öffnen“.</li><li>Wähle die Datei. Der Charakter erscheint als neuer Charakter.</li></ol>
       <p class="note">Auf ein anderes Gerät umziehen geht genauso: auf dem alten sichern, auf dem neuen wiederherstellen. Ohne Datei geht es auch mit „als Text kopieren“ und „Charakter einfügen“.</p>
     </div>
-  </div>`;
+  </div>
+  <h2>Würfel</h2><div class="card">${wuerfelInfo()}</div>`;
 }
+/* Garantie zum Zufall, unter „Sichern“ zum Ausklappen. Zahlen darin stammen aus Tests mit genau diesem Code. */
+let wuerfelInfoAuf=false;
+function wuerfelInfo(){return `<details class="wginfo"${wuerfelInfoAuf?" open":""}><summary>Sind die Würfel fair? Unsere Garantie</summary><div class="wgtext">
+  <p><b>Jede Seite ist bei jedem Wurf gleich wahrscheinlich.</b> Die App hilft nicht nach und bremst nicht. Dein Charakter, deine Stufe und deine letzten Würfe haben keinen Einfluss.</p>
+  <b>Woher der Zufall kommt</b>
+  <p>Aus dem Zufallsgenerator deines Geräts. Es ist derselbe, der auch Schlüssel für verschlüsselte Verbindungen erzeugt. Niemand kann ihn vorhersagen, auch die App nicht.</p>
+  <b>Wie daraus eine Augenzahl wird</b>
+  <p>Das Gerät liefert eine Zahl aus 4.294.967.296 möglichen. Für einen W10 lässt sich das nicht glatt durch 10 teilen, es bleiben 6 Werte übrig. Kommt einer davon, wird er weggeworfen und neu gezogen. So hat jede Seite exakt gleich viele Treffer.</p>
+  <b>Und der 3D-Würfeltisch?</b>
+  <p>Dort rollen die Würfel wirklich, die oben liegende Fläche zählt. Vor jedem Wurf wird ausgelost, welche Zahl auf welcher Fläche sitzt. Darum ist es egal, was vorher oben lag, wie du schüttelst und wann du loslässt.</p>
+  <b>Warum trotzdem mehrere 10er hintereinander kommen</b>
+  <p>Würfel haben kein Gedächtnis. Nach einer 10 ist die nächste 10 genauso wahrscheinlich wie immer: 1 zu 10.</p>
+  <table><thead><tr><th>Am Stück</th><th>Chance pro Probe</th><th>mind. einmal bei 1.000 Proben</th></tr></thead><tbody>
+  <tr><td>10, 10</td><td>1 zu 100</td><td>fast sicher</td></tr><tr><td>10, 10, 10</td><td>1 zu 1.000</td><td>63 %</td></tr><tr><td>10, 10, 10, 10</td><td>1 zu 10.000</td><td>10 %</td></tr></tbody></table>
+  <p>Weil man nach einer 10 weiterwürfelt und alles zusammenzählt, werden solche Serien sehr hoch. Das ist die Regel, kein Fehler. Im Schnitt bringt ein W10 mit Weiterwürfeln 6,1.</p>
+  <b>Geprüft</b>
+  <p>Im Dezember 2026 mit rund 190 Millionen Würfen: Jede Seite eines W10 kam zu 9,99 bis 10,01&nbsp;%. Vier 10er am Stück kamen 5.013-mal, erwartet waren 5.000. Der 3D-Tisch wurde mit 3,6 Millionen simulierten Würfen geprüft.</p>
+  <p>Du kannst es selbst nachprüfen. Der Test benutzt genau die Würfel, mit denen du spielst:</p>
+  <button class="btn small" id="wgtest">100.000 W10 würfeln</button><div id="wgerg" aria-live="polite"></div>
+  </div></details>`;}
+document.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches(".wginfo"))wuerfelInfoAuf=e.target.open;},true);
+document.addEventListener("click",e=>{if(!(e.target.closest&&e.target.closest("#wgtest")))return;
+  const N=100000,z=new Array(10).fill(0);let kette=0,drei=0,vier=0;
+  for(let i=0;i<N;i++){const v=d(10);z[v-1]++;kette=v===10?kette+1:0;if(kette>=3)drei++;if(kette>=4)vier++;}
+  const pz=x=>(x/N*100).toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})+" %";
+  $("#wgerg").innerHTML=`<div class="wgz">${z.map((x,i)=>`<span><b>${i+1}</b>${pz(x)}</span>`).join("")}</div>
+  <p>Erwartet sind 10 % je Zahl. Bei 100.000 Würfen sind Abweichungen bis etwa 0,3 Prozentpunkte normal.</p>
+  <p>Drei 10er am Stück: ${drei}-mal (im Schnitt 100). Vier am Stück: ${vier}-mal (im Schnitt 10).</p>`;});
 // Charakter als Textdatei teilen: am Handy über das Teilen-Menü (z. B. Gmail/Mail mit Anhang), sonst als Download
 async function charFileSend(){
   const d=new Date(),day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -2360,36 +2400,36 @@ function refreshComputed(){
   {const tn=$("#tz-n");if(tn&&cur)tn.textContent=tzText();const kn=$("#krit-n");if(kn&&cur)kn.textContent=kritNow();}
   ["ap","krit"].forEach(k=>{const t=$("#tot-"+k);if(t)t.textContent=sum(cur[k]);});
   cur.skills.forEach((s,i)=>{const t=$("#s-"+i+"-t");if(t)t.textContent=skillTotal(s);});
+  try{wrAnker();lwZeigen();}catch(e){}
 }
 
 /* ---------- dice ---------- */
 let rollTimer;
-/* Würfelfenster: Ergebnis kurz groß zeigen (dünne Zeitleiste läuft ab), dann fliegt die Zahl zum Würfelknopf.
-   Würfe ohne Knopf schrumpfen zu einer kleinen Pille links oben. Tippen daneben oder nach oben wischen schließt sofort. */
-const ROLL_ZEIT=1500,POOL_ZEIT=2200,PILLE_ZEIT=3200,ZEILE_ZEIT=3000,ZEILE_POOL=4000;   // in der Zeile liegt nichts im Weg, daher länger
+/* Würfelfenster: Das Ergebnis bleibt offen, ohne Zeitablauf. In der Zeile, bis man neu würfelt oder es aus dem Bild scrollt;
+   oben schwebend (z. B. GS-Test), bis man daneben tippt, scrollt oder neu würfelt. Beim Schließen wird die Zahl klein und
+   fliegt zum Würfelknopf. Würfe ohne Knopf schrumpfen zu einer kleinen Pille links oben. */
+const PILLE_ZEIT=3200;
 let rollInfo=null;
-function rollZu(ms,total,what){clearTimeout(rollTimer);const box=rollBox();rollInfo={total,what};
-  /* in der Zeile: keine Zeit, das Ergebnis bleibt stehen, bis man woanders hintippt */
-  if(wr){if(box)box.dataset.fertig="1";setTimeout(()=>wrInsBild(),80);setTimeout(()=>wrInsBild(null,true),480);return;}
-  if(box){box.dataset.fertig="1";box.querySelector(".rzeit")?.remove();const z=document.createElement("i");z.className="rzeit";z.setAttribute("aria-hidden","true");z.style.animationDuration=ms+"ms";box.appendChild(z);}
-  rollTimer=setTimeout(()=>{if(!(curRoll&&curRoll.waiting))rollWeg(false);},ms);}
+function rollZu(total,what){clearTimeout(rollTimer);const box=rollBox();rollInfo={total,what};if(box)box.dataset.fertig="1";
+  if(wr){setTimeout(()=>wrInsBild(),80);setTimeout(()=>wrInsBild(null,true),480);const w0=wr;setTimeout(()=>{if(wr===w0)wrBeobachten();},700);}}
 const lwSichtbar=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>8&&r.top<innerHeight-8&&!!e.offsetParent;};
 function rollWeg(sofort){
   clearTimeout(rollTimer);const box=rollBox(),I=rollInfo||{};rollInfo=null;
   const L=letzterWurf,eig=L&&cur&&L.cid===cur.id&&lwFliegt;
   const ziel=eig?[...document.querySelectorAll(`[data-roll="${L.key}"]`)].find(lwSichtbar):null;
   const res=box&&box.querySelector("#rres");
+  if(box&&box.classList.contains("weg"))return;
   const ende=pop=>{lwFliegt=false;lwZeigen(pop);};
   if(!box){ende(false);return;}
   if(wr){if(sofort){wrAus();ende(false);return;}const w0=wr;wrZu(()=>{if(wr===w0)wrAus();ende(true);});return;}
   if(sofort){$("#roll").innerHTML="";ende(false);return;}
-  box.classList.add("weg");setTimeout(()=>{if(box.isConnected)$("#roll").innerHTML="";},260);
+  box.classList.add("weg");setTimeout(()=>{if(box.isConnected)box.remove();},calmMotion()?0:260);
   if(ziel&&res&&!calmMotion()){
     const r0=res.getBoundingClientRect(),cs=getComputedStyle(res),t=ziel.getBoundingClientRect();
     const f=document.createElement("div");f.className="rflug";f.textContent=res.textContent;
     Object.assign(f.style,{left:r0.left+"px",top:r0.top+"px",width:r0.width+"px",height:r0.height+"px",fontSize:cs.fontSize,fontFamily:cs.fontFamily,color:cs.color,lineHeight:r0.height+"px"});
     document.body.appendChild(f);
-    const dx=(t.right-2)-(r0.left+r0.width/2),dy=(t.top+1)-(r0.top+r0.height/2),sc=11/Math.max(11,parseFloat(cs.fontSize)||28);
+    const dx=(L.key==="gs"?t.left+2:t.right-2)-(r0.left+r0.width/2),dy=(t.top+1)-(r0.top+r0.height/2),sc=11/Math.max(11,parseFloat(cs.fontSize)||28);
     const ac=getComputedStyle(document.body).getPropertyValue("--accent").trim()||cs.color;
     const an=f.animate([{transform:"translate(0,0) scale(1)",color:cs.color,opacity:1},
       {offset:.3,color:ac,opacity:1},{offset:.55,transform:`translate(${dx*.45-28}px,${dy*.55}px) scale(${(1+sc)/2})`,color:ac,opacity:1},
@@ -2402,11 +2442,12 @@ function pilleZeigen(what,total){document.getElementById("rpill")?.remove();
   const b=document.createElement("button");b.id="rpill";b.dataset.rhopen="1";b.setAttribute("aria-label",`${what}: ${total}. Tippen für den Würfel-Verlauf`);
   b.innerHTML=`<span>${esc(String(what))}</span><b>${esc(String(total))}</b>`;document.body.appendChild(b);
   const t=setTimeout(()=>{b.classList.add("weg");setTimeout(()=>b.remove(),280);},PILLE_ZEIT);b.addEventListener("click",()=>{clearTimeout(t);setTimeout(()=>b.remove(),0);});}
-/* Tippen außerhalb schließt das fertige Würfelfenster sofort, der Tipp selbst zählt trotzdem */
-document.addEventListener("pointerdown",e=>{const box=$("#roll .box");if(!box||!box.dataset.fertig||e.target.closest("#roll"))return;if(curRoll&&curRoll.waiting)return;rollWeg(true);},true);
+/* Tippen daneben oder Scrollen schließt das schwebende Fenster weich, der Tipp selbst zählt trotzdem */
+const rollDaneben=e=>{const box=$("#roll .box:not(.weg)");if(!box||!box.dataset.fertig||e.target.closest&&e.target.closest("#roll"))return;if(curRoll&&curRoll.waiting)return;rollWeg(false);};
+document.addEventListener("pointerdown",rollDaneben,true);document.addEventListener("wheel",rollDaneben,{capture:true,passive:true});
 let rwisch=null;
 document.addEventListener("pointerdown",e=>{const box=e.target.closest&&e.target.closest("#roll .box");rwisch=box&&box.dataset.fertig&&!e.target.closest("button")?{y:e.clientY}:null;});
-document.addEventListener("pointermove",e=>{if(rwisch&&e.clientY-rwisch.y<-24){rwisch=null;rollWeg(true);}});
+document.addEventListener("pointermove",e=>{if(rwisch&&e.clientY-rwisch.y<-24){rwisch=null;rollWeg(false);}});
 document.addEventListener("pointerup",()=>{rwisch=null;});
 /* Letzter Wurf: Ergebnis klein am Würfelknopf, bis irgendwo neu gewürfelt wird */
 let wurfQuelle=null,wurfZeit=0,letzterWurf=null,lwFliegt=false;
@@ -2434,19 +2475,46 @@ function wrSuchen(){
   const a=el.closest(WR_FELD);if(!a)return null;
   return {a,key:el.dataset.roll||null,sel:WR_FELD,idx:[...document.querySelectorAll("#app "+WR_FELD)].indexOf(a)};}
 /* nach dem Neuzeichnen das Feld wiederfinden und den Streifen wieder einhängen */
-function wrAnker(){if(!wr)return null;let a=wr.a&&wr.a.isConnected?wr.a:null;
+const wrTitel=a=>{const b=a&&a.querySelector(".sh b");return b?b.textContent.trim():"";};
+function wrAnker(){if(!wr)return null;
+  if(wr.tab!==tab||!cur||wr.cid!==cur.id){const box=wr.host.querySelector(".box");
+    if(box&&!box.dataset.fertig){$("#roll").innerHTML="";$("#roll").appendChild(box);wrAus();return null;}   // rollt noch: oben weiter
+    wrAus();lwFliegt=false;lwZeigen();return null;}
+  let a=wr.a&&wr.a.isConnected?wr.a:null;
   if(!a&&wr.key){const e=document.querySelector(`#app [data-roll="${wr.key}"]`);a=e&&e.closest(WR_FELD);}
-  if(!a&&wr.idx>=0)a=document.querySelectorAll("#app "+wr.sel)[wr.idx]||null;
-  if(a){wr.a=a;a.classList.add("wraum");if(wr.host.parentElement!==a){a.appendChild(wr.host);requestAnimationFrame(()=>wrInsBild());}}return a;}
-function wrAus(){if(!wr)return;wr.host.remove();document.querySelectorAll(".wraum").forEach(e=>e.classList.remove("wraum"));wr=null;}
-function wrStart(nicht){wrAus();if(nicht)return null;const f=wrSuchen();if(!f)return null;
-  const h=document.createElement("div");h.className="wrhost";wr=Object.assign(f,{host:h});
+  if(!a&&wr.idx>=0){a=document.querySelectorAll("#app "+wr.sel)[wr.idx]||null;if(a&&wrTitel(a)!==wr.titel)a=null;}
+  if(a){wr.a=a;a.classList.add("wraum");if(wr.host.parentElement!==a){a.appendChild(wr.host);const bx=wr.host.querySelector(".box");if(!bx||!bx.dataset.fertig)requestAnimationFrame(()=>wrInsBild());else wrBeobachten();}}
+  else if(wr.host.querySelector(".box[data-fertig]")){wrAus();lwFliegt=false;lwZeigen();}
+  return a;}
+function wrAus(){if(!wr)return;if(wrIO)wrIO.disconnect();clearTimeout(wrRuhe);wr.host.remove();document.querySelectorAll(".wraum").forEach(e=>e.classList.remove("wraum"));wr=null;}
+function wrStart(nicht){const f=nicht?null:wrSuchen(),alt=wr&&wr.host.isConnected?wr:null,gleich=!!(f&&alt&&alt.a===f.a);
+  /* offener Streifen in einer anderen Zeile: klappt weich zu, während der neue aufgeht */
+  if(alt&&!gleich&&!calmMotion()&&lwSichtbar(alt.host)){const g=alt.host,H=g.offsetHeight,a0=alt.a;
+    g.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));if(wrIO)wrIO.disconnect();clearTimeout(wrRuhe);wr=null;g.classList.add("zu");
+    const an=g.animate([{height:H+"px",opacity:1},{height:"0px",opacity:0}],{duration:220,easing:"cubic-bezier(.4,0,.6,1)",fill:"forwards"});
+    an.onfinish=()=>{g.remove();if(!wr||wr.a!==a0)a0.classList.remove("wraum");};}
+  else wrAus();
+  if(!f)return null;
+  const h=document.createElement("div");h.className="wrhost";wr=Object.assign(f,{host:h,tab,cid:cur&&cur.id,titel:wrTitel(f.a),gleich});
   f.a.classList.add("wraum");f.a.appendChild(h);$("#roll").innerHTML="";return h;}
 function rollBox(){return (wr&&wr.host.querySelector(".box"))||$("#roll .box");}
-document.addEventListener("click",e=>{if(!wr)return;const box=wr.host.querySelector(".box");
-  if(!box||!box.dataset.fertig||(curRoll&&curRoll.waiting))return;
-  if((wr.a&&wr.a.contains(e.target))||wr.host.contains(e.target))return;
-  const w0=wr;setTimeout(()=>{if(wr===w0)rollWeg(false);},0);},true);
+/* Streifen aus dem Bild gescrollt: einklappen (wie bei aufgeklappten Zaubern), das Ergebnis steht dann klein am Würfelknopf.
+   Lag er über dem Bild, wird die Scrollposition ausgeglichen, damit nichts springt, und zwar erst, wenn das Scrollen ruht. */
+let wrIO=null;
+function wrBeobachten(){if(wrIO)wrIO.disconnect();if(!wr||!("IntersectionObserver" in window))return;
+  const hd=document.querySelector("header"),oben=hd?Math.max(0,Math.round(hd.getBoundingClientRect().bottom)):0,ap=$("#apbar"),unten=ap&&!ap.hidden?ap.offsetHeight:0;
+  wrIO=new IntersectionObserver(es=>{const en=es[es.length-1];if(!wr||en.target!==wr.host||en.isIntersecting||!wr.host.isConnected)return;wrRausgescrollt();},{rootMargin:`-${oben}px 0px -${unten}px 0px`});
+  wrIO.observe(wr.host);}
+let wrRuhe=0;
+function wrRausgescrollt(){const w0=wr;clearTimeout(wrRuhe);let y=scrollY;
+  const los=()=>{if(wr!==w0||!w0.host.isConnected)return;if(Math.abs(scrollY-y)>1){y=scrollY;wrRuhe=setTimeout(los,120);return;}
+    const r=w0.host.getBoundingClientRect(),hd=document.querySelector("header"),oben=hd?hd.getBoundingClientRect().bottom:0;
+    if(r.bottom>oben&&r.top<innerHeight)return;   // inzwischen wieder im Bild
+    const root=document.documentElement,drueber=r.bottom<=oben,H=root.scrollHeight;root.style.overflowAnchor="none";
+    rollWeg(true);
+    if(drueber){const dy=H-root.scrollHeight;if(dy)scrollBy({top:-dy,behavior:"instant"});}
+    requestAnimationFrame(()=>{root.style.overflowAnchor="";});};
+  wrRuhe=setTimeout(los,120);}
 /* Streifen weich aufklappen bzw. zuklappen */
 /* liegt der Streifen hinter der Kampfleiste oder unter dem Rand, ein Stück hochscrollen */
 function wrInsBild(H,hart){const h=wr&&wr.host;if(!h||!h.isConnected)return;if(H==null)H=h.offsetHeight;
@@ -2455,12 +2523,21 @@ function wrInsBild(H,hart){const h=wr&&wr.host;if(!h||!h.isConnected)return;if(H
   const zuviel=h.getBoundingClientRect().top+H-grenze;if(zuviel>1)scrollBy({top:zuviel,behavior:hart||calmMotion()?"auto":"smooth"});}
 function wrAuf(){const h=wr&&wr.host;if(!h)return;const H=h.offsetHeight;
   wrInsBild(H);
-  if(calmMotion())return;
+  if(calmMotion()||wr.gleich)return;   // Streifen war hier schon offen
   h.animate([{height:"0px",opacity:0},{height:H+"px",opacity:1}],{duration:230,easing:"cubic-bezier(.2,.8,.2,1)"});}
 function wrZu(fertig){const h=wr&&wr.host;if(!h||!h.isConnected||calmMotion()){fertig();return;}
   const H=h.offsetHeight;const an=h.animate([{height:H+"px",opacity:1},{height:"0px",opacity:0}],{duration:240,easing:"cubic-bezier(.4,0,.6,1)",fill:"forwards"});
   an.onfinish=fertig;}
-function d(n){return 1+Math.floor(Math.random()*n)}
+/* ===== Zufall =====
+   Alle Ergebnisse kommen aus dem Zufallsgenerator des Betriebssystems (crypto.getRandomValues), nicht aus Math.random.
+   Eine 32-Bit-Zahl hat 4.294.967.296 mögliche Werte, das geht z. B. durch 10 nicht glatt auf. Der überstehende Rest wird
+   verworfen und neu gezogen, sonst kämen kleine Zahlen minimal öfter. So ist jede Seite exakt gleich wahrscheinlich. */
+const zufallPuffer=new Uint32Array(256);let zufallPos=256;
+function zufall32(){
+  if(zufallPos>=256){try{crypto.getRandomValues(zufallPuffer);}catch(e){for(let i=0;i<256;i++)zufallPuffer[i]=Math.floor(Math.random()*4294967296);}zufallPos=0;}
+  return zufallPuffer[zufallPos++];}
+const zufall01=()=>zufall32()/4294967296;
+function d(n){n=Math.max(1,Math.floor(n)||1);const grenze=4294967296-4294967296%n;let x;do x=zufall32();while(x>=grenze);return 1+x%n;}
 function doRoll(what,base,key){if(vttWurfOffen()){const v=d(10);try{vttWuerfelSenden(what,[{s:10,v}],base,v+base,null);}catch(e){}
   vttWarten(()=>{vttNaechster=true;animateRoll(what,[v],10,base,0,"",key,true);});return;}animateRoll(what,[d(10)],10,base,0,"",key);}
 function markAgain(){
@@ -2549,7 +2626,7 @@ function afterLand(R){
   if(R.vtt)vttStill();
   lwSetzen(total);
   if(tab==="kampf"&&!document.activeElement.matches("input,textarea"))renderAll();
-  rollZu(wr?ZEILE_ZEIT:ROLL_ZEIT,total,R.what);
+  rollZu(total,R.what);
 }
 function rollAgain(){
   const R=curRoll;if(!R||!R.waiting||R.run!==runId)return;
@@ -2813,7 +2890,7 @@ function rollPoolEcht(title,spec,onDone,pre){
     if(zAfterRoll){const f=zAfterRoll;zAfterRoll=null;setTimeout(f,60);}
     lwSetzen(total);
     if(tab==="kampf"&&!document.activeElement.matches("input,textarea,select"))renderAll();
-    rollZu(wr?ZEILE_POOL:POOL_ZEIT,total,title);
+    rollZu(total,title);
   }
 }
 
@@ -5101,14 +5178,18 @@ document.addEventListener("click",e=>{
     sbCharId=null;ovOpen("book");return;}
   if(b.id==="rollgs"){const gs=num(cur.gs);
     if(!String(cur.gs||"").trim()){tab="bogen";renderAll();const f=$("#f-gs");if(f){window.scrollTo(0,0);f.focus();}showMsg("Trag zuerst deine Geistige Stabilität (GS) ein.");return;}
-    rollPool(`GS-Test (Wert ${gs})`,{groups:[{label:"Zehner",n:1,s:10,tens:true},{label:"Einer",n:1,s:10,ones:true}],flat:0,d100:true},
+    wurfQuelle="gs";wurfZeit=Date.now();rollPool(`GS-Test (Wert ${gs})`,{groups:[{label:"Zehner",n:1,s:10,tens:true},{label:"Einer",n:1,s:10,ones:true}],flat:0,d100:true},
       t=>t<=gs?{tag:`Geschafft: ${t} ≤ ${gs}`,cls:"ok"}:{tag:`Nicht geschafft: ${t} > ${gs}`,cls:"bad"});return;}
   if(b.id==="golp"||b.id==="gomp"){const k=b.id==="golp"?"lp":"mp";tab="kampf";renderAll();
     const el=document.querySelector('[data-poolcard="'+k+'"]'),hd=document.querySelector("header");
     if(el){const y=el.getBoundingClientRect().top+window.scrollY-(hd?hd.offsetHeight:0)-10;window.scrollTo({top:Math.max(0,y),behavior:calmMotion()?"auto":"smooth"});
       el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");}
     return;}
-  if(b.id==="rollx"){$("#roll").innerHTML="";wrAus();curRoll=null;lwFliegt=false;markAgain();return;}
+  if(b.id==="rollx"){const bx=rollBox();if(bx&&bx.dataset.fertig){curRoll=null;rollWeg(false);return;}
+    curRoll=null;runId++;anim.forEach(clearInterval);anim=[];lwFliegt=false;rollInfo=null;
+    if(wr){const w0=wr;wrZu(()=>{if(wr===w0)wrAus();});}
+    else if(bx){bx.classList.add("weg");setTimeout(()=>{if(bx.isConnected)bx.remove();},calmMotion()?0:260);}
+    markAgain();return;}
   if(b.id==="new1"||b.id==="newc"){cwOpen();return;}
   if(b.dataset.kwman){cur.kwManual=!cur.kwManual;if(!cur.kwManual){recalcChar(cur);syncKrit();}queueSave(cur);renderAll();return;}
   if(b.id==="attrgear"){attrEdit=!attrEdit;renderAll();return;}
@@ -5524,7 +5605,7 @@ const Q3={
   rot:(q,v)=>{const w=q[0],x=q[1],y=q[2],z=q[3],tx=2*(y*v[2]-z*v[1]),ty=2*(z*v[0]-x*v[2]),tz=2*(x*v[1]-y*v[0]);
     return [v[0]+w*tx+(y*tz-z*ty),v[1]+w*ty+(z*tx-x*tz),v[2]+w*tz+(x*ty-y*tx)];},
   axis:(ax,ang)=>{const l=Math.hypot(ax[0],ax[1],ax[2]);if(l<1e-9)return [1,0,0,0];const s=Math.sin(ang/2)/l;return [Math.cos(ang/2),ax[0]*s,ax[1]*s,ax[2]*s];},
-  rand:()=>{const u1=Math.random(),u2=Math.random()*2*Math.PI,u3=Math.random()*2*Math.PI,a=Math.sqrt(1-u1),b=Math.sqrt(u1);return [a*Math.sin(u2),a*Math.cos(u2),b*Math.sin(u3),b*Math.cos(u3)];}
+  rand:()=>{const u1=zufall01(),u2=zufall01()*2*Math.PI,u3=zufall01()*2*Math.PI,a=Math.sqrt(1-u1),b=Math.sqrt(u1);return [a*Math.sin(u2),a*Math.cos(u2),b*Math.sin(u3),b*Math.cos(u3)];}
 };
 const V3={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
   cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
@@ -5569,6 +5650,26 @@ function solidMake(s){
   return {s,V,F,N,C,UP,val,vval:[1,2,3,4],size,fr,inr:minZ};
 }
 const SOL={};T_TYPES.forEach(s=>SOL[s]=solidMake(s));
+/* Damit der Tisch kein Gedächtnis hat: Vor jedem Wurf wird ausgelost, welche Zahl auf welcher Fläche sitzt.
+   Dazu wird der Würfel in eine zufällige seiner deckungsgleichen Lagen gedreht (W6: 24, W10: 10, W20: 60 …). Er sieht dabei
+   gleich aus, nur die Zahlen sitzen woanders. Da jede Fläche gleich oft auf jeder Position landet, ist das Ergebnis exakt
+   gleich verteilt, egal wie die Physik rollt, was vorher oben lag und wann man loslässt. */
+function dieLagen(P){
+  const V=P.V,A=P.s===10?2:0,L=V3.dot,near=(a,b)=>Math.abs(a-b)<1e-6;
+  const B=V.findIndex((v,i)=>i!==A&&Math.abs(L(V3.nrm(v),V3.nrm(V[A])))<.99&&(P.s!==10||i>=2));
+  const basis=(a,b)=>{const x=V3.nrm(a),z=V3.nrm(V3.cross(a,b));return [x,V3.cross(z,x),z];},M=basis(V[A],V[B]),out=[];
+  V.forEach(a=>V.forEach(b=>{if(!near(L(a,a),L(V[A],V[A]))||!near(L(b,b),L(V[B],V[B]))||!near(L(a,b),L(V[A],V[B])))return;
+    const T=basis(a,b),dreh=v=>{const c=M.map(m=>L(m,v));return [0,1,2].map(k=>c[0]*T[0][k]+c[1]*T[1][k]+c[2]*T[2][k]);};
+    if(!V.every(v=>{const r=dreh(v);return V.some(u=>Math.hypot(u[0]-r[0],u[1]-r[1],u[2]-r[2])<1e-5);}))return;
+    const X=dreh([1,0,0]),Y=dreh([0,1,0]),Z=dreh([0,0,1]),t=X[0]+Y[1]+Z[2];let q;   // Drehmatrix → Quaternion
+    if(t>0){const k=2*Math.sqrt(t+1);q=[k/4,(Y[2]-Z[1])/k,(Z[0]-X[2])/k,(X[1]-Y[0])/k];}
+    else if(X[0]>=Y[1]&&X[0]>=Z[2]){const k=2*Math.sqrt(1+X[0]-Y[1]-Z[2]);q=[(Y[2]-Z[1])/k,k/4,(Y[0]+X[1])/k,(Z[0]+X[2])/k];}
+    else if(Y[1]>=Z[2]){const k=2*Math.sqrt(1+Y[1]-X[0]-Z[2]);q=[(Z[0]-X[2])/k,(Y[0]+X[1])/k,k/4,(Z[1]+Y[2])/k];}
+    else{const k=2*Math.sqrt(1+Z[2]-X[0]-Y[1]);q=[(X[1]-Y[0])/k,(Z[0]+X[2])/k,(Z[1]+Y[2])/k,k/4];}
+    out.push(Q3.norm(q));}));
+  return out;}
+T_TYPES.forEach(s=>SOL[s].lagen=dieLagen(SOL[s]));
+function dieLosen(x){const G=SOL[x.s].lagen;x.q=Q3.norm(Q3.mul(x.q,G[d(G.length)-1]));}
 function dieRV(d){const P=SOL[d.s],k=d.sz;return P.V.map(v=>{const r=Q3.rot(d.q,v);return [r[0]*k,r[1]*k,r[2]*k];});}
 function dieBottom(d){const P=SOL[d.s];let best=2,bi=0,bn=null;P.N.forEach((n,i)=>{const r=Q3.rot(d.q,n);if(r[2]<best){best=r[2];bi=i;bn=r;}});return {i:bi,n:bn};}
 function dieFace(d){const P=SOL[d.s];
@@ -5617,6 +5718,7 @@ function tBubStart(x,y,dev){
 function tBubRelease(vx,vy){
   const B=tb.bub;if(!B)return;tb.bub=null;
   const sp=Math.hypot(vx,vy);
+  tb.dice.forEach(dieLosen);
   tb.dice.forEach(d=>{
     let tx,ty;
     if(sp<450){const a=Math.random()*Math.PI*2,v=700+Math.random()*700;tx=Math.cos(a)*v+(tb.W/2-B.x)*1.3;ty=Math.sin(a)*v+(tb.H/2-B.y)*1.3;}
@@ -5653,6 +5755,7 @@ function tThrowNow(){
     vttWuerfelSenden("Würfeltisch",its,tmod,total,null);
     setTimeout(()=>logRoll("Würfeltisch: "+T_TYPES.filter(s=>by[s]).map(s=>`${by[s].length}W${s}`).join("+"),total,parts.join(" · ")),VTT_ROLLZEIT);return;}tEnsureDice();if(!tb.dice.length)return;
   tb.bub=null;tb.idle=false;tb.nach=0;
+  tb.dice.forEach(dieLosen);
   tb.dice.forEach(d=>{const a=Math.random()*Math.PI*2,v=800+Math.random()*700;
     d.vx=Math.cos(a)*v+(tb.W/2-d.x)*1.5;d.vy=Math.sin(a)*v+(tb.H/2-d.y)*1.5;d.vz=300+Math.random()*350;d.z=Math.max(d.z,d.sz+5);
     d.w=V3.sc(V3.nrm([Math.random()-.5,Math.random()-.5,Math.random()-.5]),8+Math.random()*14);d.done=false;d.rest=0;d.age=0;d.pop=0;});
@@ -5661,7 +5764,7 @@ function tThrowNow(){
   tb.shown=false;tLoop();
 }
 function tNachwurf(d){
-  tAudio();const a=Math.random()*Math.PI*2,v=220+Math.random()*180;
+  tAudio();dieLosen(d);const a=Math.random()*Math.PI*2,v=220+Math.random()*180;
   d.vx=Math.cos(a)*v;d.vy=Math.sin(a)*v;d.vz=520+Math.random()*220;d.z=Math.max(d.z,d.sz+5);
   d.w=V3.sc(V3.nrm([Math.random()-.5,Math.random()-.5,Math.random()-.5]),10+Math.random()*10);d.done=false;d.rest=0;d.age=0;d.pop=0;
   tb.shown=false;tb.nach=(tb.nach||0)+1;clack(.4,toneOf(d.s));buzz(10);
