@@ -293,11 +293,22 @@ nav button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--acc
 @keyframes tick{0%{transform:translateY(-22%)}60%{transform:translateY(5%)}100%{transform:none}}
 #rres.tick,.tsum.tick{animation:tick .11s ease-out;color:var(--accent);opacity:1}
 @keyframes steht{0%{transform:scale(.85)}35%{transform:scale(1.42)}70%{transform:scale(.96)}100%{transform:none}}
-#rres.steht,.tsum.steht{animation:steht .42s cubic-bezier(.2,.8,.3,1)}
+#rres.steht,.tsum.steht{animation:steht .38s cubic-bezier(.2,.8,.3,1)}
+#rres.ruhig{animation:ein .15s ease-out}
+#rres.offen{color:var(--muted);opacity:1}#rres.offen.drin{color:var(--ok);opacity:1}
+@keyframes jubel{0%{transform:scale(.7)}30%{transform:scale(1.75)}55%{transform:scale(1.5)}100%{transform:none}}
+@keyframes jubelring{from{transform:translate(-50%,-50%) scale(.3);opacity:.9}to{transform:translate(-50%,-50%) scale(2.6);opacity:0}}
+#rres.jubel,.tsum.jubel{position:relative;color:var(--ok);animation:jubel .75s cubic-bezier(.2,.8,.3,1)}
+#rres.jubel::after,.tsum.jubel::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;border-radius:50%;border:4px solid currentColor;pointer-events:none;opacity:0;animation:jubelring .8s ease-out}
+/* schwebendes Fenster hat vertauschte Farben */
+#roll #rres.tick{color:var(--bg)}#roll #rres.offen{color:color-mix(in srgb,var(--bg) 78%,transparent)}#roll #rres:is(.offen.drin,.jubel){color:color-mix(in srgb,var(--ok) 45%,var(--bg))}
+.tag.frage{animation:frage .7s ease-in-out infinite alternate}@keyframes frage{from{opacity:.6}to{opacity:1}}
+@keyframes kipp{0%{transform:rotate(calc(var(--kr)*-1)) translateY(-3px) scale(1.16)}45%{transform:rotate(var(--kr)) scale(1.16)}100%{transform:rotate(calc(var(--kr)*.35)) scale(1.16)}}
+.dz.kipp svg,.dz.kipp span{animation:kipp var(--kd) cubic-bezier(.3,.7,.3,1) both}
 .dz svg,.dz span{transition:transform .14s ease-out,opacity .14s}
 .dz.zaehlt svg{transform:scale(1.16)}.dz.zaehlt span{transform:scale(1.2)}.dz.zaehlt svg .f{stroke-width:4;fill:color-mix(in srgb,var(--accent) 22%,var(--bg))}
 .dz.gezaehlt svg,.dz.gezaehlt span{opacity:.5}
-@media (prefers-reduced-motion:reduce){#rres.steht,.tsum.steht,.ein{animation:none}}
+@media (prefers-reduced-motion:reduce){#rres:is(.steht,.jubel,.ruhig),.tsum:is(.steht,.jubel),.ein,.tag.frage{animation:none}#rres.jubel::after,.tsum.jubel::after{animation:none}}
 @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.15)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){#roll .res.pop{animation:none}}
 .die.again,.btn.again{background:var(--ok);border-color:var(--ok);color:var(--card);animation:glow 1.1s ease-in-out infinite}
@@ -1971,6 +1982,8 @@ function wuerfelInfo(){return `<details class="wginfo"${wuerfelInfoAuf?" open":"
   <p>Aus dem Zufallsgenerator deines Geräts. Es ist derselbe, der auch Schlüssel für verschlüsselte Verbindungen erzeugt. Niemand kann ihn vorhersagen, auch die App nicht.</p>
   <b>Wie daraus eine Augenzahl wird</b>
   <p>Das Gerät liefert eine Zahl aus 4.294.967.296 möglichen. Für einen W10 lässt sich das nicht glatt durch 10 teilen, es bleiben 6 Werte übrig. Kommt einer davon, wird er weggeworfen und neu gezogen. So hat jede Seite exakt gleich viele Treffer.</p>
+  <b>Warum der letzte Würfel manchmal länger rollt</b>
+  <p>Nur für die Spannung. Er rollt länger, wenn er noch über etwas entscheidet, zum Beispiel Kopf oder Körper. Das Ergebnis steht schon fest, sobald du tippst. Die Zahlen, die dabei durchlaufen, sind ausgewürfelt und verraten nichts.</p>
   <b>Und der 3D-Würfeltisch?</b>
   <p>Dort rollen die Würfel wirklich, die oben liegende Fläche zählt. Vor jedem Wurf wird ausgelost, welche Zahl auf welcher Fläche sitzt. Darum ist es egal, was vorher oben lag, wie du schüttelst und wann du loslässt.</p>
   <b>Warum trotzdem mehrere 10er hintereinander kommen</b>
@@ -2580,35 +2593,27 @@ function shape(sides){
   if(sides===20)return '<path class="f" d="M25 3 45 14V36L25 47 5 36V14Z"/><path class="e" d="M25 3 14 31H36ZM5 14 14 31 25 47 36 31 45 14"/>';
   return '<path class="f" d="M25 3 45 14V36L25 47 5 36V14Z"/>';
 }
-/* Spannung wie am Glücksrad: Liegen die Würfel, zählt die App sie der Reihe nach auf, die Summe wächst mit. Beim letzten Würfel
-   klackert die Zahl Schritt für Schritt hoch, immer langsamer, bis sie stehen bleibt. Ein einzelner Würfel zeigt sofort.
-   Tippt man vorher irgendwohin, kommt das Ergebnis sofort (nichts geht verloren).
-   werte: [{v, an(), aus()}] in Zählreihenfolge, start: schon feststehende Summe, zahl: Anzeige-Element */
+/* Spannung: Solange etwas offen ist, schaut man hin. Darum stoppen die Würfel nacheinander und die Summe wächst mit, der größte
+   Würfel kommt zuletzt. Entscheidet er noch über etwas (Kopf, Körper, Krit, GS …), kippelt er vor dem Liegenbleiben immer langsamer
+   von Zahl zu Zahl, am längsten bei 50:50. Ist schon alles klar, geht es schnell. Große Treffer werden gefeiert, Fehlwürfe bleiben kurz.
+   Nur Anzeige: Das Ergebnis steht beim Tippen schon fest, die Zwischenzahlen sind ausgewürfelt und deuten nichts an.
+   Tippt man irgendwohin, liegt alles sofort (nichts geht verloren). */
 let atem=null;
 function atemJetzt(){const a=atem;if(!a)return;atem=null;clearTimeout(a.t);a.f();}
 window.addEventListener("click",atemJetzt,true);
-function neuAnim(e,k){if(!e)return;e.classList.remove("pop","tick","steht","ein");void e.offsetWidth;e.classList.add(k);}
-function spannung(zahl,werte,start,tick,fertig){
-  atemJetzt();
-  const ende=()=>{werte.forEach(w=>w.aus&&w.aus());fertig();};
-  if(!zahl||calmMotion()||!werte.length){ende();return;}
-  const n=werte.length,letzter=werte[n-1],takte=[];let summe=start;
-  const zeig=x=>{zahl.textContent=x;zahl.classList.remove("wait");neuAnim(zahl,"tick");};
-  /* erst die vorderen Würfel, zügig */
-  const g=Math.min(200,650/Math.max(1,n-1));
-  werte.slice(0,-1).forEach((w,k)=>{summe+=w.v;const x=summe;takte.push([k?g:0,()=>{werte.forEach((o,m)=>{if(m<k&&o.weg)o.weg();});w.an&&w.an();zeig(x);tick(k/n);}]);});
-  /* dann der letzte: Schritt für Schritt, jeder Schritt braucht länger */
-  const z=Math.abs(letzter.v),dir=letzter.v<0?-1:1,s0=summe;let dauer=[...Array(z).keys()].map(k=>38+140*Math.pow((k+1)/z,2.4));
-  const ges=dauer.reduce((a,b)=>a+b,0);if(ges>900)dauer=dauer.map(x=>x*900/ges);
-  takte.push([n>1?g:0,()=>{werte.forEach(o=>{if(o!==letzter&&o.weg)o.weg();});letzter.an&&letzter.an();}]);
-  for(let k=1;k<z;k++)takte.push([dauer[k-1],()=>{zeig(s0+dir*k);tick(.4+.6*k/z);}]);
-  let i=0;const lauf={f:ende,t:0};atem=lauf;
-  const weiter=()=>{if(atem!==lauf)return;if(i>=takte.length){lauf.t=setTimeout(atemJetzt,z?dauer[z-1]+60:120);return;}
-    const [w,f]=takte[i++];lauf.t=setTimeout(()=>{if(atem!==lauf)return;f();weiter();},w);};
-  weiter();}
-/* Würfel im Streifen: der gezählte leuchtet, schon gezählte treten zurück */
-const zaehlEl=(el,v)=>({v,an:()=>el.classList.add("zaehlt"),weg:()=>{el.classList.remove("zaehlt");el.classList.add("gezaehlt");},aus:()=>el.classList.remove("zaehlt","gezaehlt")});
-function wurfSteht(zahl,...rest){neuAnim(zahl,"steht");rest.forEach(e=>e&&neuAnim(e,"ein"));}
+function neuAnim(e,k){if(!e)return;e.classList.remove("pop","tick","steht","jubel","ruhig","ein");void e.offsetWidth;e.classList.add(k);}
+/* n Kipper in dauer ms, jeder länger als der davor; der letzte Halt ist der längste */
+function kippeln(el,seiten,n,dauer,zeig,fertig){
+  const sp=el.querySelector("span"),r=1.28,g=[...Array(n).keys()].map(k=>Math.pow(r,k)),sum0=g.reduce((a,b)=>a+b,0);let k=0,alt=0;
+  el.classList.add("zaehlt");
+  const los=()=>{if(k>=n){fertig();return;}
+    let v;do v=d(seiten);while(v===alt&&seiten>1);alt=v;const ms=dauer*g[k]/sum0;zeig(v,sp);
+    el.style.setProperty("--kd",Math.min(420,Math.round(ms*.9))+"ms");el.style.setProperty("--kr",(k%2?1:-1)*(10+k)+"deg");
+    el.classList.remove("kipp");void el.offsetWidth;el.classList.add("kipp");buzz(4);k++;if(atem)atem.t=setTimeout(los,ms);};
+  los();}
+const ruheWuerfel=()=>document.querySelectorAll("#track .dz").forEach(e=>e.classList.remove("zaehlt","gezaehlt","kipp"));
+function wurfSteht(zahl,art,...rest){if(zahl)zahl.classList.remove("offen","drin");neuAnim(zahl,art||"steht");rest.forEach(e=>e&&neuAnim(e,"ein"));
+  buzz(art==="jubel"?[30,50,70]:art==="ruhig"?6:14);}
 let anim=[],runId=0,curRoll=null;
 const calmMotion=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 function animateRoll(what,dice,sides,base,mod,tag,key,instant){
@@ -2640,25 +2645,30 @@ function rollIn(R,v,instant){
     if(v===R.sides)el.classList.add("max");
     if(v===1&&R.sides===10&&settings.patzer&&R.dice.length===1)el.classList.add("min");
     afterLand(R);};
+  /* Nachwurf nach einer 10: kommt noch eine? Je länger die Serie, desto länger die Spannung */
+  const nachlauf=()=>{if(R.dice.length<2||!settings.explode||R.sides!==10){land();return;}
+    const vor=sum(R.dice)-v+R.base+R.mod,z=$("#rres"),tg=$("#rtag");if(tg){tg.textContent="Nochmal 10?";tg.hidden=false;}
+    [...track.children].forEach(e=>{if(e!==el)e.classList.add("gezaehlt");});
+    atem={f:()=>{if(R.run===runId)land();},t:0};
+    kippeln(el,10,8,Math.min(1500,800+150*R.dice.length),(x,s)=>{if(R.run!==runId)return;s.textContent=x;if(z){z.textContent=vor+x;z.classList.remove("wait");z.classList.add("offen");z.classList.toggle("drin",x===10);}},atemJetzt);};
   if(calmMotion()||instant){el.style.transform=`translateX(${tx}px)`;land();return;}
   const t=setInterval(()=>{sp.textContent=d(R.sides)},60);anim.push(t);
-  const start=performance.now(),T=1250,split=0.42,k=360/(Math.PI*S),x0=-S;
+  const start=performance.now(),T=1000,split=0.42,k=360/(Math.PI*S),x0=-S;
   function frame(now){
     if(R.run!==runId){clearInterval(t);return;}
     const p=Math.min(1,(now-start)/T);let x,y=0;
     if(p<split){const q=p/split;x=x0+(maxX-x0)*(q*(0.55+0.45*q));}
     else{const q=(p-split)/(1-split),e=1-Math.pow(1-q,3);x=maxX+(tx-maxX)*e;y=-Math.sin(Math.min(1,q*3.2)*Math.PI)*7*(1-q);}
     el.style.transform=`translate(${x}px,${y}px) rotate(${(x-tx)*k}deg)`;
-    if(p<1)requestAnimationFrame(frame);else{clearInterval(t);land();}
+    if(p<1)requestAnimationFrame(frame);else{clearInterval(t);nachlauf();}
   }
   requestAnimationFrame(frame);
 }
 let vttNaechster=false;   // nächster Fertigkeitswurf rollt offen im VTT
 function afterLand(R){
   if(R.run!==runId)return;
-  const el=$("#track")&&$("#track").lastElementChild,v=R.dice[R.dice.length-1];
-  if(R.vtt||R.dice.length<2||!el)zeigeWurf(R);   // ein Würfel (oder im VTT schon gesehen): sofort
-  else spannung($("#rres"),[zaehlEl(el,v)],sum(R.dice)-v+R.base+R.mod,()=>buzz(5),()=>{if(R.run===runId)buzz(16);zeigeWurf(R);});}
+  atem=null;ruheWuerfel();zeigeWurf(R);}
+const v1Patzer=R=>R.sides===10&&settings.patzer&&R.dice.length===1&&R.dice[0]===1;
 function zeigeWurf(R){
   if(R.run!==runId)return;
   const total=sum(R.dice)+R.base+R.mod;
@@ -2677,7 +2687,7 @@ function zeigeWurf(R){
   if(R.sides===10&&settings.patzer&&R.dice.length===1&&R.dice[0]===1)tag="1 gewürfelt: Patzer?";
   if(canAgain)tag="10! Tipp nochmal auf den grünen Würfel";
   const tg=$("#rtag");tg.textContent=tag;tg.hidden=!tag;
-  wurfSteht(r,c,tg);
+  wurfSteht(r,canAgain?"jubel":v1Patzer(R)?"ruhig":"steht",c,tg);
   clearTimeout(rollTimer);
   markAgain();
   if(canAgain)return; // wait for the player to tap "Nochmal würfeln"
@@ -2692,7 +2702,7 @@ function rollAgain(){
   R.waiting=false;markAgain();
   const tr=$("#track");if(tr)tr.classList.remove("waiting");
   const tg=$("#rtag");if(tg)tg.hidden=true;
-  $("#rres").classList.add("wait");
+  $("#rres").classList.add("wait");$("#rres").classList.remove("jubel");
   if(R.vtt){const v=d(10);try{vttWuerfelSenden(R.what+" (nochmal)",[{s:10,v}],0,sum(R.dice)+v+R.base+R.mod,null);}catch(e){}
     $("#rres").textContent="…";setTimeout(()=>rollIn(R,v,true),VTT_ROLLZEIT);return;}
   rollIn(R,d(10));
@@ -2866,6 +2876,8 @@ function unequip(i){if(cur.kampf.main===i)cur.kampf.main=null;if(cur.kampf.off==
 
 /* pool roll: all dice roll in together, bounce off the right edge and settle */
 /* VTT: jeder Wurf erscheint auch über der eigenen Figur im VTT (Krit mit Effekt) */
+/* spec.ziele: [{ab|bis, name, gross}] sagt der Anzeige, worum es beim Wurf geht */
+const ZIEL_TZ=[{ab:15,name:"Körper"},{ab:40,name:"Kopf",gross:1}];
 function rollPool(title,spec,onDone,pre){
   if(onDone&&onDone.vtt)return rollPoolEcht(title,spec,onDone,pre);
   if(!pre&&vttWurfOffen()){
@@ -2909,34 +2921,63 @@ function rollPoolEcht(title,spec,onDone,pre){
     const inRow=items.filter(x=>x.row===r),slots=[...Array(per).keys()].sort(()=>Math.random()-.5).slice(0,inRow.length).sort((a,b)=>a-b);
     inRow.sort(()=>Math.random()-.5).forEach((x,j)=>{x.tx=5+slots[j]*(S+G)+Math.random()*3;x.ty=r*(S+G);});
   }
-  let landed=0;
   const calm=calmMotion()||!!pv,maxX=W-S-3,kRot=360/(Math.PI*S);
+  atem=null;let jubelArt="steht";
   if(!items.length){finish();return;}
-  items.forEach((it,i)=>{
+  /* Summe, wenn nur die Würfel aus der Liste zählen; x/v: anderer Wert für einen Würfel (für die Zwischenstände) */
+  const gesamt=(liste,x,v)=>{const w=y=>y===x?v:y.v;let t=num(spec.flat),h=0,hz=0;
+    liste.forEach(y=>{if(spec.d100&&y.tens){h+=(w(y)%10)*10;hz++;}else if(spec.d100&&y.ones){h+=w(y)%10;hz++;}else t+=y.neg?-w(y):w(y);});return t+(hz===2&&!h?100:h);};
+  const trifft=(z,t)=>z.bis!=null?t<=z.bis:t>=z.ab,ziele=spec.ziele||[];
+  /* Reihenfolge: links nach rechts, der Würfel mit der größten Wirkung zuletzt (beim W100 die Zehner) */
+  const allein=items.length<2||!!spec.wx,wirkung=x=>spec.d100?(x.tens?1000:x.ones?1:x.s):x.s;
+  const reihe=items.slice().sort((a,b)=>a.row-b.row||a.tx-b.tx),letzter=reihe.reduce((a,b)=>wirkung(b)>=wirkung(a)?b:a);
+  if(!allein){reihe.splice(reihe.indexOf(letzter),1);reihe.push(letzter);}
+  const gelandet=[],R0=$("#rres"),TG=$("#rtag"),takt=Math.min(230,1000/Math.max(1,reihe.length-1));
+  const lege=it=>{if(it.liegt)return;it.liegt=true;clearInterval(it.t);it.sp.textContent=(it.neg?"−":"")+lab(it,it.v);
+    if(!it.neg&&!spec.d100&&it.v===it.s)it.el.classList.add("max");gelandet.push(it);};
+  const schluss=()=>{if(run!==runId)return;atem=null;reihe.forEach(it=>{it.el.style.transform=`translate(${it.tx}px,${it.ty}px)`;lege(it);});ruheWuerfel();finish();};
+  const land=it=>{if(it.liegt)return;
+    if(it===letzter&&!allein&&!calm){entscheidung();return;}
+    lege(it);if(gelandet.length===items.length){schluss();return;}
+    if(allein||calm)return;
+    if(!atem)atem={f:schluss,t:0};   // ab dem ersten liegenden Würfel kürzt ein Tipp ab
+    if(R0){R0.textContent=gesamt(gelandet);R0.classList.remove("wait");neuAnim(R0,"tick");}buzz(5);};
+  /* Der letzte Würfel: Worüber entscheidet er noch, und wie offen ist es? (4·p·(1−p): 1 bei 50:50, 0 wenn alles klar ist) */
+  function entscheidung(){
+    const seiten=[...Array(letzter.s).keys()].map(k=>gesamt(items,letzter,k+1));let best=null;
+    ziele.forEach(z=>{const p=seiten.filter(t=>trifft(z,t)).length/seiten.length,offen=4*p*(1-p);if(offen>0&&(!best||offen>best.offen))best={z,offen};});
+    const sieg=ziele.some(z=>z.gross&&trifft(z,total));
+    jubelArt=sieg||best&&trifft(best.z,total)?"jubel":best||ziele.length&&!ziele.some(z=>trifft(z,total))?"ruhig":"steht";
+    if(ziele.length&&!best){schluss();return;}   // schon entschieden: nicht hinhalten
+    items.forEach(x=>{if(x!==letzter)x.el.classList.add("gezaehlt");});clearInterval(letzter.t);
+    if(best&&TG){TG.textContent=best.z.name+"?";TG.className="tag frage";TG.hidden=false;}
+    if(!atem)atem={f:schluss,t:0};
+    kippeln(letzter.el,letzter.s,best?7+Math.round(4*best.offen):4,best?950+850*best.offen:480,(v,sp)=>{if(run!==runId)return;
+      sp.textContent=(letzter.neg?"−":"")+lab(letzter,v);const t=gesamt(items,letzter,v);
+      if(R0){R0.textContent=t;R0.classList.remove("wait","tick");R0.classList.add("offen");R0.classList.toggle("drin",!!best&&trifft(best.z,t));}},atemJetzt);}
+  reihe.forEach((it,i)=>{
     const el=document.createElement("div");el.className="dz sm"+(it.neg?" neg":"");
     el.innerHTML=`<svg viewBox="0 0 50 50">${shape(it.s)}</svg><span>?</span>`;
     el.style.transform=`translate(-60px,${it.ty}px)`;it.el=el;
     track.appendChild(el);
-    const sp=el.querySelector("span");
-    const land=()=>{sp.textContent=(it.neg?"−":"")+lab(it,it.v);if(!it.neg&&!spec.d100&&it.v===it.s)el.classList.add("max");if(++landed===items.length){if(pv||spec.wx||items.length<2)finish();
-      else{const wert=x=>spec.d100&&x.tens?(x.v%10)*10:spec.d100&&x.ones?x.v%10:x.neg?-x.v:x.v;   // von links nach rechts, W100: erst Zehner, dann Einer
-        const reihe=items.slice().sort((a,b)=>spec.d100?(b.tens?2:b.ones?1:0)-(a.tens?2:a.ones?1:0):a.row-b.row||a.tx-b.tx);
-        spannung($("#rres"),reihe.map(x=>zaehlEl(x.el,wert(x))),num(spec.flat),()=>buzz(5),()=>{if(run===runId)buzz(16);finish();});}}};
-    if(calm){el.style.transform=`translate(${it.tx}px,${it.ty}px)`;land();return;}
-    const t=setInterval(()=>{sp.textContent=lab(it,d(it.s))},60);anim.push(t);
+    const sp=it.sp=el.querySelector("span");
+    if(calm)return;
+    it.t=setInterval(()=>{sp.textContent=lab(it,d(it.s))},60);anim.push(it.t);
     setTimeout(()=>{
-      const start=performance.now(),T=1050,split=.42,x0=-S;
+      const start=performance.now(),T=850+i*(takt-30),split=.42,x0=-S;
       function frame(now){
-        if(run!==runId){clearInterval(t);return;}
+        if(run!==runId){clearInterval(it.t);return;}
+        if(it.liegt)return;
         const p=Math.min(1,(now-start)/T);let x,y=0;
         if(p<split){const q=p/split;x=x0+(maxX-x0)*(q*(.55+.45*q));}
         else{const q=(p-split)/(1-split),e=1-Math.pow(1-q,3);x=maxX+(it.tx-maxX)*e;y=-Math.sin(Math.min(1,q*3.2)*Math.PI)*7*(1-q);}
         el.style.transform=`translate(${x}px,${it.ty+y}px) rotate(${(x-it.tx)*kRot}deg)`;
-        if(p<1)requestAnimationFrame(frame);else{clearInterval(t);land();}
+        if(p<1)requestAnimationFrame(frame);else land(it);
       }
       requestAnimationFrame(frame);
-    },i*90);
+    },i*30);
   });
+  if(calm)schluss();
   function finish(){
     if(run!==runId)return;
     const r=$("#rres")||document.createElement("div");r.classList.remove("wait");
@@ -2947,7 +2988,8 @@ function rollPoolEcht(title,spec,onDone,pre){
     const c=$("#rcalc");if(c){c.textContent=lines.join(" · ");c.hidden=false;}
     const res=onDone?onDone(total,groups):null;
     if(res&&res.tag&&$("#rtag")){const tg=$("#rtag");tg.textContent=res.tag;tg.className="tag"+(res.cls?" "+res.cls:"");tg.hidden=false;}
-    wurfSteht(spec.wx?null:r,c,$("#rtag"));
+    else if($("#rtag"))$("#rtag").hidden=true;
+    wurfSteht(spec.wx?null:r,jubelArt,c,$("#rtag"));
     logRoll(title,total,lines.join(" · "),res&&res.tag);
     if(zStepKey&&zArm){(zArm.res||(zArm.res={}))[zStepKey]={t:total,g:res&&res.tag||""};zStepKey=null;zDlgRender();}
     if(zAfterRoll){const f=zAfterRoll;zAfterRoll=null;setTimeout(f,60);}
@@ -3008,7 +3050,7 @@ function kampfDo(b){
       cur.kampf.att=num(cur.kampf.att)+1;
       if(spS){cur.kampf.spUses=spUses()+1;atk.spUsed=spS.id;atk.special=null;}else atk.spUsed=null;
       atk.phase="rolling";atk.hit=null;atk.zone="";atk.dmg=null;atk.krit=false;atk.kritRoll=null;renderAll();
-      const hs=hitGroups(w);if(spS){hs.flat=num(hs.flat)+spHit(spS);}
+      const hs=hitGroups(w);if(spS){hs.flat=num(hs.flat)+spHit(spS);}hs.ziele=ZIEL_TZ;
       rollPool(`${w.name||"Waffe"}: Treffen${spS?" ("+spS.n+")":""}`,hs,total=>{
         atk.hit=total;atk.zone="koerper";atk.phase="hit";setTimeout(()=>{if(atk.phase==="hit")kSchrittZeigen("kschaden");},900);
         return {tag:total>=40?"Reicht für Kopf (ab 40)":total>=15?"Reicht für Körper (ab 15)":"Unter 15"};
@@ -3028,7 +3070,7 @@ function kampfDo(b){
     case "krit":{
       if(!w||atk.dmg==null||atk.kritRoll!=null)return;
       const kv=kritVal(w);
-      rollPool(`Krit (Wert ${kv})`,{groups:[{label:"Zehner",n:1,s:10,tens:true},{label:"Einer",n:1,s:10,ones:true}],flat:0,d100:true},total=>{
+      rollPool(`Krit (Wert ${kv})`,{groups:[{label:"Zehner",n:1,s:10,tens:true},{label:"Einer",n:1,s:10,ones:true}],flat:0,d100:true,ziele:[{bis:kv,name:"Krit",gross:1}]},total=>{
         atk.kritRoll=total;atk.kritVal=kv;atk.krit=total<=kv;
         return {tag:atk.krit?`Krit! ${total} ≤ ${kv}: doppelter Schaden`:`Kein Krit: ${total} > ${kv}`};
       });return;}
@@ -3081,7 +3123,7 @@ function kampfDo(b){
     case "zgeist":{const e=zAkt().find(x=>x.k===b.dataset.k);if(!e||!e.geist)return;const G=e.geist;
       if(b.dataset.op==="atk"){if(G.n<=0)return;G.n--;queueSave(cur);renderAll();if(G.dmg)zbRollDice(`${e.n}: Geist greift an`,G.dmg,t=>({tag:`${t} Schaden · der Geist verschwindet`}));return;}
       if(b.dataset.op==="sac"){if(G.n<=0)return;G.n--;queueSave(cur);renderAll();showMsg("Ein Geist hat sich geopfert: Der Schaden halbiert sich, auch magischer. Gilt nur, wenn er über deiner Rüstung liegt.");return;}
-      if(b.dataset.op==="blk"){const g=G.n*10;rollPool(`${e.n}: Block (≤ ${g})`,{groups:[{label:"Zehner",n:1,s:10,tens:true},{label:"Einer",n:1,s:10,ones:true}],flat:0,d100:true},
+      if(b.dataset.op==="blk"){const g=G.n*10;rollPool(`${e.n}: Block (≤ ${g})`,{groups:[{label:"Zehner",n:1,s:10,tens:true},{label:"Einer",n:1,s:10,ones:true}],flat:0,d100:true,ziele:[{bis:g,name:"Geblockt"}]},
         t=>t<=g?{tag:`Geblockt! (${t} ≤ ${g})`,cls:"ok"}:{tag:`Nicht geblockt (${t} > ${g})`,cls:"bad"});return;}
       G.n=Math.max(0,Math.min(G.max,G.n+(+b.dataset.d||0)));queueSave(cur);return renderAll();}
     case "zcnt":{const e=zAkt().find(x=>x.k===b.dataset.k);if(!e||!e.cnt)return;e.cnt.n=Math.max(0,Math.min(e.cnt.max,e.cnt.n+(+b.dataset.d)));
@@ -3107,7 +3149,7 @@ function kampfDo(b){
       rollPool(`${A.name}: Blut entziehen`,{groups:[{label:`W${s}`,n,s}],flat:0},(t,G)=>{A.hlist=((G[0]||{}).vals||[]).slice();A.hv=t;A.hshot=0;A.haim=null;setTimeout(()=>{try{renderAll();}catch(e){}},0);return {tag:`${t} entzogenes Blut`};});return;}
     case "zhzx":{const A=zArm;if(!A||A.hv==null)return;A.hshot=Math.max(0,Math.min(A.hv,num(A.hshot)+(+b.dataset.d)));if(!A.hshot)A.haim=null;return renderAll();}
     case "zhzaim":{const A=zArm;if(!A||A.hv==null)return;const gs=cur.skills.find(s=>s.name==="Gezielte Sprüche");
-      rollPool(`${A.name}: Zielwurf Geschoss`,{groups:[{label:"Gezielte Sprüche",n:gs?Math.max(0,skillTotal(gs)):0,s:10},{label:(magAttr()==="Int"?"INT":"CHA"),n:attrDice(magAttr(),true),s:6}],flat:0},t=>{A.haim=t;setTimeout(()=>{try{renderAll();}catch(e){}},0);return {tag:"Kopf ab 40 · Körper ab 15"};});return;}
+      rollPool(`${A.name}: Zielwurf Geschoss`,{groups:[{label:"Gezielte Sprüche",n:gs?Math.max(0,skillTotal(gs)):0,s:10},{label:(magAttr()==="Int"?"INT":"CHA"),n:attrDice(magAttr(),true),s:6}],flat:0,ziele:ZIEL_TZ},t=>{A.haim=t;setTimeout(()=>{try{renderAll();}catch(e){}},0);return {tag:"Kopf ab 40 · Körper ab 15"};});return;}
     case "zstormd":{const A=zArm;if(!A||A.stormV!=null)return;const d=zStormD(A);if(!d.n)return;
       rollPool(`${A.name}: Schaden`,{groups:[{label:"W12",n:d.g,s:12},{label:"W6",n:d.g,s:6}],flat:0},(t,G)=>{const a12=(G.find(x=>x.s===12)||{vals:[]}).vals,a6=(G.find(x=>x.s===6)||{vals:[]}).vals;
         A.stormList=a12.map((v,i)=>({w12:v,w6:a6[i]||0}));A.stormV=a6.reduce((p,q)=>p+q,0);setTimeout(()=>{try{renderAll();}catch(e){}},0);
@@ -3745,7 +3787,7 @@ function zbAct(b){
     if(/^GS/i.test(p.a)){
       if(!String(cur.gs||"").trim()){showMsg("Trag zuerst deine Geistige Stabilität (GS) ein.");return true;}
       const gs=num(cur.gs)+gsTmp(),aw=zGsAttr(p),A=zArm&&zArm.id===sp.id?zArm:null;
-      rollPool(`${sp.name}: GS-Test`,{groups:[{label:"Zehner",n:1,s:10,tens:true},{label:"Einer",n:1,s:10,ones:true},...(aw?aw.groups:[])],flat:-bon,flatLabel:"Bonus",d100:true},
+      rollPool(`${sp.name}: GS-Test`,{groups:[{label:"Zehner",n:1,s:10,tens:true},{label:"Einer",n:1,s:10,ones:true},...(aw?aw.groups:[])],flat:-bon,flatLabel:"Bonus",d100:true,ziele:[{bis:gs,name:"Geschafft"}]},
         (t,G)=>{const d=((G.find(x=>x.tens).vals[0]%10)*10+G.find(x=>x.ones).vals[0]%10)||100,w=aw?G.filter(x=>!x.tens&&!x.ones).reduce((s,x)=>s+x.vals.reduce((u,v)=>u+(x.neg?v:-v),0),0):0;
           const ok=t<=gs,how=`W100 ${d}${aw?` − ${aw.lab} ${w}`:""}${bon?` − Bonus ${bon}`:""} = ${t} ${ok?"≤":">"} GS ${gs}`,txt=ok?p.ok:p.no;
           if(/GS|Entzieht dem Zaubernden|Zaubernde|verlierst|dich|Herz explodiert/i.test(txt||"")||calc.fx.some(f=>/^LP und Mana$/i.test(f.a||"")))snap("GS-Test");const fx=zProbeFx(txt,calc),hi=aw?G.filter(x=>!x.tens&&!x.ones&&x.neg).some(x=>x.vals.some(v=>v>=5)):false,mx=String(txt||"").match(/Schaden x(\d+)|\bx(\d+) Schaden/i),bd=zFlatDmg(calc);if(A)A.pres={ok,fx,boom:fx.boom,how,frz:zIs(z,"Gefrorenes Blut")&&ok?(hi?"Eingefroren: ein W6 zeigt 5 oder 6. Kompletter Stillstand für 3 Runden.":"Nur verlangsamt: kein W6 zeigt 5 oder 6. Bewegung kostet 2 AP, 3 Runden."):"",dm:(()=>{const mul=mx?+(mx[1]||mx[2]):1,ff=calc.fx.find(f=>/schaden/i.test((f.t||"")+(f.a||""))&&!/GS/.test(f.t||"")&&!f.dice),gb=ff&&!zNoDmgBon(ff)&&!(A&&A.free)?zDmgBon():{v:0},base=bd*mul;if(!bd||(mul<=1&&!gb.v))return "";return `${mul>1?`${bd} × ${mul} = ${base}`:base}${gb.v?` + ${gb.v} (${gb.txt}) = ${base+gb.v}`:""} Schaden`;})()};
@@ -3755,10 +3797,10 @@ function zbAct(b){
     if(/^Wahrnehmung/i.test(p.a||"")){const sk=(cur.skills||[]).find(x=>/^Wahrnehmung/i.test(x.name||""));groups.unshift({label:"Wahrnehmung",n:sk?Math.max(0,skillTotal(sk)):0,s:10});}
     const th=String(p.d||"").match(/^\d+(\s*\/\s*\d+)*$/)?String(p.d).split("/").map(x=>+x):null,T=zTiers(p);
     if(T&&zArm&&zArm.id===sp.id){const x=T[Math.max(0,Math.min(T.length-1,num(zArm.pq||1)-1))];
-      rollPool(`${sp.name}: ${key==="Cha"?"CHA":"INT"}-Test (${x.lab}, ab ${x.th})`,{groups,flat:bon,flatLabel:"Bonus"},t=>{
+      rollPool(`${sp.name}: ${key==="Cha"?"CHA":"INT"}-Test (${x.lab}, ab ${x.th})`,{groups,flat:bon,flatLabel:"Bonus",ziele:[{ab:x.th,name:"Geschafft"}]},t=>{
         if(t>=x.th){if(zArm)zArm.pen=false;return {tag:`Geschafft (${t} ≥ ${x.th}): ${x.lab}`,cls:"ok"};}
         if(zArm)zArm.pen=true;return {tag:`Nicht geschafft (${t} < ${x.th}): ${p.no||"Strafe"}`,cls:"bad"};});return true;}
-    rollPool(`${sp.name}: ${key==="Cha"?"CHA":"INT"}-Test`,{groups,flat:bon,flatLabel:"Bonus"},t=>{
+    rollPool(`${sp.name}: ${key==="Cha"?"CHA":"INT"}-Test`,{groups,flat:bon,flatLabel:"Bonus",ziele:(th||[]).map(x=>({ab:x,name:th.length>1?`Ab ${x}`:"Geschafft"}))},t=>{
       if(th){const hit=th.filter(x=>t>=x);if(th.length===1)return hit.length?{tag:`Geschafft (${t} ≥ ${th[0]})${p.ok?": "+p.ok:""}`,cls:"ok"}:{tag:`Nicht geschafft (${t} < ${th[0]})${p.no?": "+p.no:""}`,cls:"bad"};
         return hit.length?{tag:`${t}: Schwelle ${hit[hit.length-1]} erreicht (${p.ok})`,cls:"ok"}:{tag:`${t}: keine Schwelle erreicht. ${p.no||""}`,cls:"bad"};}
       if(/fluch/i.test(p.d||""))return {tag:`${t}${/verfluchen/i.test(p.ok||"")?` · Verfluchen: Stärke des Fluchs ${t}`:""} · Ob ein Fluch bricht, sagt die Spielleitung`};
@@ -4099,7 +4141,7 @@ function zExec(sp,cs,listName,z){
 }
 function zAim(sp,cost){
   const gs=cur.skills.find(s=>s.name==="Gezielte Sprüche");
-  rollPool(`${sp.name}: Zielwurf`,{groups:[{label:"Gezielte Sprüche",n:gs?Math.max(0,skillTotal(gs)):0,s:10},{label:(magAttr()==="Int"?"INT":"CHA"),n:attrDice(magAttr(),true),s:6}],flat:0},total=>{spell={total};return zIsBlood(sp)?null:{tag:"Kopf ab 40 · Körper ab 15"};});
+  rollPool(`${sp.name}: Zielwurf`,{groups:[{label:"Gezielte Sprüche",n:gs?Math.max(0,skillTotal(gs)):0,s:10},{label:(magAttr()==="Int"?"INT":"CHA"),n:attrDice(magAttr(),true),s:6}],flat:0,ziele:zIsBlood(sp)?[]:ZIEL_TZ},total=>{spell={total};return zIsBlood(sp)?null:{tag:"Kopf ab 40 · Körper ab 15"};});
 }
 function zAfford(sp,cs){const cost=sp.level+cs,ap=atkCost(2);
   if(num(cur.mp.cur)+tmpOf("mp")<cost&&!(zIsBlood(sp)&&num(cur.lp.cur)+tmpOf("lp")>=cost)){showMsg(`Nicht genug Mana für ${sp.name}: ${num(cur.mp.cur)} da, ${cost} nötig.`);return false;}
@@ -5260,7 +5302,7 @@ document.addEventListener("click",e=>{
     sbCharId=null;ovOpen("book");return;}
   if(b.id==="rollgs"){const gs=num(cur.gs);
     if(!String(cur.gs||"").trim()){tab="bogen";renderAll();const f=$("#f-gs");if(f){window.scrollTo(0,0);f.focus();}showMsg("Trag zuerst deine Geistige Stabilität (GS) ein.");return;}
-    wurfQuelle="gs";wurfZeit=Date.now();rollPool(`GS-Test (Wert ${gs})`,{groups:[{label:"Zehner",n:1,s:10,tens:true},{label:"Einer",n:1,s:10,ones:true}],flat:0,d100:true},
+    wurfQuelle="gs";wurfZeit=Date.now();rollPool(`GS-Test (Wert ${gs})`,{groups:[{label:"Zehner",n:1,s:10,tens:true},{label:"Einer",n:1,s:10,ones:true}],flat:0,d100:true,ziele:[{bis:gs,name:"Geschafft"}]},
       t=>t<=gs?{tag:`Geschafft: ${t} ≤ ${gs}`,cls:"ok"}:{tag:`Nicht geschafft: ${t} > ${gs}`,cls:"bad"});return;}
   if(b.id==="golp"||b.id==="gomp"){const k=b.id==="golp"?"lp":"mp";tab="kampf";renderAll();
     const el=document.querySelector('[data-poolcard="'+k+'"]'),hd=document.querySelector("header");
@@ -5786,7 +5828,7 @@ function tRowLay(){
 /* Passen die Würfel auf dem Feld zum nächsten Wurf? Sonst neu hinlegen */
 function tEnsureDice(){const set=throwSet();if(tb.dice.length!==set.length||tb.dice.some((d,i)=>d.s!==set[i]))tRowLay();}
 function bubR(n){const R=tb.R;return Math.min(Math.min(tb.W,tb.H)/2-4,R*1.5+Math.sqrt(n)*R*1.15);}
-function tBubStart(x,y,dev){atemJetzt();
+function tBubStart(x,y,dev){
   tEnsureDice();if(!tb.dice.length)return false;
   const r=bubR(tb.dice.length);
   tb.bub={x:Math.min(tb.W-r,Math.max(r,x)),y:Math.min(tb.H-r,Math.max(r,y)),r,vx:0,vy:0,tx:x,ty:y,ax:0,ay:0,kick:0,ph:0,dev:!!dev};
@@ -5821,7 +5863,7 @@ function vtt42Senden(wertung){if(!vttWurfOffen())return;const v=vttInfo();
   const zug={name:(cur&&cur.name)||"",kept:g42.kept.slice(),wurf:g42.phase==="choose"?tb.dice.map(d=>d.face):[],wahl:[...g42.sel],phase:g42.phase==="done"?"done":g42.phase==="choose"?"choose":"throw"};
   const los=()=>fetch(VTT_FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aktion:"spiel",sitzung:v.sitzung,zug,wertung:!!wertung})}).catch(()=>{});
   clearTimeout(vtt42T);if(wertung)los();else vtt42T=setTimeout(los,150);}
-function tThrowNow(){atemJetzt();
+function tThrowNow(){
   if(!tCanThrow())return;
   if(vttWurfOffen()&&tmode==="4218"){tEnsureDice();if(!tb.dice.length)return;
     const its=tb.dice.map(()=>({s:6,v:d(6)}));
@@ -5845,7 +5887,7 @@ function tThrowNow(){atemJetzt();
   $("#fhint").hidden=true;$("#tsum").textContent="…";$("#tsum").classList.remove("pop");$("#tdet").textContent="Rollt …";
   tb.shown=false;tLoop();
 }
-function tNachwurf(d){atemJetzt();tb.nachD=d;
+function tNachwurf(d){
   tAudio();dieLosen(d);const a=Math.random()*Math.PI*2,v=220+Math.random()*180;
   d.vx=Math.cos(a)*v;d.vy=Math.sin(a)*v;d.vz=520+Math.random()*220;d.z=Math.max(d.z,d.sz+5);
   d.w=V3.sc(V3.nrm([Math.random()-.5,Math.random()-.5,Math.random()-.5]),10+Math.random()*10);d.done=false;d.rest=0;d.age=0;d.pop=0;
@@ -5940,10 +5982,9 @@ function tTick(now){
   tb.dice.forEach(d=>{if(d.pop>0)d.pop=Math.max(0,d.pop-dt*2.5);});
   tDraw();
   const all=tb.dice.length&&tb.dice.every(d=>d.done);
-  if(!tb.bub&&all&&!tb.shown){tb.shown=true;if(tmode==="4218")g42Landed();else{$("#tdet").textContent="\u00a0";const nd=tb.nach&&tb.dice.includes(tb.nachD)?tb.nachD:null,
-      reihe=nd?[nd]:tb.dice.slice().sort((a,b)=>a.x-b.x),rest=nd?tb.dice.reduce((a,x)=>a+(x===nd?0:x.face),0):0;
-    if(tb.dice.length<2)tResult();
-    else spannung($("#tsum"),reihe.map(x=>({v:x.face,an:()=>{x.lit=1;tDraw();},weg:()=>{x.lit=0;tDraw();},aus:()=>{x.lit=0;tDraw();}})),rest+tmod,p=>{clack(.12+.1*p,1.1+.5*p);buzz(5);},()=>tResult());}}
+  if(!tb.bub&&!tb.shown&&!all&&tmode!=="4218"&&tb.dice.length>1){const f=tb.dice.filter(x=>x.done),k=f.length;   // der letzte rollende Würfel macht die Spannung selbst
+    if(k&&k!==tb.gez){const z=$("#tsum");z.textContent=f.reduce((a,x)=>a+x.face,0)+tmod;neuAnim(z,"tick");clack(.14,1+.5*k/tb.dice.length);buzz(5);}tb.gez=k;}
+  if(!tb.bub&&all&&!tb.shown){tb.shown=true;tb.gez=0;tmode==="4218"?g42Landed():tResult();}
   if(tb.bub||tb.grab||SHK.on||!all||tb.dice.some(d=>d.pop>0))tb.raf=requestAnimationFrame(tTick);
 }
 function tStep(dt){
@@ -6033,8 +6074,7 @@ function tDrawDie(ctx,d){
     ctx.restore();
   });
   ring(1,`rgba(${cI[0]},${cI[1]},${cI[2]},.85)`,1.4);
-  if(d.lit)ring(1.14,"#ffffff",4);
-  else if(d.neg)ring(1.12,"#c23b2b",3);
+  if(d.neg)ring(1.12,"#c23b2b",3);
   else if(tmode==="4218"&&g42.sel.has(tb.dice.indexOf(d)))ring(1.14,"#ffffff",4);
   else if(d.done&&!tb.idle&&d.face===d.s&&tmode!=="4218")ring(1.1,"#e8b93c",3);
 }
@@ -6053,7 +6093,7 @@ function tDraw(){
 function tResult(noHist){
   const by={};tb.dice.forEach(d=>{(by[d.s]=by[d.s]||[]).push(d.face);});
   const total=tb.dice.reduce((a,d)=>a+d.face,0)+tmod;
-  const sumEl=$("#tsum");sumEl.textContent=total;if(!noHist)wurfSteht(sumEl,$("#tdet"));
+  const sumEl=$("#tsum");sumEl.textContent=total;if(!noHist)wurfSteht(sumEl,tb.dice.length>1&&tb.dice.every(x=>x.face===x.s)?"jubel":"steht",$("#tdet"));
   const parts=T_TYPES.filter(s=>by[s]).map(s=>`${by[s].length}W${s}: ${by[s].join(" + ")}`);
   if(tmod)parts.push("Mod "+sgn(tmod));
   $("#tdet").textContent=parts.join(" · ");
