@@ -280,7 +280,7 @@ nav button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--acc
 #roll,body.kampf #roll{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;z-index:35}
 #roll .box{margin:0 auto}
 #roll .box.rb{gap:6px;padding:10px 12px}
-#roll .rb .track{height:44px}
+#roll .rb .track{height:64px}
 #roll .rb .brow{display:grid;grid-template-columns:1fr auto auto auto auto;align-items:center;column-gap:6px;row-gap:2px}
 #roll .rb .info{display:contents}
 #roll .rb .what{grid-column:1;grid-row:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -475,7 +475,9 @@ input.ro{background:transparent;border-color:transparent;color:var(--muted);poin
 .weapon:first-child{padding-top:0}
 .weapon .full{grid-column:1/-1}
 select{width:100%;min-height:42px;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:0 8px;font:inherit;color:inherit}
-.dz.sm span{font-size:.95rem}
+.dz.sm{width:40px;height:40px}.dz.sm span{font-size:.95rem}
+/* Würfelbahn: genug Luft oben und unten, damit Sprung und Drehung nicht abgeschnitten werden */
+.track .dz{top:12px}.track .dz.sm{top:11px}.track .dz:not(.sm){width:46px;height:46px}
 .dz.neg svg .f{stroke:var(--bad);stroke-width:2.5}
 .dz.neg span{color:var(--bad)}
 .rules p,.rules ol,.rules dl{margin:0 0 10px} .rules > :last-child{margin-bottom:0}
@@ -1515,7 +1517,7 @@ body.hasbg:is([data-mat="milch"],[data-mat="glas"]) .wraum{--wr:color-mix(in srg
 .wrhost{grid-column:1/-1;flex:1 0 100%;min-width:0;overflow:hidden}
 .wrhost .box{position:relative;display:flex;flex-direction:column;gap:6px;padding:4px 0 6px;color:var(--ink)}
 .wrhost .what{display:none}
-.wrhost .track{position:relative;height:44px;overflow:hidden;border-radius:8px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.wrhost .track{position:relative;height:64px;overflow:hidden;border-radius:8px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
 .wrhost .track.waiting{cursor:pointer}
 .wrhost .brow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;column-gap:4px;row-gap:3px}
 .wrhost .info{display:contents}
@@ -2424,7 +2426,8 @@ function rollBox(){return (wr&&wr.host.querySelector(".box"))||$("#roll .box");}
 /* Streifen weich aufklappen bzw. zuklappen */
 /* liegt der Streifen hinter der Kampfleiste oder unter dem Rand, ein Stück hochscrollen */
 function wrInsBild(H,hart){const h=wr&&wr.host;if(!h||!h.isConnected)return;if(H==null)H=h.offsetHeight;
-  const ap=document.getElementById("apbar");let grenze=innerHeight-8;if(ap&&ap.offsetParent){const t=ap.getBoundingClientRect().top;if(t>0)grenze=Math.min(grenze,t-8);}
+  const ap=document.getElementById("apbar");let grenze=innerHeight-8;
+  if(ap){const r=ap.getBoundingClientRect();if(r.height>0&&r.top>0&&r.top<innerHeight&&getComputedStyle(ap).display!=="none")grenze=Math.min(grenze,r.top-8);}   // feste Kampfleiste unten
   const zuviel=h.getBoundingClientRect().top+H-grenze;if(zuviel>1)scrollBy({top:zuviel,behavior:hart||calmMotion()?"auto":"smooth"});}
 function wrAuf(){const h=wr&&wr.host;if(!h)return;const H=h.offsetHeight;
   wrInsBild(H);
@@ -2490,7 +2493,7 @@ function rollIn(R,v,instant){
     if(R.run!==runId){clearInterval(t);return;}
     const p=Math.min(1,(now-start)/T);let x,y=0;
     if(p<split){const q=p/split;x=x0+(maxX-x0)*(q*(0.55+0.45*q));}
-    else{const q=(p-split)/(1-split),e=1-Math.pow(1-q,3);x=maxX+(tx-maxX)*e;y=-Math.sin(Math.min(1,q*3.2)*Math.PI)*9*(1-q);}
+    else{const q=(p-split)/(1-split),e=1-Math.pow(1-q,3);x=maxX+(tx-maxX)*e;y=-Math.sin(Math.min(1,q*3.2)*Math.PI)*7*(1-q);}
     el.style.transform=`translate(${x}px,${y}px) rotate(${(x-tx)*k}deg)`;
     if(p<1)requestAnimationFrame(frame);else{clearInterval(t);land();}
   }
@@ -2738,13 +2741,13 @@ function rollPoolEcht(title,spec,onDone,pre){
     <div class="res wait" id="rres">…</div>${vttSichtHtml()}<button class="x rhbtn" data-rhopen aria-label="Würfel-Verlauf">${ICON_HIST}</button><button class="x" id="rollx" aria-label="Schließen">×</button></div></div>`;
   const track=$("#track"),W=track.clientWidth,S=40,G=6,per=Math.max(1,Math.floor((W-10)/(S+G)));
   const rows=Math.max(1,Math.ceil(items.length/per));
-  track.style.height=(rows*(S+G)+6)+"px";
+  track.style.height=(rows*(S+G)-G+22)+"px";
   if(vor)wrAuf();
   // pick random free slots per row
   items.forEach((it,i)=>{it.row=Math.floor(i/per);});
   for(let r=0;r<rows;r++){
     const inRow=items.filter(x=>x.row===r),slots=[...Array(per).keys()].sort(()=>Math.random()-.5).slice(0,inRow.length).sort((a,b)=>a-b);
-    inRow.sort(()=>Math.random()-.5).forEach((x,j)=>{x.tx=5+slots[j]*(S+G)+Math.random()*3;x.ty=3+r*(S+G);});
+    inRow.sort(()=>Math.random()-.5).forEach((x,j)=>{x.tx=5+slots[j]*(S+G)+Math.random()*3;x.ty=r*(S+G);});
   }
   let landed=0;
   const calm=calmMotion()||!!pv,maxX=W-S-3,kRot=360/(Math.PI*S);
