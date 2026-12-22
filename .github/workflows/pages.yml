@@ -3,9 +3,10 @@
 # Settings → Pages bei „Source“ den Punkt „GitHub Actions“ wählen.
 name: Web-App veröffentlichen
 
-# Vorerst nur von Hand starten (Actions → „Web-App veröffentlichen“ → Run workflow),
-# damit die Spieler-Version erst nach Ankündigung aktualisiert wird.
+# Jeder Push auf main veröffentlicht die Web-App sofort (von Hand geht es weiterhin).
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
