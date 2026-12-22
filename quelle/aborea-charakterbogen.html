@@ -1409,6 +1409,19 @@ button,label.btn{touch-action:manipulation}
 #roll .uxundo:active{background:color-mix(in srgb,var(--bg) 18%,transparent)}
 /* letzter GS-Wurf klein links oben am GS-Knopf */
 .hp{overflow:visible}.hp>.gs{border-radius:11px 0 0 11px}.hp>#opentable3{border-radius:0 11px 11px 0;overflow:hidden}#rollgs[data-lw]::after{right:auto;left:-13px;top:-11px;z-index:1}
+/* Kampf: Trefferzone als eigener Schritt */
+.stepbox.wraum>.result.trf{display:none}
+.zziele{display:grid;gap:6px}
+.zziel{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:56px;padding:6px 12px;text-align:left;font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:background-color .2s,border-color .2s,opacity .2s,transform .12s}
+.zziel:active{transform:scale(.98)}
+.zziel svg{width:30px;height:38px}.zziel svg :is(circle,path){fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linejoin:round}
+.zziel svg .an{fill:var(--accent);stroke:var(--accent)}.zziel svg .weg{stroke:var(--bad);stroke-width:2.4;stroke-linecap:round}
+.zziel .zt{display:grid;line-height:1.25}.zziel small{color:var(--muted);font-size:.82rem;font-variant-numeric:tabular-nums}.zziel .zf{font-size:.86rem;font-weight:700}
+.zziel.fern:not(.on){opacity:.68}
+.zziel.tipp{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.zziel.on{background:color-mix(in srgb,var(--accent) 15%,transparent);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.zziele:has(.on) .zziel:not(.on){opacity:.68}
+@media (prefers-reduced-motion:reduce){.zziel{transition:none}.zziel:active{transform:none}}
 /* Würfel-Info im Bogen */
 .wginfo summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
 .wginfo summary::-webkit-details-marker{display:none}
@@ -2465,7 +2478,7 @@ function wrAnker(){if(!wr)return null;
   let a=wr.a&&wr.a.isConnected?wr.a:null;
   if(!a&&wr.key){const e=document.querySelector(`#app [data-roll="${wr.key}"]`);a=e&&e.closest(WR_FELD);}
   if(!a&&wr.idx>=0){a=document.querySelectorAll("#app "+wr.sel)[wr.idx]||null;if(a&&wrTitel(a)!==wr.titel)a=null;}
-  if(a){wr.a=a;a.classList.add("wraum");if(wr.host.parentElement!==a){a.appendChild(wr.host);const bx=wr.host.querySelector(".box");if(!bx||!bx.dataset.fertig)requestAnimationFrame(()=>wrInsBild());else wrBeobachten();}}
+  if(a){wr.a=a;a.classList.add("wraum");if(wr.host.parentElement!==a){a.insertBefore(wr.host,a.querySelector(":scope>.nachw"));const bx=wr.host.querySelector(".box");if(!bx||!bx.dataset.fertig)requestAnimationFrame(()=>wrInsBild());else wrBeobachten();}}
   else if(wr.host.querySelector(".box[data-fertig]")){wrAus();lwFliegt=false;lwZeigen();}
   return a;}
 function wrAus(){if(!wr)return;if(wrIO)wrIO.disconnect();clearTimeout(wrRuhe);wr.host.remove();document.querySelectorAll(".wraum").forEach(e=>e.classList.remove("wraum"));wr=null;}
@@ -2478,7 +2491,7 @@ function wrStart(nicht){const f=nicht?null:wrSuchen(),alt=wr&&wr.host.isConnecte
   else wrAus();
   if(!f)return null;
   const h=document.createElement("div");h.className="wrhost";wr=Object.assign(f,{host:h,tab,cid:cur&&cur.id,titel:wrTitel(f.a),gleich});
-  f.a.classList.add("wraum");f.a.appendChild(h);$("#roll").innerHTML="";return h;}
+  f.a.classList.add("wraum");f.a.insertBefore(h,f.a.querySelector(":scope>.nachw"));$("#roll").innerHTML="";return h;}
 function rollBox(){return (wr&&wr.host.querySelector(".box"))||$("#roll .box");}
 /* Streifen aus dem Bild gescrollt: einklappen (wie bei aufgeklappten Zaubern), das Ergebnis steht dann klein am Würfelknopf.
    Lag er über dem Bild, wird die Scrollposition ausgeglichen, damit nichts springt, und zwar erst, wenn das Scrollen ruht. */
@@ -2929,10 +2942,11 @@ function kampfDo(b){
       atk.phase="rolling";atk.hit=null;atk.zone="";atk.dmg=null;atk.krit=false;atk.kritRoll=null;renderAll();
       const hs=hitGroups(w);if(spS){hs.flat=num(hs.flat)+spHit(spS);}
       rollPool(`${w.name||"Waffe"}: Treffen${spS?" ("+spS.n+")":""}`,hs,total=>{
-        atk.hit=total;atk.phase="judge";
-        return {tag:total>=40?"Reicht für Kopf (ab 40), falls das Ziel keine erweiterte TZ hat":total>=15?"Reicht für Körper (ab 15), falls das Ziel keine erweiterte TZ hat":"Unter 15"};
+        atk.hit=total;atk.phase="judge";setTimeout(()=>{if(atk.phase==="judge")kSchrittZeigen("kziel");},900);
+        return {tag:total>=40?"Reicht für Kopf (ab 40)":total>=15?"Reicht für Körper (ab 15)":"Unter 15"};
       });return;}
-    case "zone":atk.zone=b.dataset.v;atk.phase=atk.zone==="verfehlt"?"miss":"hit";return renderAll();
+    case "zone":atk.zone=b.dataset.v;{const su=spById(atk.spUsed);atk.phase=atk.zone==="verfehlt"?"miss":atk.dmg!=null?"done":"hit";   // schon gewürfelter Schaden bleibt, nur der Faktor ändert sich
+      atk.mult=(atk.zone==="kopf"?2:1)*(su&&su.fx&&su.fx.mult||1);}renderAll();kSchrittZeigen("kschaden");return;
     case "damage":{
       if(!w||atk.phase!=="hit")return;
       const spU=spById(atk.spUsed),ds=dmgGroups(w);if(spU)ds.flat=num(ds.flat)+spDmg(spU);
@@ -4890,6 +4904,23 @@ function poolHtml(k){
     ?`<div class="card pcomp ${k}" data-poolcard="${k}" data-ptarea="${k}" title="Tippen zum Ausklappen"><div class="pcmain">${compactRow(k,k==="lp"?"LP":"Mana")}${k==="lp"?`<div class="hitbox" id="lp-hit" hidden></div>`:""}</div></div>`
     :pool(k,k==="lp"?"Lebenspunkte":"Manapunkte");
 }
+/* Zwischenschritt: Was hat der Wurf getroffen? Von oben nach unten wie am Körper; was der Wurf hergibt, ist hervorgehoben */
+const zielFigur=z=>`<svg viewBox="0 0 32 40" aria-hidden="true"><circle class="${z==="kopf"?"an":""}" cx="16" cy="8" r="5.5"/><path class="${z==="koerper"?"an":""}" d="M8 17h16l2 11h-4v10H10V28H6z"/>${z==="verfehlt"?'<path class="weg" d="M4 36 28 4"/>':""}</svg>`;
+function zielHtml(nr,WB){const h=atk.hit,da=h!=null&&atk.phase!=="rolling";
+  const kopf=`<div class="stepbox${atk.phase==="judge"?" act":da?"":" off"}" id="kziel"><div class="sh"><span class="num">${nr}</span><b>Trefferzone</b>`;
+  if(!da)return kopf+'<span class="hint">Kopf ab 40, Körper ab 15</span></div></div>';
+  const tipp=h>=40?"kopf":h>=15||WB.auto?"koerper":"verfehlt";
+  const zeile=(z,name,ab,folge)=>{const reicht=ab==null||h>=ab,plus=ab!=null?h-ab:0;
+    const info=ab==null?"Trefferzone nicht erreicht":!reicht?`ab ${ab}, es fehlen ${ab-h}`:plus?`ab ${ab}, trifft bis Zone +${plus}`:`ab ${ab}, genau erreicht`;
+    return `<button class="zziel${atk.zone===z?" on":""}${!atk.zone&&tipp===z?" tipp":""}${reicht?"":" fern"}" data-act="zone" data-v="${z}" aria-pressed="${atk.zone===z}">${zielFigur(z)}<span class="zt"><b>${name}</b><small>${info}</small></span><span class="zf">${folge}</span></button>`;};
+  const A=atk.arrow;
+  return kopf+`<span class="hint">${atk.zone?"Tippen zum Ändern":`Was triffst du mit ${h}?`}</span></div>
+    <div class="zziele">${zeile("kopf","Kopf",40,"Schaden ×2")}${zeile("koerper","Körper",15,"Schaden ×1")}${zeile("verfehlt","Verfehlt",null,"kein Schaden")}</div>
+    ${atk.zone==="verfehlt"?'<div class="hint">Das Ziel kann parieren und kontern.</div>':atk.zone||h<=15?"":`<div class="hint">„Zone +“ ist die erweiterte Trefferzone des Ziels. Die nennt dir die Spielleitung.</div>`}
+    ${A&&A.note&&(atk.zone==="kopf"||atk.zone==="koerper")?`<div class="rz"><b>${esc(A.name)}:</b> <span style="font-weight:400">${esc(A.note)}</span></div>`:""}</div>`;}
+/* nächsten Schritt sichtbar machen, falls er hinter der Kampfleiste liegt */
+function kSchrittZeigen(id){const e=document.getElementById(id);if(!e)return;const ap=$("#apbar"),u=innerHeight-(ap&&!ap.hidden?ap.offsetHeight:0)-10,z=e.getBoundingClientRect().bottom-u;
+  if(z>1)scrollBy({top:z,behavior:calmMotion()?"auto":"smooth"});}
 function renderKampf(){
   const w=curWeapon(),left=apLeft(),max=apMax();
   let h=kSegHtml();
@@ -4907,7 +4938,7 @@ function renderKampf(){
 `;
   if(!w){h+=`<p class="hint">Keine Waffe angelegt. Leg unten bei „Waffen“ eine in die Haupt- oder Nebenhand.</p>`;}
   else{
-    const WB=wbuf();if(WB.list.length)h+=`<div class="spbanner act wbb"><div><span class="lab">Zauber, die auf dich wirken</span>${WB.list.map(e=>`<div><b>${esc(e.sp||e.n)}</b> <span class="hint">${esc(e.wb.txt.join(" · "))}${e.r!=null?` · noch ${e.r} Runde${e.r===1?"":"n"}`:""}</span></div>`).join("")}${WB.auto?`<div class="hint">Garantierter Treffer: wähle Kopf oder Körper, nicht „verfehlt“.</div>`:""}</div></div>`;
+    const WB=wbuf();if(WB.list.length)h+=`<div class="spbanner act wbb"><div><span class="lab">Zauber, die auf dich wirken</span>${WB.list.map(e=>`<div><b>${esc(e.sp||e.n)}</b> <span class="hint">${esc(e.wb.txt.join(" · "))}${e.r!=null?` · noch ${e.r} Runde${e.r===1?"":"n"}`:""}</span></div>`).join("")}${WB.auto?`<div class="hint">Garantierter Treffer: wähle bei „Trefferzone“ Kopf oder Körper.</div>`:""}</div></div>`;
     const [k,r]=splitOf(w),n=wKw(w),hg=hitGroups(w),dg=dmgGroups(w),both=cur.kampf.main!=null&&cur.kampf.off!=null;
     if(both)h+=`<div class="chips"><button class="chip${atk.slot==="main"?" on":""}" data-act="slot" data-v="main">Mit Haupthand</button><button class="chip${atk.slot==="off"?" on":""}" data-act="slot" data-v="off">Mit Nebenhand</button></div>`;
     h+=n?`<div class="stepbox w10s"><div class="sh"><span class="num">1</span><b>W10 aufteilen</b><span class="hint">${n} W10 aus der Waffenfertigkeit${WB.kampf?` (davon ${WB.kampf} durch Zauber)`:""}</span></div>
@@ -4923,17 +4954,15 @@ function renderKampf(){
       <div class="sh"><span class="num">${n?2:1}</span><b>Treffen</b>${isOff()?'<span class="hint">Nebenhand: ohne GE-Würfel</span>':""}</div>
       ${poolChips(hg)}
       ${atk.hit==null?`<button class="btn pri big" data-act="attack">Treffen würfeln: ${ord(num(cur.kampf.att)+1)} Angriff, ${atkCost(isOff()?1:2)+(atk.special?spCost():0)} AP</button>`:
-      `<div class="result"><div class="rl">Treffen: <b class="big">${atk.hit}</b></div><div class="hint">Kopf ab 40, Körper ab 15, jeweils plus erweiterte Trefferzone des Ziels.</div>
-        <div class="zbtns"><button class="btn small${atk.zone==="kopf"?" pri":""}" data-act="zone" data-v="kopf">Kopftreffer</button><button class="btn small${atk.zone==="koerper"?" pri":""}" data-act="zone" data-v="koerper">Körpertreffer</button><button class="btn small${atk.zone==="verfehlt"?" pri":""}" data-act="zone" data-v="verfehlt">Verfehlt</button></div>
-        ${atk.zone==="verfehlt"?`<div class="rz">${ZONE.verfehlt}</div>`:""}
-        ${atk.arrow&&atk.arrow.note&&(atk.zone==="kopf"||atk.zone==="koerper")?`<div class="rz"><b>${esc(atk.arrow.name)}:</b> <span style="font-weight:400">${esc(atk.arrow.note)}</span></div>`:""}
-        ${atk.arrow?`<div class="hint">${esc(atk.arrow.name)} verschossen, noch ${atk.arrow.left} im Köcher.</div>`:""}</div>`}
+      `<div class="result trf"><div class="rl">Treffen: <b class="big">${atk.hit}</b></div></div>`}
+      ${atk.hit!=null&&atk.arrow?`<div class="hint">${esc(atk.arrow.name)} verschossen, noch ${atk.arrow.left} im Köcher.</div>`:""}
     </div>
-    <div class="stepbox${atk.phase==="hit"||atk.phase==="done"?" act":" off"}">
-      <div class="sh"><span class="num">${n?3:2}</span><b>Schaden</b>${atk.zone==="kopf"?'<span class="hint">Kopftreffer ×2</span>':""}${isOff()?'<span class="hint">Nebenhand: ohne ST-Würfel</span>':""}</div>
+    ${zielHtml(n?3:2,WB)}
+    <div class="stepbox${atk.phase==="hit"||atk.phase==="done"?" act":" off"}" id="kschaden">
+      <div class="sh"><span class="num">${n?4:3}</span><b>Schaden</b>${atk.zone==="kopf"?'<span class="hint">Kopftreffer ×2</span>':""}${isOff()?'<span class="hint">Nebenhand: ohne ST-Würfel</span>':""}</div>
       ${poolChips(dg)}
-      ${atk.dmg==null?`<button class="btn big${atk.phase==="hit"?" go":""}" data-act="damage" ${atk.phase==="hit"?"":"disabled"}>${atk.phase==="hit"?"Schaden würfeln":"Erst treffen"}</button>`:
-      (()=>{const fin=atk.dmg*atk.mult*(atk.krit?2:1),spm=(spById(atk.spUsed)||{}).fx||{};return `<div class="result kopf"><div class="rl">Schaden: ${atk.dmg}${atk.zone==="kopf"?" ×2 Kopf":""}${spm.mult?" ×"+spm.mult+" "+esc(spById(atk.spUsed).n):""}${atk.krit?" ×2 Krit":""} = <b class="big">${fin}</b></div>
+      ${atk.dmg==null||atk.zone==="verfehlt"?`<button class="btn big${atk.phase==="hit"?" go":""}" data-act="damage" ${atk.phase==="hit"?"":"disabled"}>${atk.phase==="hit"?"Schaden würfeln":atk.zone==="verfehlt"?"Verfehlt, kein Schaden":atk.hit!=null?"Erst Trefferzone wählen":"Erst treffen"}</button>`:
+      (()=>{const fin=atk.dmg*atk.mult*(atk.krit?2:1),spm=(spById(atk.spUsed)||{}).fx||{};return `<div class="result kopf nachw"><div class="rl">Schaden: ${atk.dmg}${atk.zone==="kopf"?" ×2 Kopf":""}${spm.mult?" ×"+spm.mult+" "+esc(spById(atk.spUsed).n):""}${atk.krit?" ×2 Krit":""} = <b class="big">${fin}</b></div>
         ${atk.kritRoll==null?`<button class="btn big go" data-act="krit">Krit würfeln: W100 ≤ ${kritVal(w)}</button>`:
           `<div class="rz">${atk.krit?`Krit! W100 ${atk.kritRoll} ≤ ${atk.kritVal}`:`Kein Krit: W100 ${atk.kritRoll} > ${atk.kritVal}`}</div>`}</div>`})()}
     </div>
